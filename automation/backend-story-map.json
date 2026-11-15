@@ -1,0 +1,619 @@
+{
+  "Tests\\Feature\\Auth\\AuthenticationTest::test_user_can_login_read_current_user_and_logout": [
+    "AUTH-001",
+    "AUTH-011"
+  ],
+  "Tests\\Feature\\EmployeeManagementTest::test_company_admin_can_manage_employees_only_inside_assigned_company": [
+    "EMP-002"
+  ],
+  "Tests\\Feature\\EmployeeManagementTest::test_employee_create_rejects_foreign_company_branch": [
+    "EMP-005"
+  ],
+  "Tests\\Feature\\EmployeeManagementTest::test_company_admin_can_extend_employee_contract": [
+    "SERVICE-001"
+  ],
+  "Tests\\Feature\\EmployeeManagementTest::test_company_admin_can_rehire_terminated_employee": [
+    "SERVICE-009"
+  ],
+  "Tests\\Feature\\LeaveManagementTest::test_company_admin_can_create_and_approve_leave_request": [
+    "LEAVE-001",
+    "LEAVE-005"
+  ],
+  "Tests\\Feature\\LeaveManagementTest::test_approval_rejects_request_that_exceeds_configured_balance": [
+    "LEAVE-007"
+  ],
+  "Tests\\Feature\\LeaveManagementTest::test_company_admin_can_reject_leave_request_and_release_pending_balance": [
+    "LEAVE-006"
+  ],
+  "Tests\\Feature\\PayrollFoundationTest::test_company_admin_can_run_and_approve_payroll": [
+    "PAY-006",
+    "PAY-011"
+  ],
+  "Tests\\Feature\\PayrollFoundationTest::test_approved_payroll_period_cannot_be_rerun": [
+    "PAY-012"
+  ],
+  "Tests\\Feature\\AttendanceManagementTest::test_attendance_prevents_duplicate_employee_date_records": [
+    "ATT-002"
+  ],
+  "Tests\\Feature\\EmployeeMenuViewsTest::test_company_and_directory_are_scoped_and_publish_only_work_contact_fields": [
+    "SELF-004",
+    "SELF-005"
+  ],
+  "Tests\\Feature\\EmployeeMenuViewsTest::test_pay_views_include_only_own_approved_statements_and_year_to_date_values": [
+    "SELF-007",
+    "SELF-008",
+    "SELF-006",
+    "SELF-011",
+    "SELF-014"
+  ],
+  "Tests\\Feature\\ClientTenancyTest::test_client_users_cannot_access_platform_even_with_a_local_super_admin_role": [
+    "AUTH-016"
+  ],
+  "Tests\\Feature\\ClientTenancyTest::test_failure_restores_connection_and_wrong_database_identity_fails_closed": [
+    "TEN-006",
+    "TEN-008"
+  ],
+  "Tests\\Feature\\TemporaryWorkerTest::test_payments_cannot_exceed_earnings_and_duplicate_keys_are_rejected": [
+    "TEMP-009",
+    "TEMP-010"
+  ],
+  "Tests\\Feature\\PublicHolidayManagementTest::test_duplicate_public_holiday_name_and_date_is_rejected": [
+    "CAL-002"
+  ],
+  "Tests\\Feature\\PublicHolidayManagementTest::test_company_admin_can_import_public_holidays_and_duplicates_are_skipped": [
+    "CAL-003"
+  ],
+  "Tests\\Feature\\AuditLogManagementTest::test_sensitive_snapshots_are_redacted_without_matching_permission": [
+    "REPORT-011"
+  ],
+  "Tests\\Feature\\OrganizationScopeTest::test_invalid_or_unauthorized_scope_cannot_be_used": [
+    "SCOPE-008"
+  ],
+  "Tests\\Feature\\OrganizationScopeTest::test_branch_selection_filters_leave_attendance_documents_onboarding_and_balances": [
+    "SCOPE-002"
+  ],
+  "Tests\\Feature\\ComplianceGratuityTest::test_gratuity_is_zero_before_one_year_of_service": [
+    "GRAT-001"
+  ],
+  "Tests\\Feature\\OnboardingWorkflowTest::test_company_admin_can_create_template_start_tasks_and_complete_onboarding": [
+    "ONB-001",
+    "ONB-003",
+    "ONB-009"
+  ],
+  "Tests\\Feature\\EmployeeManagementTest::test_company_admin_can_filter_contracts_expiring_soon": [
+    "EMP-010",
+    "SERVICE-003"
+  ],
+  "Tests\\Feature\\ClientTenancyTest::test_adding_a_client_creates_an_isolated_database_and_no_demo_records": [
+    "TEN-001"
+  ],
+  "Tests\\Feature\\ClientTenancyTest::test_client_creation_generates_unique_references_for_omitted_or_blank_codes_and_repeated_company_names": [
+    "TEN-002"
+  ],
+  "Tests\\Feature\\ClientTenancyTest::test_generated_references_fit_the_column_and_handle_names_without_slug_characters": [
+    "TEN-002"
+  ],
+  "Tests\\Feature\\ClientTenancyTest::test_invalid_and_duplicate_client_codes_do_not_create_databases": [
+    "TEN-003"
+  ],
+  "Tests\\Feature\\ClientTenancyTest::test_failed_setup_retries_the_same_database_without_duplicates": [
+    "TEN-004",
+    "TEN-005"
+  ],
+  "Tests\\Feature\\ClientTenancyTest::test_clients_can_use_the_same_username_without_sharing_data_or_sessions": [
+    "AUTH-015",
+    "TEN-007"
+  ],
+  "Tests\\Feature\\ClientTenancyTest::test_platform_support_writes_are_isolated_and_audited": [
+    "TEN-009"
+  ],
+  "Tests\\Feature\\ClientTenancyTest::test_restoring_one_client_leaves_another_unchanged_and_revokes_old_sessions": [
+    "TEN-010",
+    "TEN-011"
+  ],
+  "Tests\\Feature\\ClientTenancyTest::test_account_edits_update_lookup_and_stale_rows_never_authenticate": [
+    "TEN-012"
+  ],
+  "Tests\\Feature\\ClientTenancyTest::test_reindex_restores_lookup_without_storing_identifiers_or_passwords": [
+    "TEN-012"
+  ],
+  "Tests\\Feature\\ClientTenancyTest::test_paused_clients_and_support_accounts_are_not_discovered": [
+    "AUTH-008"
+  ],
+  "Tests\\Feature\\ClientTenancyTest::test_shared_credentials_require_company_selection_after_password_verification": [
+    "AUTH-005"
+  ],
+  "Tests\\Feature\\ClientTenancyTest::test_login_without_client_code_uses_the_account_whose_password_matches": [
+    "AUTH-006"
+  ],
+  "Tests\\Feature\\ClientTenancyTest::test_discovery_is_rate_limited_before_password_matching": [
+    "AUTH-010"
+  ],
+  "Tests\\Feature\\OrganizationScopeTest::test_scope_filters_employee_lists_details_dashboard_and_resets_between_requests": [
+    "SCOPE-002",
+    "TEN-008"
+  ],
+  "Tests\\Feature\\OrganizationScopeTest::test_branch_writes_default_to_selected_branch_and_cannot_modify_other_branches": [
+    "SCOPE-009"
+  ],
+  "Tests\\Feature\\OrganizationScopeTest::test_branch_payroll_view_filters_nested_payslips_without_allowing_partial_payroll_runs": [
+    "SCOPE-010"
+  ],
+  "Tests\\Feature\\OrganizationScopeTest::test_wps_totals_and_items_are_filtered_but_complete_files_cannot_escape_branch_view": [
+    "SCOPE-010",
+    "WPS-009"
+  ],
+  "Tests\\Feature\\OrganizationScopeTest::test_shared_departments_are_visible_but_other_branches_are_excluded": [
+    "SCOPE-011"
+  ],
+  "Tests\\Feature\\OrganizationScopeTest::test_company_compliance_counts_do_not_turn_into_branch_obligations": [
+    "EMIR-010"
+  ],
+  "Tests\\Feature\\AttendanceCorrectionWorkflowTest::test_company_admin_can_submit_and_approve_attendance_correction": [
+    "COR-001",
+    "COR-003"
+  ],
+  "Tests\\Feature\\AttendanceCorrectionWorkflowTest::test_approval_creates_missing_attendance_record": [
+    "COR-002"
+  ],
+  "Tests\\Feature\\AttendanceCorrectionWorkflowTest::test_company_admin_can_reject_attendance_correction": [
+    "COR-004"
+  ],
+  "Tests\\Feature\\AttendanceCorrectionWorkflowTest::test_employee_self_service_can_only_submit_own_correction": [
+    "COR-005"
+  ],
+  "Tests\\Feature\\AttendanceManagementTest::test_company_admin_can_manage_attendance_for_assigned_company": [
+    "ATT-001",
+    "ATT-003",
+    "ATT-004"
+  ],
+  "Tests\\Feature\\AttendanceManagementTest::test_attendance_allows_terminated_employee_on_last_working_date_only": [
+    "SERVICE-011"
+  ],
+  "Tests\\Feature\\ComplianceGratuityTest::test_company_admin_can_create_termination_and_mark_final_settlement_paid": [
+    "SERVICE-004",
+    "SERVICE-007"
+  ],
+  "Tests\\Feature\\ComplianceGratuityTest::test_termination_rejects_foreign_company_employee": [
+    "SCOPE-005"
+  ],
+  "Tests\\Feature\\ComplianceGratuityTest::test_gratuity_uses_active_service_period_for_rehired_employee": [
+    "SERVICE-010"
+  ],
+  "Tests\\Feature\\ComplianceGratuityTest::test_company_admin_can_view_and_update_compliance_settings": [
+    "COMP-001",
+    "COMP-002"
+  ],
+  "Tests\\Feature\\SickLeavePayCalculationTest::test_approved_sick_leave_stores_pay_tier_items": [
+    "SICK-002"
+  ],
+  "Tests\\Feature\\SickLeavePayCalculationTest::test_sick_leave_approval_requires_medical_document": [
+    "SICK-009"
+  ],
+  "Tests\\Feature\\SickLeavePayCalculationTest::test_sick_leave_during_probation_is_unpaid_by_default": [
+    "SICK-007"
+  ],
+  "Tests\\Feature\\SickLeavePayCalculationTest::test_sick_leave_pay_uses_company_payroll_day_divisor_policy": [
+    "SICK-010"
+  ],
+  "Tests\\Feature\\EmployeeSelfServiceTest::test_company_admin_can_create_employee_login_account": [
+    "ONB-010"
+  ],
+  "Tests\\Feature\\EmployeeSelfServiceTest::test_employee_self_service_is_limited_to_own_records": [
+    "SCOPE-004",
+    "SELF-002"
+  ],
+  "Tests\\Feature\\EmployeeSelfServiceTest::test_employee_can_view_personal_dashboard_summary": [
+    "SELF-001"
+  ],
+  "Tests\\Feature\\EmployeeMenuViewsTest::test_future_approved_pay_is_excluded_from_ytd_and_empty_history_is_supported": [
+    "SELF-008",
+    "SELF-012"
+  ],
+  "Tests\\Feature\\EmployeeMenuViewsTest::test_unlinked_accounts_fail_closed_and_invalid_inputs_are_rejected": [
+    "SELF-012"
+  ],
+  "Tests\\Feature\\EmployeeMenuViewsTest::test_employee_document_access_requires_a_linked_employee": [
+    "DOC-009"
+  ],
+  "Tests\\Feature\\LeaveCalendarTest::test_admin_sees_only_approved_overlapping_leave_in_their_company": [
+    "CAL-006",
+    "CAL-007"
+  ],
+  "Tests\\Feature\\LeaveCalendarTest::test_employee_sees_self_and_colleagues_but_only_safe_calendar_fields": [
+    "CAL-009"
+  ],
+  "Tests\\Feature\\LeaveCalendarTest::test_month_is_required_and_validated_and_leap_days_are_included": [
+    "CAL-008",
+    "CAL-010"
+  ],
+  "Tests\\Feature\\DocumentManagementTest::test_company_admin_can_upload_list_download_and_delete_employee_document": [
+    "DOC-001",
+    "DOC-003",
+    "DOC-010"
+  ],
+  "Tests\\Feature\\DocumentManagementTest::test_image_document_returns_preview_metadata_and_response": [
+    "DOC-002",
+    "DOC-012"
+  ],
+  "Tests\\Feature\\PayrollFoundationTest::test_payroll_includes_final_settlement_and_marks_termination_paid_on_approval": [
+    "PAY-016",
+    "SERVICE-008"
+  ],
+  "Tests\\Feature\\LeaveManagementTest::test_approval_note_is_stored_with_status_history": [
+    "LEAVE-011"
+  ],
+  "Tests\\Feature\\LeaveManagementTest::test_leave_request_rejects_dates_after_employee_termination": [
+    "SERVICE-012"
+  ],
+  "Tests\\Feature\\LeaveManagementTest::test_annual_leave_excludes_configured_public_holidays_from_balance_days": [
+    "CAL-005"
+  ],
+  "Tests\\Feature\\LeaveManagementTest::test_company_policy_can_count_public_holidays_as_annual_leave_days": [
+    "CAL-005"
+  ],
+  "Tests\\Feature\\LeaveManagementTest::test_company_admin_can_configure_employee_leave_balance": [
+    "BAL-001"
+  ],
+  "Tests\\Feature\\LeaveManagementTest::test_company_admin_can_run_uae_annual_leave_accrual": [
+    "BAL-003",
+    "BAL-005"
+  ],
+  "Tests\\Feature\\LeaveManagementTest::test_annual_leave_accrual_caps_terminated_employee_at_contract_end_date": [
+    "BAL-007"
+  ],
+  "Tests\\Feature\\PlatformBillingTest::test_super_admin_can_create_plan_assign_subscription_and_manage_invoice": [
+    "BILL-001",
+    "BILL-002",
+    "BILL-003",
+    "BILL-004"
+  ],
+  "Tests\\Feature\\PlatformBillingTest::test_company_admin_cannot_manage_platform_billing": [
+    "BILL-005"
+  ],
+  "Tests\\Feature\\OrganizationScopeTest::test_platform_billing_is_filtered_by_company_including_direct_actions": [
+    "BILL-009"
+  ],
+  "Tests\\Feature\\ClientTenancyTest::test_organization_options_and_billing_use_the_correct_database": [
+    "BILL-010"
+  ],
+  "Tests\\Feature\\MohreWpsComplianceTest::test_company_admin_can_configure_establishment_and_wps_provider": [
+    "GOV-004",
+    "WPS-003"
+  ],
+  "Tests\\Feature\\MohreWpsComplianceTest::test_employee_government_identifiers_are_tenant_scoped_and_encrypted": [
+    "GOV-001",
+    "GOV-003"
+  ],
+  "Tests\\Feature\\MohreWpsComplianceTest::test_transfer_proof_can_be_uploaded_and_verified": [
+    "PROOF-001",
+    "PROOF-002"
+  ],
+  "Tests\\Feature\\MohreWpsComplianceTest::test_invalid_status_transition_and_reasonless_override_are_rejected": [
+    "WPS-010",
+    "WPS-011"
+  ],
+  "Tests\\Feature\\WpsDeadlineMonitorTest::test_command_escalates_and_resolves_wps_deadline_alerts": [
+    "PROOF-006",
+    "PROOF-007"
+  ],
+  "Tests\\Feature\\PublicHolidayManagementTest::test_company_admin_can_manage_public_holidays": [
+    "CAL-001"
+  ],
+  "Tests\\Feature\\PublicHolidayManagementTest::test_company_admin_cannot_update_foreign_company_holiday": [
+    "SCOPE-005"
+  ],
+  "Tests\\Feature\\EmiratisationComplianceTest::test_large_company_emiratisation_status_can_be_calculated_and_snapshotted": [
+    "EMIR-002",
+    "EMIR-009"
+  ],
+  "Tests\\Feature\\EmiratisationComplianceTest::test_emiratisation_is_not_applicable_when_company_is_not_marked_applicable": [
+    "EMIR-001"
+  ],
+  "Tests\\Feature\\DashboardSummaryTest::test_company_admin_can_view_operational_dashboard_summary": [
+    "REPORT-001"
+  ],
+  "Tests\\Feature\\DashboardSummaryTest::test_legacy_plaintext_employee_iban_is_encrypted_before_dashboard_readiness_check": [
+    "GOV-008"
+  ],
+  "Tests\\Feature\\DashboardSummaryTest::test_dashboard_requires_employee_view_permission": [
+    "REPORT-003"
+  ],
+  "Tests\\Feature\\DashboardSummaryTest::test_company_admin_can_filter_dashboard_metrics_by_branch": [
+    "REPORT-002"
+  ],
+  "Tests\\Feature\\ComplianceReportTest::test_company_admin_can_view_compliance_report_summary": [
+    "REPORT-005"
+  ],
+  "Tests\\Feature\\ComplianceReportTest::test_company_admin_can_export_compliance_csvs": [
+    "REPORT-006"
+  ],
+  "Tests\\Feature\\ComplianceReportTest::test_compliance_report_rejects_unknown_export_type": [
+    "REPORT-007"
+  ],
+  "Tests\\Feature\\AuditLogManagementTest::test_company_admin_can_filter_company_scoped_audit_logs": [
+    "REPORT-010"
+  ],
+  "Tests\\Feature\\AuditLogManagementTest::test_audit_details_handle_missing_employees_and_malformed_snapshot_ids": [
+    "REPORT-012"
+  ],
+  "Tests\\Feature\\AuditLogManagementTest::test_audit_reference_names_resolve_old_new_nested_and_list_ids_with_tenant_isolation": [
+    "REPORT-012"
+  ],
+  "Tests\\Feature\\TemporaryWorkerTest::test_rate_and_basis_changes_preserve_old_entries_and_currency": [
+    "TEMP-012",
+    "TEMP-013",
+    "TEMP-021"
+  ],
+  "Tests\\Feature\\TemporaryWorkerTest::test_voids_keep_history_and_do_not_allow_paid_work_to_be_removed": [
+    "TEMP-014",
+    "TEMP-015",
+    "TEMP-016"
+  ],
+  "Tests\\Feature\\TemporaryWorkerTest::test_validation_duplicate_dates_inactive_workers_and_branch_history": [
+    "TEMP-005",
+    "TEMP-006",
+    "TEMP-007",
+    "TEMP-018",
+    "TEMP-019"
+  ],
+  "Tests\\Feature\\TemporaryWorkerTest::test_company_and_selected_branch_isolation": [
+    "SCOPE-002"
+  ],
+  "Tests\\Feature\\TemporaryWorkerTest::test_work_and_payment_permissions_are_independent_and_entries_cannot_be_cross_voided": [
+    "TEMP-017",
+    "TEMP-020"
+  ],
+  "Tests\\Feature\\TemporaryWorkerTest::test_permissions_audit_privacy_and_named_worker_reference": [
+    "REPORT-011"
+  ],
+  "Tests\\Feature\\WpsPayrollComplianceTest::test_payroll_manager_can_generate_wps_batch_for_approved_payroll": [
+    "WPS-004",
+    "WPS-008"
+  ],
+  "Tests\\Feature\\WpsPayrollComplianceTest::test_wps_export_rejects_missing_employee_bank_details": [
+    "WPS-006"
+  ],
+  "Tests\\Feature\\WpsPayrollComplianceTest::test_wps_batch_status_can_be_tracked_after_generation": [
+    "WPS-010"
+  ],
+  "Tests\\Feature\\PreparePostgresProvisionerTest::test_setup_grants_only_createdb_to_the_configured_role_and_verifies_it": [
+    "OPS-005"
+  ],
+  "Tests\\Feature\\PreparePostgresProvisionerTest::test_remote_database_does_not_change_a_local_postgres_role": [
+    "OPS-005"
+  ],
+  "Tests\\Feature\\PreflightCacheTest::test_real_file_cache_creates_nested_paths_and_can_lock_without_leaving_probe_values": [
+    "OPS-006"
+  ],
+  "Tests\\Feature\\PreflightCacheTest::test_unusable_lock_directory_stops_preflight_with_an_actionable_error": [
+    "OPS-007"
+  ],
+  "Tests\\Feature\\ResetHostedTestDataTest::test_reset_requires_the_explicit_disposable_data_confirmation": [
+    "OPS-008"
+  ],
+  "Tests\\Feature\\ResetHostedTestDataTest::test_reset_requires_maintenance_before_reading_or_changing_data": [
+    "OPS-008"
+  ],
+  "Tests\\Feature\\IsolatedDemoClientsTest::test_existing_records_are_never_overwritten": [
+    "OPS-009"
+  ],
+  "Tests\\Feature\\IsolatedDemoClientsTest::test_fresh_demo_clients_have_isolated_hr_records_and_central_billing": [
+    "OPS-001"
+  ],
+  "Tests\\Feature\\WorkflowBoundaryStoryTest::test_onboarding_duplicate_start_and_foreign_template_do_not_create_tasks": [
+    "ONB-004",
+    "ONB-005",
+    "ONB-012"
+  ],
+  "Tests\\Feature\\WorkflowBoundaryStoryTest::test_onboarding_required_task_blocks_activation_then_explicit_skip_allows_it": [
+    "ONB-007",
+    "ONB-008"
+  ],
+  "Tests\\Feature\\WorkflowBoundaryStoryTest::test_annual_accrual_repeat_does_not_double_entitlement_or_erase_adjustments": [
+    "BAL-006",
+    "BAL-009"
+  ],
+  "Tests\\Feature\\WorkflowBoundaryStoryTest::test_leave_repeated_decisions_preserve_balances_history_and_calculation_items": [
+    "LEAVE-008"
+  ],
+  "Tests\\Feature\\WorkflowBoundaryStoryTest::test_single_day_preview_matches_created_leave": [
+    "LEAVE-002",
+    "LEAVE-015"
+  ],
+  "Tests\\Feature\\OrganizationStoryTest::test_company_update_is_tenant_owned_and_audited": [
+    "ORG-002",
+    "REPORT-009"
+  ],
+  "Tests\\Feature\\OrganizationStoryTest::test_employee_duplicate_codes_and_unicode_search_preserve_records": [
+    "EMP-004",
+    "EMP-011",
+    "EMP-012"
+  ],
+  "Tests\\Feature\\OrganizationStoryTest::test_salary_is_redacted_after_permission_is_removed": [
+    "SCOPE-006"
+  ],
+  "Tests\\Feature\\OrganizationStoryTest::test_draft_creation_ignores_forged_actor_and_company_fields": [
+    "EMP-001"
+  ],
+  "Tests\\Feature\\RoleAccessStoryTest::test_custom_read_only_role_cannot_create_edit_or_delete_employee": [
+    "REPORT-014",
+    "SCOPE-005"
+  ],
+  "Tests\\Feature\\RoleAccessStoryTest::test_employee_cannot_approve_leave_run_payroll_or_change_settings": [
+    "COMP-010",
+    "LEAVE-012"
+  ],
+  "Tests\\Feature\\RoleAccessStoryTest::test_department_scope_cannot_read_another_departments_employee": [
+    "SCOPE-003"
+  ],
+  "Tests\\Feature\\DocumentBoundaryStoryTest::test_forbidden_extension_is_rejected_and_original_file_bytes_are_private": [
+    "DOC-004"
+  ],
+  "Tests\\Feature\\DocumentBoundaryStoryTest::test_foreign_preview_download_and_delete_preserve_file_and_metadata": [
+    "DOC-007"
+  ],
+  "Tests\\Feature\\DocumentBoundaryStoryTest::test_duplicate_filenames_never_overwrite_prior_private_upload": [
+    "DOC-014"
+  ],
+  "Tests\\Feature\\TemporaryLedgerBoundaryStoryTest::test_partial_then_exact_payment_settles_once_and_overpayment_is_rejected": [
+    "TEMP-008",
+    "TEMP-009"
+  ],
+  "Tests\\Unit\\CalculationStoryTest::test_sick_medical_probation_and_generous_policy_are_explicit": [
+    "SICK-007",
+    "SICK-009"
+  ],
+  "Tests\\Feature\\PayrollBoundaryStoryTest::test_rerun_replaces_draft_slips_without_duplicate_items_and_excludes_drafts": [
+    "PAY-007",
+    "PAY-010"
+  ],
+  "Tests\\Feature\\PayrollBoundaryStoryTest::test_mid_run_calculation_failure_rolls_back_prior_slip_deletion_and_new_slips": [
+    "PAY-014"
+  ],
+  "Tests\\Feature\\IdentityBoundaryStoryTest::test_second_account_creation_cannot_replace_employee_login_or_credentials": [
+    "ONB-011"
+  ],
+  "Tests\\Feature\\IdentityBoundaryStoryTest::test_contract_extension_backwards_is_rejected_and_rehire_cannot_duplicate_active_service": [
+    "SERVICE-002",
+    "SERVICE-009"
+  ],
+  "Tests\\Feature\\SelfPayBoundaryStoryTest::test_pay_history_paginates_twelve_per_page_without_duplicates_or_internal_metadata": [
+    "SELF-010",
+    "SELF-014"
+  ],
+  "Tests\\Feature\\SelfPayBoundaryStoryTest::test_company_timezone_controls_default_year_at_utc_year_boundary": [
+    "SELF-009"
+  ],
+  "Tests\\Feature\\ComplianceSnapshotStoryTest::test_sick_preview_counts_only_approved_usage_in_same_year": [
+    "SICK-011"
+  ],
+  "Tests\\Feature\\ComplianceSnapshotStoryTest::test_saved_sick_calculation_snapshot_survives_later_rule_changes": [
+    "SICK-012",
+    "COMP-009"
+  ],
+  "Tests\\Feature\\ComplianceSnapshotStoryTest::test_missing_legal_rules_block_compliance_setting_initialization": [
+    "COMP-007"
+  ],
+  "Tests\\Feature\\ComplianceSnapshotStoryTest::test_future_rule_version_must_not_replace_current_effective_rules": [
+    "COMP-006"
+  ],
+  "Tests\\Feature\\ComplianceSnapshotStoryTest::test_gratuity_rejects_nonpositive_salary_and_uses_basic_rather_than_package": [
+    "GRAT-006",
+    "GRAT-008"
+  ],
+  "Tests\\Feature\\WpsBoundaryStoryTest::test_unapproved_payroll_never_generates_a_wps_batch": [
+    "WPS-005"
+  ],
+  "Tests\\Feature\\WpsBoundaryStoryTest::test_tenant_cannot_manage_global_provider_catalog": [
+    "WPS-002"
+  ],
+  "Tests\\Feature\\WpsBoundaryStoryTest::test_rejecting_proof_requires_notes_and_does_not_claim_verified_payment": [
+    "PROOF-003"
+  ],
+  "Tests\\Feature\\WpsBoundaryStoryTest::test_foreign_proof_cannot_be_downloaded_or_verified": [
+    "PROOF-004"
+  ],
+  "Tests\\Unit\\UaeIbanTest::test_it_normalizes_and_validates_uae_ibans": [
+    "GOV-006"
+  ],
+  "Tests\\Unit\\UaeIbanTest::test_it_explains_format_and_checksum_errors": [
+    "GOV-007"
+  ],
+  "Tests\\Feature\\RemainingSecurityStoryTest::test_duplicate_branch_code_is_rejected_without_overwriting_existing_branch": [
+    "ORG-005"
+  ],
+  "Tests\\Feature\\RemainingSecurityStoryTest::test_employee_salary_updates_require_salary_authority_not_just_profile_edit": [
+    "EMP-008"
+  ],
+  "Tests\\Feature\\RemainingSecurityStoryTest::test_employee_cannot_manage_balances_or_run_accrual": [
+    "BAL-002"
+  ],
+  "Tests\\Feature\\RemainingSecurityStoryTest::test_cross_company_leave_type_is_rejected_without_pending_balance": [
+    "LEAVE-010"
+  ],
+  "Tests\\Feature\\RemainingSecurityStoryTest::test_employee_document_upload_is_own_only_and_government_profile_is_forbidden": [
+    "DOC-008",
+    "GOV-002"
+  ],
+  "Tests\\Feature\\RemainingSecurityStoryTest::test_approved_correction_cannot_be_decided_again_or_create_duplicate_attendance": [
+    "COR-006"
+  ],
+  "Tests\\Feature\\RemainingSecurityStoryTest::test_audit_history_has_no_public_update_or_delete_action": [
+    "REPORT-013"
+  ],
+  "Tests\\Feature\\PlatformSchemaTest::test_default_migrations_and_seeding_only_install_platform_tables": [
+    "OPS-002"
+  ],
+  "Tests\\Feature\\ClientTenancyTest::test_client_upgrade_preserves_preexisting_maintenance_and_requires_application_maintenance": [
+    "OPS-003"
+  ],
+  "Tests\\Feature\\AdditionalWorkflowStoryTest::test_authorized_salary_change_persists_and_is_audited": [
+    "EMP-007"
+  ],
+  "Tests\\Feature\\AdditionalWorkflowStoryTest::test_partial_attendance_never_fabricates_checkout": [
+    "ATT-007"
+  ],
+  "Tests\\Feature\\AdditionalWorkflowStoryTest::test_salary_component_effective_dates_apply_only_to_overlapping_periods": [
+    "PAY-002",
+    "PAY-009"
+  ],
+  "Tests\\Feature\\AdditionalWorkflowStoryTest::test_wps_deadline_monitor_retries_do_not_duplicate_active_alerts": [
+    "PROOF-008"
+  ],
+  "Tests\\Feature\\AdditionalWorkflowStoryTest::test_empty_company_dashboard_contains_zero_counts_not_fabricated_records": [
+    "REPORT-004"
+  ],
+  "Tests\\Feature\\AdditionalWorkflowStoryTest::test_csv_formula_prefix_is_escaped_in_public_holiday_export": [
+    "REPORT-008"
+  ],
+  "Tests\\Feature\\AdditionalWorkflowStoryTest::test_invalid_billing_money_does_not_create_plan": [
+    "BILL-008"
+  ],
+  "Tests\\Feature\\DocumentBoundaryStoryTest::test_client_filename_traversal_cannot_escape_private_company_directory": [
+    "DOC-006"
+  ],
+  "Tests\\Feature\\DocumentBoundaryStoryTest::test_storage_exception_does_not_leave_successful_document_or_audit": [
+    "DOC-011"
+  ],
+  "Tests\\Feature\\RoleAccessStoryTest::test_branch_role_does_not_gain_employee_access_outside_assigned_branch": [
+    "SCOPE-002"
+  ],
+  "Tests\\Feature\\RoleAccessStoryTest::test_permission_revocation_applies_on_the_next_fresh_authenticated_request": [
+    "SCOPE-012"
+  ],
+  "Tests\\Feature\\ClientTenancyTest::test_discovery_never_falls_back_when_an_indexed_client_has_the_wrong_database_identity": [
+    "AUTH-009",
+    "TEN-006"
+  ],
+  "Tests\\Feature\\CompanyPolicyStoryTest::test_payroll_that_would_produce_negative_take_home_is_rejected_atomically": [
+    "PAY-015"
+  ],
+  "Tests\\Feature\\CompanyPolicyStoryTest::test_disabled_carry_forward_rejects_manual_carry_forward_credit": [
+    "BAL-008"
+  ],
+  "Tests\\Feature\\CompanyPolicyStoryTest::test_january_first_uses_new_leave_year_without_reusing_prior_usage": [
+    "BAL-008"
+  ],
+  "Tests\\Feature\\CompanyPolicyStoryTest::test_unused_prior_year_balance_cannot_fund_new_year_request": [
+    "BAL-008"
+  ],
+  "Tests\\Feature\\CompanyPolicyStoryTest::test_cross_year_leave_charges_each_year_only_for_its_own_dates": [
+    "LEAVE-014"
+  ],
+  "Tests\\Feature\\CompanyPolicyStoryTest::test_overlapping_effective_rule_versions_block_calculation_for_review": [
+    "COMP-008"
+  ],
+  "Tests\\Unit\\WpsSerializationStoryTest::test_untrusted_separators_cannot_inject_wps_records_or_change_control_totals": [
+    "WPS-013"
+  ],
+  "Tests\\Feature\\WpsBoundaryStoryTest::test_invalid_employee_iban_blocks_export_without_batch": [
+    "WPS-007"
+  ],
+  "Tests\\Feature\\WpsBoundaryStoryTest::test_repeated_generation_keeps_one_batch_and_submitted_batches_are_not_regenerated": [
+    "WPS-012"
+  ],
+  "Tests\\Feature\\PayrollBoundaryStoryTest::test_stored_approved_sick_leave_deduction_is_consumed_exactly_once": [
+    "PAY-008"
+  ]
+}

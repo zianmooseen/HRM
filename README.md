@@ -90,3 +90,10 @@ Sign in using username/email and password. Platform admins sign in directly; the
 ## Deployment
 
 DigitalOcean Droplet deployment is documented in `docs/deployment-digitalocean.md`.
+
+
+## Testing stories
+
+Use the [feature testing catalogue](docs/testing/feature-stories.md) and [cross-feature matrix](docs/testing/cross-feature-matrix.md) to plan manual QA and automated coverage. Track actual results in the [execution log](docs/testing/execution-log.csv). All stories start as Not run.
+
+Selenium automation, role/scope configuration and generated Excel reports are documented in [automation/README.md](automation/README.md).

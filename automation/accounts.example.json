@@ -1,0 +1,264 @@
+{
+  "frontend": "http://localhost:3000",
+  "api": "http://localhost:8000/api",
+  "accounts": {
+    "platform_admin": {
+      "login": "sys.admin",
+      "role": "super_admin",
+      "password_env": "HRM_QA_PLATFORM_ADMIN_PASSWORD",
+      "company": null,
+      "platform": true,
+      "probes": [
+        {
+          "path": "/platform/clients",
+          "status": 200
+        },
+        {
+          "path": "/platform/billing/plans",
+          "status": 200
+        }
+      ],
+      "scope_checks": [],
+      "foreign_company_id": null,
+      "scope_label": "global platform",
+      "salary_fields_visible": null
+    },
+    "company_admin": {
+      "login": "com.admin",
+      "role": "company_admin",
+      "password_env": "HRM_QA_COMPANY_ADMIN_PASSWORD",
+      "company": "Demo UAE Company",
+      "platform": false,
+      "probes": [
+        {
+          "path": "/employees",
+          "status": 200
+        },
+        {
+          "path": "/payroll-periods",
+          "status": 200
+        },
+        {
+          "path": "/audit-logs",
+          "status": 200
+        },
+        {
+          "path": "/temporary-workers",
+          "status": 200
+        },
+        {
+          "path": "/platform/clients",
+          "status": 403
+        }
+      ],
+      "scope_checks": [],
+      "foreign_company_id": null,
+      "scope_label": "company: selected client",
+      "salary_fields_visible": true
+    },
+    "hr_manager": {
+      "login": "hr.manager",
+      "role": "hr_manager",
+      "password_env": "HRM_QA_HR_MANAGER_PASSWORD",
+      "company": "Demo UAE Company",
+      "platform": false,
+      "probes": [
+        {
+          "path": "/employees",
+          "status": 200
+        },
+        {
+          "path": "/audit-logs",
+          "status": 200
+        },
+        {
+          "path": "/platform/clients",
+          "status": 403
+        },
+        {
+          "path": "/payroll-periods",
+          "status": 403
+        },
+        {
+          "path": "/temporary-workers",
+          "status": 403
+        }
+      ],
+      "scope_checks": [],
+      "foreign_company_id": null,
+      "scope_label": "company: selected client",
+      "salary_fields_visible": false
+    },
+    "payroll_manager": {
+      "login": "payroll.manager",
+      "role": "payroll_manager",
+      "password_env": "HRM_QA_PAYROLL_MANAGER_PASSWORD",
+      "company": "Demo UAE Company",
+      "platform": false,
+      "probes": [
+        {
+          "path": "/employees",
+          "status": 200
+        },
+        {
+          "path": "/payroll-periods",
+          "status": 200
+        },
+        {
+          "path": "/audit-logs",
+          "status": 200
+        },
+        {
+          "path": "/temporary-workers",
+          "status": 200
+        },
+        {
+          "path": "/platform/clients",
+          "status": 403
+        }
+      ],
+      "scope_checks": [],
+      "foreign_company_id": null,
+      "scope_label": "company: selected client",
+      "salary_fields_visible": true
+    },
+    "department_manager": {
+      "login": "department.manager",
+      "role": "department_manager",
+      "password_env": "HRM_QA_DEPARTMENT_MANAGER_PASSWORD",
+      "company": "Demo UAE Company",
+      "platform": false,
+      "probes": [
+        {
+          "path": "/employees",
+          "status": 200
+        },
+        {
+          "path": "/platform/clients",
+          "status": 403
+        },
+        {
+          "path": "/payroll-periods",
+          "status": 403
+        },
+        {
+          "path": "/temporary-workers",
+          "status": 403
+        },
+        {
+          "path": "/audit-logs",
+          "status": 403
+        }
+      ],
+      "scope_checks": [],
+      "foreign_company_id": null,
+      "scope_label": "department: seeded fixture",
+      "salary_fields_visible": false
+    },
+    "employee": {
+      "login": "employee.demo",
+      "role": "employee",
+      "password_env": "HRM_QA_EMPLOYEE_PASSWORD",
+      "company": "Demo UAE Company",
+      "platform": false,
+      "probes": [
+        {
+          "path": "/self/profile",
+          "status": 200
+        },
+        {
+          "path": "/self/pay",
+          "status": 200
+        },
+        {
+          "path": "/self/directory",
+          "status": 200
+        },
+        {
+          "path": "/platform/clients",
+          "status": 403
+        },
+        {
+          "path": "/payroll-periods",
+          "status": 403
+        },
+        {
+          "path": "/temporary-workers",
+          "status": 403
+        },
+        {
+          "path": "/audit-logs",
+          "status": 403
+        },
+        {
+          "path": "/employees",
+          "status": 403
+        }
+      ],
+      "scope_checks": [],
+      "foreign_company_id": null,
+      "scope_label": "self: linked employee",
+      "salary_fields_visible": null
+    },
+    "branch_manager": {
+      "login": "",
+      "role": "branch_manager",
+      "password_env": "HRM_QA_BRANCH_MANAGER_PASSWORD",
+      "company": "Demo UAE Company",
+      "platform": false,
+      "probes": [
+        {
+          "path": "/platform/clients",
+          "status": 403
+        }
+      ],
+      "scope_checks": [],
+      "foreign_company_id": null,
+      "scope_label": "branch: configure fixture",
+      "salary_fields_visible": null
+    },
+    "custom_role": {
+      "login": "",
+      "role": "qa_read_only",
+      "password_env": "HRM_QA_CUSTOM_ROLE_PASSWORD",
+      "company": "Demo UAE Company",
+      "platform": false,
+      "probes": [
+        {
+          "path": "/platform/clients",
+          "status": 403
+        }
+      ],
+      "scope_checks": [],
+      "foreign_company_id": null,
+      "scope_label": "configure reviewed custom scope",
+      "salary_fields_visible": null
+    },
+    "unlinked_employee": {
+      "login": "",
+      "role": "employee",
+      "password_env": "HRM_QA_UNLINKED_EMPLOYEE_PASSWORD",
+      "company": "Demo UAE Company",
+      "platform": false,
+      "probes": [
+        {
+          "path": "/platform/clients",
+          "status": 403
+        },
+        {
+          "path": "/self/profile",
+          "status": 403
+        },
+        {
+          "path": "/documents",
+          "status": 403
+        }
+      ],
+      "scope_checks": [],
+      "foreign_company_id": null,
+      "scope_label": "self: no linked employee",
+      "salary_fields_visible": null
+    }
+  },
+  "min_case_interval": 20
+}

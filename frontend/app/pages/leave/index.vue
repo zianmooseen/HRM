@@ -98,6 +98,7 @@
             <td class="table-actions">
               <button
                 v-if="auth.hasPermission('leave.approve')"
+                :data-testid="`leave-approve-${request.id}`"
                 type="button"
                 class="secondary"
                 @click="approve(request)"

@@ -7,15 +7,15 @@
     <form class="form-grid" @submit.prevent="submit">
       <label>
         Employee code
-        <input v-model="form.employee_code" required>
+        <input v-model="form.employee_code" data-testid="employee-code" required>
       </label>
       <label>
         First name
-        <input v-model="form.first_name" required>
+        <input v-model="form.first_name" data-testid="employee-first-name" required>
       </label>
       <label>
         Last name
-        <input v-model="form.last_name" required>
+        <input v-model="form.last_name" data-testid="employee-last-name" required>
       </label>
       <label>
         Work email
@@ -167,7 +167,7 @@
       </label>
       <p v-if="error" class="error">{{ error }}</p>
       <div class="button-row">
-        <button type="submit" :disabled="saving">{{ saving ? 'Saving...' : 'Create employee' }}</button>
+        <button data-testid="employee-submit" type="submit" :disabled="saving">{{ saving ? 'Saving...' : 'Create employee' }}</button>
         <button type="button" class="secondary" :disabled="saving" @click="cancel">Cancel</button>
       </div>
     </form>

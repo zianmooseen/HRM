@@ -54,3 +54,10 @@ pnpm-debug.log*
 .idea/
 .vscode/
 .fleet/
+
+# Selenium automation environments, credentials and generated evidence
+.venv/
+__pycache__/
+.pytest_cache/
+automation/accounts.local.json
+automation/artifacts/

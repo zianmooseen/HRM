@@ -8,7 +8,7 @@
       <form class="form-grid" @submit.prevent="submit">
         <label>
           Leave type
-          <select v-model.number="form.leave_type_id" required>
+          <select v-model.number="form.leave_type_id" data-testid="self-leave-type" required>
             <option :value="0">Select leave type</option>
             <option v-for="leaveType in leaveTypes" :key="leaveType.id" :value="leaveType.id">
               {{ leaveType.name }}
@@ -17,11 +17,11 @@
         </label>
         <label>
           Start date
-          <input v-model="form.start_date" type="date" required>
+          <input v-model="form.start_date" data-testid="self-leave-start" type="date" required>
         </label>
         <label>
           End date
-          <input v-model="form.end_date" type="date" required>
+          <input v-model="form.end_date" data-testid="self-leave-end" type="date" required>
         </label>
         <label v-if="selectedLeaveType?.code === 'sick_leave' || selectedLeaveType?.requires_document">
           Medical certificate
@@ -34,10 +34,10 @@
         </label>
         <label class="full">
           Reason
-          <textarea v-model="form.reason" rows="3" />
+          <textarea v-model="form.reason" data-testid="self-leave-reason" rows="3" />
         </label>
         <p v-if="error" class="error">{{ error }}</p>
-        <button type="submit" :disabled="saving">{{ saving ? 'Submitting...' : 'Submit request' }}</button>
+        <button data-testid="self-leave-submit" type="submit" :disabled="saving">{{ saving ? 'Submitting...' : 'Submit request' }}</button>
       </form>
     </ActionFormPanel>
 

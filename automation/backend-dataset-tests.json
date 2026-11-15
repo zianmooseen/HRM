@@ -1,0 +1,17 @@
+[
+  "Tests\\Feature\\WriteValidationStoryTest::test_invalid_write_is_rejected_without_partial_business_changes",
+  "Tests\\Feature\\WriteValidationStoryTest::test_valid_write_baselines_are_accepted",
+  "Tests\\Feature\\OrganizationStoryTest::test_unused_organization_structure_crud_duplicate_codes_and_audit",
+  "Tests\\Feature\\WorkflowBoundaryStoryTest::test_annual_entitlement_boundaries",
+  "Tests\\Feature\\RoleAccessStoryTest::test_each_user_level_has_only_reviewed_module_access",
+  "Tests\\Feature\\DocumentBoundaryStoryTest::test_upload_size_boundary_is_enforced_without_orphan_rows",
+  "Tests\\Feature\\TemporaryLedgerBoundaryStoryTest::test_daily_hourly_fractional_earnings_and_half_up_rounding",
+  "Tests\\Feature\\TemporaryLedgerBoundaryStoryTest::test_invalid_quantities_and_future_work_do_not_create_ledger_entries",
+  "Tests\\Unit\\CalculationStoryTest::test_sick_tiers_reconcile_exact_days_pay_and_deductions",
+  "Tests\\Unit\\CalculationStoryTest::test_gratuity_exact_service_boundaries_salary_basis_and_cap",
+  "Tests\\Unit\\EmiratisationBoundaryStoryTest::test_effective_fixture_headcount_limits_and_contribution",
+  "Tests\\Unit\\EmiratisationBoundaryStoryTest::test_selected_small_company_sector_and_headcount",
+  "Tests\\Feature\\IdentityBoundaryStoryTest::test_missing_or_malformed_login_credentials_never_authenticate",
+  "Tests\\Feature\\AdditionalWorkflowStoryTest::test_onboarding_task_supported_states_and_completion_metadata",
+  "Tests\\Feature\\AdditionalWorkflowStoryTest::test_sick_probation_end_boundary_is_inclusive"
+]

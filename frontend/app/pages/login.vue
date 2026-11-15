@@ -4,21 +4,21 @@
       <h1>Sign in</h1>
       <label>
         Username or email
-        <input v-model="login" autocomplete="username" required>
+        <input v-model="login" data-testid="login-identifier" autocomplete="username" required>
       </label>
       <label>
         Password
-        <input v-model="password" type="password" autocomplete="current-password" required>
+        <input v-model="password" data-testid="login-password" type="password" autocomplete="current-password" required>
       </label>
       <label v-if="organizations.length">
         Company
-        <select v-model="organizationId" required>
+        <select v-model="organizationId" data-testid="login-company" required>
           <option value="" disabled>Choose your company</option>
           <option v-for="organization in organizations" :key="organization.id" :value="organization.id">{{ organization.name }}</option>
         </select>
       </label>
-      <p v-if="error" class="error">{{ error }}</p>
-      <button type="submit" :disabled="loading">{{ loading ? 'Signing in...' : organizations.length ? 'Continue' : 'Sign in' }}</button>
+      <p v-if="error" data-testid="login-error" class="error">{{ error }}</p>
+      <button data-testid="login-submit" type="submit" :disabled="loading">{{ loading ? 'Signing in...' : organizations.length ? 'Continue' : 'Sign in' }}</button>
     </form>
   </section>
 </template>

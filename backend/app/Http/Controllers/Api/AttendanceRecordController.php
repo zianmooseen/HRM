@@ -19,9 +19,7 @@ class AttendanceRecordController extends Controller
 {
     use RespondsWithApiEnvelope;
 
-    public function __construct(private readonly CompanyAccess $access, private readonly AuditLogger $audit)
-    {
-    }
+    public function __construct(private readonly CompanyAccess $access, private readonly AuditLogger $audit) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -171,7 +169,10 @@ class AttendanceRecordController extends Controller
             return null;
         }
 
-        return $this->access->employeeFor($user)?->id;
+        $employee = $this->access->employeeFor($user);
+        abort_unless($employee, 403, 'No employee record is linked to this account.');
+
+        return $employee->id;
     }
 
     private function ensureSelfEmployee(Request $request, int $employeeId): void

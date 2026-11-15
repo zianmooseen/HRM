@@ -136,11 +136,11 @@
           <option value="archived">Archived</option>
         </select>
       </label>
-      <label>
+      <label v-if="auth.hasPermission('payroll.run')">
         Basic salary
         <input v-model.number="form.basic_salary" type="number" min="0">
       </label>
-      <label>
+      <label v-if="auth.hasPermission('payroll.run')">
         Monthly package estimate
         <input v-model.number="form.monthly_salary" type="number" min="0">
       </label>
@@ -184,6 +184,7 @@ definePageMeta({ middleware: ['auth'] })
 const route = useRoute()
 const router = useRouter()
 const api = useApiClient()
+const auth = useAuthStore()
 const saving = ref(false)
 const loaded = ref(false)
 const error = ref('')
@@ -223,7 +224,12 @@ async function submit() {
   normalizeIban()
 
   try {
-    await api.put(`/employees/${route.params.id}`, form)
+    const payload = { ...form }
+    if (!auth.hasPermission('payroll.run')) {
+      delete payload.basic_salary
+      delete payload.monthly_salary
+    }
+    await api.put(`/employees/${route.params.id}`, payload)
     await router.push(`/employees/${route.params.id}`)
   } catch (err) {
     error.value = apiErrorMessage(err, 'Unable to save employee. ')

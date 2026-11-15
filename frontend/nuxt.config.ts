@@ -1,5 +1,6 @@
 export default defineNuxtConfig({
   srcDir: 'app',
+  buildDir: process.env.HRM_QA_BUILD_DIR || '.nuxt',
   modules: ['@pinia/nuxt', '@nuxt/eslint'],
   css: ['driver.js/dist/driver.css', '~/assets/css/main.css'],
   runtimeConfig: {

@@ -151,7 +151,7 @@ def write_report(output, catalogue_path, results, metadata, history=None, rechec
         layer_counts = Counter(r['status'] for r in results if r.get('layer', 'Selenium') == layer)
         summary.append([layer + ' results', '; '.join(f'{s}: {layer_counts[s]}' for s in STATUSES if layer_counts[s])])
     if rechecks:
-        summary.append(['Rechecks', f'{len(rechecks)} targeted reruns are shown separately; original counts and failures are retained.'])
+        summary.append(['Rechecks', f'{len(rechecks)} attempt records are shown separately; original source diagnostics are retained.'])
     summary += [['Run details', 'Recorded environment and source revision']]
     summary += [[key.replace('_', ' ').capitalize(), str(value)] for key, value in metadata.items()]
     ws = sheet('Summary', ['Metric', 'Value'], summary, [30, 100])
@@ -182,6 +182,6 @@ def write_report(output, catalogue_path, results, metadata, history=None, rechec
                 target = (output.parent / cell.value).resolve()
                 if target.is_relative_to(output.parent.resolve()) and target.is_file():
                     cell.hyperlink = cell.value
-                    cell.style = 'Hyperlink'
+                    cell.font = Font(name='Calibri', size=11, color='0563C1', underline='single')
     wb.save(output)
     return output

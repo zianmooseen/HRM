@@ -34,8 +34,7 @@ class LeaveRequestController extends Controller
         private readonly LeaveDayCalculator $dayCalculator,
         private readonly LeaveBalanceService $balances,
         private readonly SickLeavePayService $sickLeavePay,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -225,7 +224,10 @@ class LeaveRequestController extends Controller
             return null;
         }
 
-        return $this->access->employeeFor($user)?->id;
+        $employee = $this->access->employeeFor($user);
+        abort_unless($employee, 403, 'No employee record is linked to this account.');
+
+        return $employee->id;
     }
 
     private function ensureSelfEmployee(Request $request, int $employeeId): void

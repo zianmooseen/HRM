@@ -28,8 +28,7 @@ class EmployeeTerminationController extends Controller
         private readonly LegalRuleRepository $rules,
         private readonly GratuityCalculator $gratuity,
         private readonly AuditLogger $audit,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -149,7 +148,7 @@ class EmployeeTerminationController extends Controller
 
     private function calculateGratuity($company, Employee $employee, array $data, float $basicSalary): array
     {
-        $ruleValues = $this->rules->values();
+        $ruleValues = $this->rules->values($data['termination_date']);
         $serviceStartDate = $this->serviceStartDate($employee);
 
         return $this->gratuity->calculate([

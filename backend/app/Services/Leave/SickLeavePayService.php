@@ -14,8 +14,7 @@ class SickLeavePayService
     public function __construct(
         private readonly SickLeaveCalculator $calculator,
         private readonly LegalRuleRepository $rules,
-    ) {
-    }
+    ) {}
 
     public function calculate(LeaveRequest $leaveRequest): array
     {
@@ -30,7 +29,7 @@ class SickLeavePayService
             throw ValidationException::withMessages(['employee_id' => ['Employee basic salary is required for sick leave pay calculation.']]);
         }
 
-        $ruleValues = $this->rules->values();
+        $ruleValues = $this->rules->values($leaveRequest->start_date->toDateString());
         $divisorPolicy = $this->payrollDayDivisor($leaveRequest);
         $dailyWageDivisor = $this->dailyWageDivisor($leaveRequest, $divisorPolicy);
         $rules = [

@@ -2,8 +2,10 @@
 
 namespace App\Services\Leave;
 
+use App\Models\CompanyComplianceSetting;
 use App\Models\EmployeeLeaveBalance;
 use App\Models\LeaveRequest;
+use Illuminate\Validation\ValidationException;
 
 class LeaveBalanceService
 {
@@ -15,6 +17,11 @@ class LeaveBalanceService
             'leave_type_id' => $data['leave_type_id'],
             'leave_year' => $data['leave_year'],
         ]);
+
+        $settings = CompanyComplianceSetting::where('company_id', $data['company_id'])->first();
+        if ($data['carried_forward_days'] > (float) $balance->carried_forward_days && (! $settings?->annual_leave_carry_forward_allowed || ($settings->annual_leave_max_carry_forward_days !== null && $data['carried_forward_days'] > $settings->annual_leave_max_carry_forward_days))) {
+            throw ValidationException::withMessages(['carried_forward_days' => ['Carry-forward exceeds the company policy.']]);
+        }
 
         $balance->fill([
             'opening_balance' => $data['opening_balance'],
@@ -29,66 +36,94 @@ class LeaveBalanceService
         return $balance;
     }
 
-    public function addPending(LeaveRequest $leaveRequest): EmployeeLeaveBalance
+    public function addPending(LeaveRequest $request): EmployeeLeaveBalance
     {
-        $balance = $this->balanceFor($leaveRequest);
-        $balance->pending_days = (float) $balance->pending_days + (float) $leaveRequest->working_days;
-        $this->recalculate($balance);
-
-        return $balance;
+        return $this->moveDays($request, 'pending');
     }
 
-    public function approve(LeaveRequest $leaveRequest): EmployeeLeaveBalance
+    public function approve(LeaveRequest $request): EmployeeLeaveBalance
     {
-        $balance = $this->balanceFor($leaveRequest);
-        $balance->pending_days = max(0, (float) $balance->pending_days - (float) $leaveRequest->working_days);
-        $balance->used_days = (float) $balance->used_days + (float) $leaveRequest->working_days;
-        $this->recalculate($balance);
-
-        return $balance;
+        return $this->moveDays($request, 'approve');
     }
 
-    public function availableDaysBeforeApproval(LeaveRequest $leaveRequest): float
+    public function reject(LeaveRequest $request): EmployeeLeaveBalance
     {
-        $balance = $this->balanceFor($leaveRequest);
-        $entitlement = $this->entitlementDays($balance);
+        return $this->moveDays($request, 'reject');
+    }
 
-        if ($entitlement <= 0) {
-            return INF;
+    private function allocations(LeaveRequest $request): array
+    {
+        if (isset($request->day_calculation_json['working_days_by_year'])) {
+            return $request->day_calculation_json['working_days_by_year'];
+        }
+        if ($request->start_date->year === $request->end_date->year) {
+            return [$request->start_date->year => (float) $request->working_days];
+        }
+        // Older requests have no year snapshot; retain their original excluded holiday dates.
+        $days = [];
+        $excluded = array_column($request->day_calculation_json['excluded_public_holidays'] ?? [], 'date');
+        for ($date = $request->start_date->copy(); $date->lte($request->end_date); $date->addDay()) {
+            if (! $date->isWeekend() && ! in_array($date->toDateString(), $excluded, true)) {
+                $days[$date->year] = ($days[$date->year] ?? 0) + 1;
+            }
         }
 
-        $pendingWithoutRequest = max(0, (float) $balance->pending_days - (float) $leaveRequest->working_days);
-
-        return $entitlement
-            - (float) $balance->used_days
-            - $pendingWithoutRequest
-            - (float) $balance->encashed_days;
+        return $days;
     }
 
-    public function hasConfiguredEntitlement(LeaveRequest $leaveRequest): bool
+    private function moveDays(LeaveRequest $request, string $operation): EmployeeLeaveBalance
     {
-        return $this->entitlementDays($this->balanceFor($leaveRequest)) > 0;
+        $first = null;
+        foreach ($this->allocations($request) as $year => $days) {
+            $balance = $this->balanceFor($request, (int) $year);
+            $balance->pending_days = $operation === 'pending'
+                ? (float) $balance->pending_days + $days
+                : max(0, (float) $balance->pending_days - $days);
+            if ($operation === 'approve') {
+                $balance->used_days = (float) $balance->used_days + $days;
+            }
+            $this->recalculate($balance);
+            $first ??= $balance;
+        }
+
+        return $first ?? $this->balanceFor($request, $request->start_date->year);
     }
 
-    public function reject(LeaveRequest $leaveRequest): EmployeeLeaveBalance
+    public function availableDaysBeforeApproval(LeaveRequest $request): float
     {
-        $balance = $this->balanceFor($leaveRequest);
-        $balance->pending_days = max(0, (float) $balance->pending_days - (float) $leaveRequest->working_days);
-        $this->recalculate($balance);
+        $slack = INF;
+        foreach ($this->allocations($request) as $year => $days) {
+            $balance = $this->balanceFor($request, (int) $year);
+            $entitlement = $this->entitlementDays($balance);
+            if ($entitlement > 0) {
+                $available = $entitlement - (float) $balance->used_days
+                    - max(0, (float) $balance->pending_days - $days) - (float) $balance->encashed_days;
+                $slack = min($slack, $available - $days);
+            }
+        }
 
-        return $balance;
+        return (float) $request->working_days + $slack;
     }
 
-    private function balanceFor(LeaveRequest $leaveRequest): EmployeeLeaveBalance
+    public function hasConfiguredEntitlement(LeaveRequest $request): bool
     {
-        return EmployeeLeaveBalance::query()->firstOrCreate(
-            [
-                'company_id' => $leaveRequest->company_id,
-                'employee_id' => $leaveRequest->employee_id,
-                'leave_type_id' => $leaveRequest->leave_type_id,
-                'leave_year' => (int) $leaveRequest->start_date->format('Y'),
-            ],
-        );
+        foreach ($this->allocations($request) as $year => $days) {
+            if ($this->entitlementDays($this->balanceFor($request, (int) $year)) > 0) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function balanceFor(LeaveRequest $request, int $year): EmployeeLeaveBalance
+    {
+        return EmployeeLeaveBalance::firstOrCreate([
+            'company_id' => $request->company_id,
+            'employee_id' => $request->employee_id,
+            'leave_type_id' => $request->leave_type_id,
+            'leave_year' => $year,
+        ]);
     }
 
     private function recalculate(EmployeeLeaveBalance $balance): void

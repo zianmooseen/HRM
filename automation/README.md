@@ -87,6 +87,8 @@ From `automation/`, with the environment variables set:
 
 The backend command runs the existing PHPUnit configuration (in-memory SQLite by default); this is not real PostgreSQL provisioning/locking certification. Use a dedicated PostgreSQL testing configuration for those integrations. The runner never points backend tests at the browser application's database. Existing PHPUnit environment configuration is unchanged.
 
+For the dedicated PostgreSQL configuration and isolated browser app, see [PostgreSQL automation](../docs/testing/postgresql-automation.md). The runner supports `--backend-config` and records an explicit `--environment` label in workbook metadata.
+
 ## Report and exit status
 
 Each run creates `artifacts/<UTC timestamp>-<unique ID>/report.xlsx`, `results.json` and available JUnit files. Browser runs also save `browser-results.json`. Keep the entire run folder together for relative screenshot links. `artifacts/history.jsonl` supplies subsequent run-history rows; do not run concurrent processes against the same artifact root without external serialization.

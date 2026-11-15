@@ -19,6 +19,13 @@ def make_driver(settings):
         if not settings.headed:
             options.add_argument('--headless=new')
         options.add_argument('--window-size=1440,1000')
+        # Browser credential/breach prompts can consume native clicks after sign-in.
+        # Automated profiles never save passwords or display credential-manager UI.
+        options.add_experimental_option('prefs', {
+            'credentials_enable_service': False,
+            'profile.password_manager_enabled': False,
+            'profile.password_manager_leak_detection': False,
+        })
         factory = webdriver.Chrome if settings.browser == 'chrome' else webdriver.Edge
     driver = webdriver.Remote(command_executor=settings.remote, options=options) if settings.remote else factory(options=options)
     driver.set_page_load_timeout(settings.timeout)
@@ -48,11 +55,16 @@ class App:
         return self.wait.until(visible_button)
 
     def logout(self):
-        summary = self.wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, 'summary[aria-label="Account menu"]')))
-        details = summary.find_element(By.XPATH, '..')
-        if details.get_attribute('open') is None:
-            summary.click()
-        self.button('Sign out').click()
+        def account_logout(driver):
+            summary = driver.find_element(By.CSS_SELECTOR, 'summary[aria-label="Account menu"]')
+            details = summary.find_element(By.XPATH, '..')
+            if details.get_attribute('open') is None:
+                summary.click()
+            button = details.find_element(By.CSS_SELECTOR, '.account-dropdown button')
+            return button if button.is_displayed() and button.is_enabled() else False
+        # Navigation can close the native details menu. Reopen it while waiting,
+        # and never fall back to a different Sign out button elsewhere in the layout.
+        self.wait.until(account_logout).click()
         try:
             self.wait.until(lambda d: urlparse(d.current_url).path == '/login')
         except TimeoutException:

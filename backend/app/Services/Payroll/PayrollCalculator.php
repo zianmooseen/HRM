@@ -3,6 +3,7 @@
 namespace App\Services\Payroll;
 
 use App\Models\Employee;
+use App\Models\LeavePayCalculationItem;
 use App\Models\PayrollPeriod;
 
 class PayrollCalculator
@@ -60,6 +61,31 @@ class PayrollCalculator
                     $grossPay += $amount;
                 }
             });
+
+        $leaveItems = LeavePayCalculationItem::query()
+            ->where('company_id', $employee->company_id)
+            ->where('employee_id', $employee->id)
+            ->where(function ($q) use ($period): void {
+                $q->where('payroll_period_id', $period->id)
+                    ->orWhere(function ($q) use ($period): void {
+                        $q->whereNull('payroll_period_id')->whereHas('leaveRequest', fn ($leave) => $leave
+                            ->whereBetween('end_date', [$period->period_start, $period->period_end]));
+                    });
+            })
+            ->whereHas('leaveRequest', fn ($q) => $q->where('status', 'approved'))
+            ->lockForUpdate()->get();
+        foreach ($leaveItems as $leaveItem) {
+            $amount = (float) $leaveItem->deduction_amount;
+            $items[] = [
+                'salary_component_id' => null,
+                'label' => 'Sick leave deduction',
+                'type' => 'deduction',
+                'amount' => $amount,
+                'metadata_json' => ['source' => 'leave_pay_calculation_items', 'leave_pay_calculation_item_id' => $leaveItem->id,
+                    'rule_snapshot' => $leaveItem->rule_snapshot_json],
+            ];
+            $totalDeductions += $amount;
+        }
 
         $employee->terminations()
             ->whereIn('status', ['draft', 'partially_paid'])

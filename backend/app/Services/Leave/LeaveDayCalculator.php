@@ -17,6 +17,7 @@ class LeaveDayCalculator
         $end = CarbonImmutable::parse($endDate)->startOfDay();
         $totalDays = $start->diffInDays($end) + 1;
         $workingDays = 0;
+        $daysByYear = [];
         $holidayDates = $company && $leaveType
             ? $this->excludedHolidayDates($company, $employee, $leaveType, $start, $end)
             : [];
@@ -40,6 +41,7 @@ class LeaveDayCalculator
             }
 
             $workingDays++;
+            $daysByYear[$date->year] = ($daysByYear[$date->year] ?? 0) + 1;
         }
 
         return [
@@ -47,6 +49,7 @@ class LeaveDayCalculator
             'working_days' => $workingDays,
             'public_holidays_count' => count($excludedHolidays),
             'day_calculation_json' => [
+                'working_days_by_year' => $daysByYear,
                 'weekend_days_excluded' => true,
                 'public_holidays_count_as_annual_leave' => $company
                     ? $this->publicHolidaysCountAsAnnualLeave($company)

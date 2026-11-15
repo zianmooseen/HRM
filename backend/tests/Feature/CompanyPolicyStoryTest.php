@@ -88,4 +88,16 @@ class CompanyPolicyStoryTest extends StoryTestCase
         $this->postJson('/api/compliance/gratuity', ['employee_id' => $this->employee->id, 'termination_date' => '2026-11-14'])->assertUnprocessable();
         $this->assertDatabaseCount('employee_terminations', 0);
     }
+
+    public function test_cross_year_approval_rejects_when_second_year_is_insufficient_without_spending_first_year(): void
+    {
+        $old = $this->balance(2026, 30);
+        $new = $this->balance(2027, 1);
+        $id = $this->postJson('/api/leave-requests', $this->leavePayload(['start_date' => '2026-12-31', 'end_date' => '2027-01-04']))
+            ->assertCreated()->json('data.leave_request.id');
+        $this->postJson('/api/leave-requests/'.$id.'/approve')->assertUnprocessable();
+        $this->assertEquals(0, $old->fresh()->used_days);
+        $this->assertEquals(0, $new->fresh()->used_days);
+        $this->assertDatabaseHas('leave_requests', ['id' => $id, 'status' => 'pending']);
+    }
 }

@@ -2,14 +2,14 @@
 
 namespace App\Services\Payroll;
 
+use App\Models\LeavePayCalculationItem;
 use App\Models\PayrollPeriod;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class PayrollRunService
 {
-    public function __construct(private readonly PayrollCalculator $calculator)
-    {
-    }
+    public function __construct(private readonly PayrollCalculator $calculator) {}
 
     public function run(PayrollPeriod $period): int
     {
@@ -33,6 +33,9 @@ class PayrollRunService
                 ->get()
                 ->each(function ($employee) use ($period, &$created): void {
                     $calculation = $this->calculator->calculateEmployee($employee, $period);
+                    if ($calculation['net_pay'] < 0) {
+                        throw ValidationException::withMessages(['payroll' => ['Payroll would produce negative net pay for employee '.$employee->id.'.']]);
+                    }
 
                     // Feature flow step 2: payroll run regenerates draft payslips from current active salary data.
                     $payslip = $period->payslips()->create([
@@ -47,6 +50,10 @@ class PayrollRunService
 
                     foreach ($calculation['items'] as $item) {
                         $payslip->items()->create($item);
+                        if (($item['metadata_json']['source'] ?? null) === 'leave_pay_calculation_items') {
+                            LeavePayCalculationItem::whereKey($item['metadata_json']['leave_pay_calculation_item_id'])
+                                ->update(['payroll_period_id' => $period->id]);
+                        }
                     }
 
                     $created++;

@@ -12,6 +12,7 @@ use App\Http\Resources\LegalRuleSetResource;
 use App\Models\CompanyComplianceSetting;
 use App\Models\EmiratisationRule;
 use App\Models\Employee;
+use App\Models\Scopes\OrganizationScope;
 use App\Services\Audit\AuditLogger;
 use App\Services\Auth\CompanyAccess;
 use App\Services\Compliance\EmiratisationComplianceService;
@@ -33,8 +34,7 @@ class ComplianceController extends Controller
         private readonly GratuityCalculator $gratuity,
         private readonly AuditLogger $audit,
         private readonly EmiratisationComplianceService $emiratisation,
-    ) {
-    }
+    ) {}
 
     public function legalRules(Request $request): JsonResponse
     {
@@ -69,7 +69,7 @@ class ComplianceController extends Controller
             throw ValidationException::withMessages(['basic_salary' => ['A positive basic salary is required for gratuity calculation.']]);
         }
 
-        $ruleValues = $this->rules->values();
+        $ruleValues = $this->rules->values($data['termination_date']);
         $rules = [
             'minimum_service_years' => $ruleValues['gratuity.minimum_service_years'] ?? 1,
             'first_tier_years' => $ruleValues['gratuity.first_tier_years'] ?? 5,
@@ -199,7 +199,7 @@ class ComplianceController extends Controller
     {
         $baseQuery = Employee::query()
             // Statutory company obligations must never be recalculated as branch obligations.
-            ->withoutGlobalScope(\App\Models\Scopes\OrganizationScope::class)
+            ->withoutGlobalScope(OrganizationScope::class)
             ->where('company_id', $companyId)
             ->where('status', 'active');
 

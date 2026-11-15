@@ -3,20 +3,19 @@
 namespace Tests\Feature;
 
 use App\Models\Company;
+use App\Models\CompanyComplianceSetting;
 use App\Models\Employee;
 use App\Models\EmployeeLeaveBalance;
-use App\Models\CompanyComplianceSetting;
-use App\Models\LegalRuleSet;
-use App\Models\LeaveRequest;
 use App\Models\LeaveType;
+use App\Models\LegalRuleSet;
 use App\Models\PublicHoliday;
 use App\Models\Role;
 use App\Models\User;
-use Database\Seeders\LegalRuleSeeder;
 use Database\Seeders\LeaveTypeSeeder;
+use Database\Seeders\LegalRuleSeeder;
 use Database\Seeders\RoleAndPermissionSeeder;
-use Illuminate\Support\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -321,11 +320,14 @@ class LeaveManagementTest extends TestCase
 
     public function test_company_admin_can_configure_employee_leave_balance(): void
     {
-        $this->seed([RoleAndPermissionSeeder::class, LeaveTypeSeeder::class]);
+        $this->seed([RoleAndPermissionSeeder::class, LeaveTypeSeeder::class, LegalRuleSeeder::class]);
 
         [$company, $user] = $this->companyAdmin();
         $employee = $this->employee($company);
         $leaveType = LeaveType::query()->where('code', 'annual_leave')->firstOrFail();
+
+        CompanyComplianceSetting::create(['company_id' => $company->id, 'legal_rule_set_id' => LegalRuleSet::firstOrFail()->id,
+            'annual_leave_carry_forward_allowed' => true, 'annual_leave_max_carry_forward_days' => 1]);
 
         Sanctum::actingAs($user);
 

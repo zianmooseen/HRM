@@ -25,6 +25,8 @@ def main():
     parser.add_argument('--screenshots', action='store_true')
     parser.add_argument('--remote', default='')
     parser.add_argument('--output', type=Path, default=ROOT / 'automation/artifacts')
+    parser.add_argument('--backend-config', type=Path, help='Explicit PHPUnit configuration, e.g. backend/phpunit.postgres.xml')
+    parser.add_argument('--environment', default='', help='Human-readable environment description recorded in the report')
     parser.add_argument('--backend-junit', type=Path)
     parser.add_argument('--mapping', type=Path, default=ROOT / 'automation/backend-story-map.json')
     parser.add_argument('--results', type=Path, help='Existing results.json for report-only mode')
@@ -57,7 +59,10 @@ def main():
     if args.suite in ('backend', 'all') and not junit:
         junit = folder / 'backend-junit.xml'
         try:
-            codes.append(subprocess.run(['php', 'vendor/bin/phpunit', '--log-junit', str(junit), '--colors=never'], cwd=ROOT / 'backend').returncode)
+            command = ['php', 'vendor/bin/phpunit', '--log-junit', str(junit), '--colors=never']
+            if args.backend_config:
+                command.extend(['-c', str(args.backend_config.resolve())])
+            codes.append(subprocess.run(command, cwd=ROOT / 'backend').returncode)
         except OSError:
             codes.append(2)
     if junit:
@@ -100,7 +105,7 @@ def main():
     except subprocess.CalledProcessError:
         commit, dirty = 'unknown', True
     metadata = dict(run_id=run_id, utc=now.isoformat(), commit=commit, working_tree_dirty=dirty,
-        suite=args.suite, browser=args.browser if args.suite in ('browser', 'all') else 'N/A',
+        suite=args.suite, environment=args.environment, backend_config=str(args.backend_config or 'phpunit.xml (SQLite default)'), browser=args.browser if args.suite in ('browser', 'all') else 'N/A',
         account_levels=', '.join(LEVELS) + ', unauthenticated')
     if args.suite in ('browser', 'all'):
         from .config import Settings

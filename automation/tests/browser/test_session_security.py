@@ -50,3 +50,20 @@ def test_revoked_session_preserves_edit_form_and_cannot_save_employee(writable, 
     result = app.api('/employees?search=' + code)
     assert result['status'] == 200
     assert result['body']['data']['employees'] == [], 'Expired session persisted an employee'
+
+
+@pytest.mark.story('AUTH-011')
+@pytest.mark.actor('hr_manager')
+def test_hr_sidebar_logout_invalidates_session(settings, app):
+    """The HR sidebar sign-out button also invalidates the server session after page navigation."""
+    from selenium.webdriver.common.by import By
+    from selenium.webdriver.support import expected_conditions as EC
+    from urllib.parse import urlparse
+    account = settings.accounts.get('hr_manager', {})
+    if not settings.password(account):
+        pytest.skip('BLOCKED: HR-manager credentials required')
+    app.login(account, settings.password(account))
+    app.visit('/')
+    app.wait.until(EC.element_to_be_clickable((By.XPATH, '//div[contains(@class,"user-panel")]//button[normalize-space()="Sign out"]'))).click()
+    app.wait.until(lambda d: urlparse(d.current_url).path == '/login')
+    assert app.api('/me')['status'] == 401

@@ -10,6 +10,7 @@ use App\Models\Branch;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\JobTitle;
+use App\Models\Scopes\OrganizationScope;
 use App\Services\Audit\AuditLogger;
 use App\Services\Auth\CompanyAccess;
 use App\Services\Payroll\WpsReadinessService;
@@ -27,9 +28,7 @@ class EmployeeController extends Controller
         private readonly CompanyAccess $access,
         private readonly AuditLogger $audit,
         private readonly WpsReadinessService $wpsReadiness,
-    )
-    {
-    }
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -74,7 +73,7 @@ class EmployeeController extends Controller
         }
 
         return $this->success('Employees retrieved.', [
-            'employees' => EmployeeResource::collection($employees),
+            'employees' => EmployeeResource::collection($employees->filter(fn ($employee) => $this->access->canAccessEmployee($request->user(), $employee, 'employees.view'))->values()),
         ]);
     }
 
@@ -117,6 +116,7 @@ class EmployeeController extends Controller
     {
         $company = $this->company($request, 'employees.view');
         $this->ensureOwned($employee, $company->id);
+        abort_unless($this->access->canAccessEmployee($request->user(), $employee, 'employees.view'), 404, 'Employee not found.');
 
         return $this->success('Employee retrieved.', [
             'employee' => new EmployeeResource($employee->load(['branch', 'department', 'jobTitle', 'manager', 'governmentProfile'])),
@@ -127,6 +127,7 @@ class EmployeeController extends Controller
     {
         $company = $this->company($request, 'employees.update');
         $this->ensureOwned($employee, $company->id);
+        abort_unless($this->access->canAccessEmployee($request->user(), $employee, 'employees.update'), 404, 'Employee not found.');
 
         $data = $this->validated($request, $company->id);
         if (($data['manager_employee_id'] ?? null) === $employee->id) {
@@ -134,6 +135,11 @@ class EmployeeController extends Controller
         }
         $this->ensureUniqueEmployeeCode($company->id, $data['employee_code'], $employee->id);
 
+        foreach (['basic_salary', 'monthly_salary'] as $field) {
+            if (array_key_exists($field, $data) && (float) $data[$field] !== (float) $employee->{$field}) {
+                $this->access->ensurePermission($request->user(), 'payroll.run');
+            }
+        }
         $before = $employee->toArray();
         $employee->update([
             ...$data,
@@ -152,6 +158,7 @@ class EmployeeController extends Controller
     {
         $company = $this->company($request, 'employees.delete');
         $this->ensureOwned($employee, $company->id);
+        abort_unless($this->access->canAccessEmployee($request->user(), $employee, 'employees.delete'), 404, 'Employee not found.');
 
         $before = $employee->toArray();
         $employee->delete();
@@ -194,7 +201,7 @@ class EmployeeController extends Controller
     private function ensureUniqueEmployeeCode(int $companyId, string $employeeCode, ?int $ignoreId = null): void
     {
         $exists = Employee::query()
-            ->withoutGlobalScope(\App\Models\Scopes\OrganizationScope::class)
+            ->withoutGlobalScope(OrganizationScope::class)
             ->where('company_id', $companyId)
             ->where('employee_code', $employeeCode)
             ->when($ignoreId, fn ($query) => $query->whereKeyNot($ignoreId))

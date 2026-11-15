@@ -1,5 +1,7 @@
 # Expanded automation validation — 14 November 2026
 
+See [regression fixes](regression-fixes.md) for the subsequent production changes. The results below describe the original run.
+
 ## Coverage implemented
 
 - 478 executable backend cases (324 added to the previous 154-case suite).

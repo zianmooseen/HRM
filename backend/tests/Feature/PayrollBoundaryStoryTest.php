@@ -71,5 +71,9 @@ class PayrollBoundaryStoryTest extends StoryTestCase
             $this->assertEquals(150, $slip->total_deductions);
             $this->assertEquals(8850, $slip->net_pay);
         }
+        $other = PayrollPeriod::create(['company_id' => $this->company->id, 'period_start' => '2026-11-01',
+            'period_end' => '2026-11-30', 'status' => 'draft']);
+        $this->postJson('/api/payroll-periods/'.$other->id.'/run')->assertOk();
+        $this->assertEquals(0, $other->payslips()->firstOrFail()->total_deductions);
     }
 }

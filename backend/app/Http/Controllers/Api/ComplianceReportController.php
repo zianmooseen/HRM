@@ -19,9 +19,7 @@ class ComplianceReportController extends Controller
 
     private const EXPORT_TYPES = ['settings', 'public_holidays', 'emiratisation', 'audit'];
 
-    public function __construct(private readonly CompanyAccess $access)
-    {
-    }
+    public function __construct(private readonly CompanyAccess $access) {}
 
     public function summary(Request $request): JsonResponse
     {
@@ -185,7 +183,9 @@ class ComplianceReportController extends Controller
             return json_encode($value, JSON_THROW_ON_ERROR);
         }
 
-        return (string) $value;
+        $text = (string) $value;
+
+        return preg_match('/^[\s]*[=+@-]/u', $text) || preg_match('/^[\t\r\n]/', $text) ? "'".$text : $text;
     }
 
     private function company(Request $request)

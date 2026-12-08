@@ -1,0 +1,102 @@
+{
+  "NOT_IMPLEMENTED": {
+    "AUTH-008 AUTH-009 AUTH-010": "No password-reset routes/controller/UI; authentication only exposes login/logout/me.",
+    "AUTH-012": "No remember-me input or persistent-login flag in LoginRequest/controller.",
+    "ADM-007": "No client termination/retention workflow; current client routes create/retry only.",
+    "SUB-001 SUB-002 SUB-003 SUB-004 SUB-007 SUB-008 SUB-009 SUB-010 SUB-011 SUB-012 SUB-013 SUB-014 SUB-015 SUB-016": "Only manual subscription/invoice ledger endpoints exist. No purchase, renewal, payment connector, signed webhook, proration, refund or cancellation engine.",
+    "SUB-006": "No subscription entitlement enforcement middleware: authentication/tenant status checks do not enforce subscription expiry.",
+    "SUB-017": "No invoice download route; ledger list is not an invoice document.",
+    "RBAC-001 RBAC-002 RBAC-003 RBAC-010 RBAC-011": "Role tables and server permission checks exist, but no role-management API/UI or last-admin workflow is exposed.",
+    "EMP-012 EMP-013 EMP-014": "No employee bulk import/export endpoints or UI.",
+    "EMP-008": "Salary can be overwritten and audited; effective-dated basic-salary history is not implemented.",
+    "ONB-001 ONB-002 ONB-003 ONB-004": "Invitation table exists, but no send/accept invitation endpoint or email workflow.",
+    "ONB-006 ONB-009 ONB-010 ESS-002": "No employee profile-change submission/review endpoint; onboarding task status support is not a profile approval/resubmission workflow.",
+    "ATT-001 ATT-002 ATT-003 ATT-004 ATT-005 ATT-006 ATT-007 ATT-009 ATT-010 ATT-011": "Current attendance API is manual daily-record CRUD. Punch sessions, break events and automatic schedule/deviation classification are absent.",
+    "COR-004": "No correction withdrawal route/state transition.",
+    "SHF-001 SHF-002 SHF-003 SHF-004 SHF-005 SHF-006 SHF-007 SHF-008 SHF-009 SHF-010 ORG-012": "No shift/schedule models, migrations, assignment API or configurable workweek; day calculations assume Saturday/Sunday weekends.",
+    "LEV-004 LEV-005": "Leave exposes create/read/approve/reject only; withdrawal/cancel/reversal endpoints absent.",
+    "POL-004 POL-006 POL-016 POL-017 POL-018 POL-019": "No part-time hours entitlement, scheduled accrual, maternity/parental/bereavement/study eligibility and pay-band engine; leave type labels/default values alone do not implement rules.",
+    "PAY-005 PAY-008 PAY-009 PAY-010 PAY-011 PAY-012 PAY-014 PAY-019 PAY-020 PAY-025": "Payroll calculator includes full basic salary, recurring components, stored sick deductions and settlements. Absence/overtime/exemptions/loan ledger/effective-date splitting/retro/cancel workflows are absent.",
+    "WPS-011": "No provider callback route or callback idempotency ledger; status updates are manual.",
+    "EOS-001 EOS-003 EOS-004 EOS-012 EOS-015": "No employee resignation/notice calculation/pension or savings-scheme/final settlement deadline engine; HR termination settlement records are supported.",
+    "ESS-007 NOT-001 NOT-002 NOT-003 NOT-004 NOT-005 NOT-006 NOT-007 NOT-008 NOT-010 E2E-010": "No notice delivery/preferences or application notification/email pipeline; Notifiable trait and seeded records do not establish delivery.",
+    "INT-003 INT-005": "No payment/email integration or retry delivery implementation to exercise. Array mail sink is not integration coverage.",
+    "ADM-009 DOC-013": "No company-notice delivery or document-expiry notification command/service; only WPS deadline monitoring is scheduled.",
+    "TEN-010": "No autocomplete implementation exists; scoped text search is tested as EMP-015.",
+    "POL-001 POL-005 POL-009": "Employee creation does not initialize leave balance; accrual method is stored but monthly versus annual entitlement policy is not implemented. More-generous general company entitlement rules are absent.",
+    "PAY-015": "No legal aggregate deduction cap enforcement exists; only a negative-net guard is implemented.",
+    "COR-009 COR-010 E2E-003": "Attendance correction does not inspect payroll locks or drive draft payroll recalculation; payroll calculator does not consume attendance records.",
+    "LEV-018": "No post-lock leave reversal/adjustment workflow.",
+    "EMI-009 EMI-010": "No cumulative semiannual target-period selector; service uses configured annual growth percent directly.",
+    "LEV-008": "Optional half-day input is unsupported; request accepts dates only.",
+    "ATT-012": "Attendance requires same-day check_out after check_in; no overnight shift allocation model.",
+    "ADM-008": "Platform client index returns all records; no supported client search/pagination API contract or UI controls.",
+    "POL-007": "Manual carry-forward credits enforce configured limits, but automatic year-end rollover and carry expiry are absent.",
+    "EMI-012": "No explicit unknown workforce-classification or manual needs_review path; calculate returns not_applicable/compliant/non_compliant only.",
+    "E2E-005 E2E-006": "No payment-provider failure/recovery or actual bank transfer reconciliation adapter. Manual local ledger/status flows are not these integrations.",
+    "ATT-014": "No punch-session API; manual daily records have a unique constraint but do not implement concurrent clock-in semantics.",
+    "EOS-002": "HR termination creation is supported, but the requested notice/authority approval workflow is absent. EmployeeTerminationController immediately terminates with a manually supplied notice amount; no request/notice approval engine exists.",
+    "EOS-013": "Unused-leave encashment is a manual input to EmployeeTerminationController. No ledger-to-encashment entitlement and wage-basis calculation exists.",
+    "NOT-009": "No notification reminder delivery scheduler exists. The repeated WPS deadline command is tested for idempotent alert records, but does not deliver the requested reminders.",
+    "EMI-007": "Employee skilled/citizenship flags overwrite current values. No effective-dated workforce classification history exists, so historical recalculation cannot be tested.",
+    "SEC-013": "Personal access token issuance, revocation endpoints and personal_access_tokens storage are absent. Two explicit prerequisite probes record this limitation. Actual browser cookie-session expiry is already exercised as AUTH-013; no PAT lifecycle acceptance is claimed."
+  },
+  "NEEDS_SPECIFICATION": {
+    "AUTH-014": "Concurrent-session policy and maximum session count not specified.",
+    "SUB-005": "Grace-period cutoff/entitlement contract not defined or implemented.",
+    "ORG-014 POL-021 E2E-008": "Historical company policy versioning/effective-date contract incomplete; seeded legal rule versions alone do not version every company setting.",
+    "POL-002": "Confirm entitlement at exactly six calendar months (official wording exceeds six months); do not guess inclusion or anniversary convention.",
+    "POL-014": "Confirm handling of day 91 and more generous company leave; calculator currently emits additional unpaid time.",
+    "EMI-011": "Healthcare-specific applicability and effective-date rule must be established from current MoHRE establishment classification.",
+    "REP-013 INT-007": "No approved dataset size, latency/throughput budget or percentile SLO.",
+    "EOS-009": "Fixed-365 arithmetic fixture is covered; legal leap-year/anniversary convention requires review before legal certification.",
+    "LEV-012 LEV-013": "Attendance/leave conflict resolution and self-approval policy are not defined in configurable workflow rules.",
+    "EMP-006 EMP-010 EOS-016 EOS-017": "Define future-hire activation and terminated-employee login/retention permissions, including access to historical payslips. User account status is separate from employee lifecycle.",
+    "ORG-009 EMP-009 E2E-007": "Define effective-dated transfer history/access semantics; employee fields currently overwrite branch/department and audit old/new values.",
+    "ADM-004 ADM-005 ADM-006 TEN-014": "Client maintenance/provisioning guards exist; company-status/subscription suspension and restoration access policy is not implemented consistently. Establish authoritative state and allowed restricted routes.",
+    "E2E-002": "Onboarding, payroll and termination records are exercised; terminated-employee access/retention policy is unspecified, so complete lifecycle acceptance is not established.",
+    "LEV-016": "Paid sick probation behavior is covered separately as POL-011. Annual/unpaid leave during probation needs an explicit company/contract policy.",
+    "PAY-018": "Independent Decimal fixtures validate stated arithmetic; currency-specific precision and item-vs-total rounding policy beyond AED 0.01 require specification."
+  },
+  "BLOCKED": {
+    "DOC-001 DOC-009 DOC-011 INT-004": "Private local disk exercised only; no MinIO/S3 sandbox, signed URL or cloud outage evidence.",
+    "WPS-004 WPS-006": "Current approved bank/provider format contracts unavailable. Serialization regressions do not certify a current provider specification.",
+    "WPS-008 WPS-009 WPS-010": "No real provider sandbox or callback adapter. Manual status/proof tests cannot establish actual transfer reconciliation.",
+    "INT-008": "No representative prior encrypted backup fixture or restore acceptance criteria supplied.",
+    "INT-009": "No representative prior production-version snapshot supplied; clean migrations are covered separately.",
+    "E2E-004": "Complete sick-leave-to-payslip acceptance is blocked by the observed PAY-007 guaranteed-wage calculation mismatch. Partial stored-deduction regressions pass.",
+    "REP-006": "Current-year compliance report acceptance is blocked by observed EMI-013/QA-CALC-003 rule-default defects; no correct statutory target can currently be certified."
+  },
+  "NOT_APPLICABLE": {
+    "TEN-012 INT-002": "No tenant-aware queue job implementations exist in this checkout; PHP-FPM and same-process cleanup are covered separately.",
+    "ATT-017": "Optional geolocation restrictions are not supported by this implementation.",
+    "UI-004": "Optional Arabic locale/RTL mode absent; Arabic employee text is supported and tested separately.",
+    "UI-008": "No modal-dialog UI in scope; expandable region focus/cancel is covered as QA-UI-001."
+  },
+  "required_projects": {
+    "AUTH-001": [
+      "chromium",
+      "firefox",
+      "webkit",
+      "mobile-chromium"
+    ],
+    "AUTH-007": [
+      "chromium",
+      "firefox",
+      "webkit",
+      "mobile-chromium"
+    ],
+    "AUTH-013": [
+      "chromium",
+      "firefox",
+      "webkit",
+      "mobile-chromium"
+    ],
+    "UI-014": [
+      "chromium",
+      "firefox",
+      "webkit",
+      "mobile-chromium"
+    ]
+  }
+}

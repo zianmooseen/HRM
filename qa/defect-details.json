@@ -1,0 +1,205 @@
+{
+  "ORG-008": {
+    "tenant_role": "Company A company admin; Chromium, authenticated normal UI session",
+    "expected": "Reject deletion of an employee's assigned branch with 409/422 until reassignment, keeping the branch available.",
+    "observed_result": "DELETE returned success while the synthetic employee still referenced the branch. The branch was soft-deleted without reassignment.",
+    "proposed_fix_for_review": "Validate active employee references before branch deletion and require an explicit reassignment workflow. Apply the check atomically. No application fix applied."
+  },
+  "ORG-007": {
+    "tenant_role": "Company A company admin; Chromium, authenticated normal UI session",
+    "expected": "After X reports to Y, reject Y reporting to X with 422 and preserve Y's previous manager.",
+    "observed_result": "The second manager update returned 200, accepting a two-employee reporting cycle.",
+    "proposed_fix_for_review": "Check the proposed manager's ancestor chain within the tenant and reject cycles, including longer chains. No application fix applied."
+  },
+  "QA-SEC-001": {
+    "tenant_role": "Company A HR manager without payroll.run or employees.view_salary; independently read back as company admin",
+    "expected": "Reject creation with a supplied salary when the actor lacks the same salary-write permission required for updates.",
+    "observed_result": "HR created the employee with HTTP 201 and basic_salary=9999. An independent company-admin context confirmed the salary persisted. HR's redacted response did not prevent the unauthorized write.",
+    "proposed_fix_for_review": "Apply salary-write authorization consistently on employee creation and update, and test all salary entry paths. No application fix applied."
+  },
+  "ATT-013": {
+    "tenant_role": "Company A HR manager; Chromium browser timezone Asia/Dubai",
+    "expected": "At 2026-12-31 20:30 UTC, the new attendance date should default to 2027-01-01 in Asia/Dubai.",
+    "observed_result": "The visible date input defaulted to 2026-12-31. This read-only test submitted no attendance record.",
+    "proposed_fix_for_review": "Derive the date from the configured business timezone instead of truncating a UTC ISO timestamp. No application fix applied."
+  },
+  "PAY-003": {
+    "tenant_role": "Synthetic StoryTestCase company; direct backend payroll service with PostgreSQL central fixture",
+    "expected": "Under the explicit calendar_30 April policy, AED 9000 basic salary yields AED 4500 for an April 16 hire, and zero for a January 2027 hire outside the April 2026 pay period. An April 15 termination under the same calendar_30 policy must include AED 4500 earned salary.",
+    "observed_result": "Both employees received AED 9000. The full-month control passed. These are independent employment-window fixtures, not a universal claim about all payroll divisors. The termination fixture returned AED 0 instead of AED 4500 earned salary.",
+    "reproduction_steps": [
+      "Create an active employee with AED 9000 basic salary and calendar_30 policy.",
+      "Calculate April 1–30, 2026 payroll for hire dates April 16, 2026 and January 1, 2027.",
+      "Compare the service output with the independent AED 4500 and AED 0 fixtures."
+    ],
+    "proposed_fix_for_review": "Intersect employment dates with the pay period before applying the configured divisor to salary and recurring components; cover termination dates and non-30-day periods. No application fix applied."
+  },
+  "EMI-013": {
+    "tenant_role": "Synthetic non-exempt large_50_plus company; 100 active skilled workers and two skilled UAE citizens, explicit year-end 2026 clock",
+    "expected": "The reviewed year-end 2026 fixture requires 10 skilled UAE citizens (eight missing). The annual per-missing-citizen rate fixture is AED 120000 (10000 monthly × 12).",
+    "observed_result": "The default calculation required two citizens; the seeded annual contribution rate was AED 96000. Both independently authored tests failed. Applicability and legal-source limits are in qa/legal-review.md.",
+    "reproduction_steps": [
+      "Use the seeded large_50_plus rule with an explicit December 31, 2026 business date.",
+      "Calculate requirements for 100 skilled workers and two skilled UAE citizens.",
+      "Inspect the seeded annual contribution amount separately; compare with the effective-dated reviewed fixture."
+    ],
+    "proposed_fix_for_review": "Version cumulative targets and contribution amounts by effective period, distinguish annual growth from cumulative target, and select rules by calculation date. Validate applicability before showing compliance guidance. No application fix applied."
+  },
+  "LEV-006": {
+    "tenant_role": "Synthetic company administrator using standard authenticated Laravel test requests",
+    "expected": "Reject a second identical pending leave request with 422 and retain one request/reservation.",
+    "observed_result": "The duplicate request returned 201. The test stopped at the denial assertion; subsequent balance-count assertions were not reached and are not claimed as observed evidence.",
+    "reproduction_steps": [
+      "Submit a valid annual-leave request for the synthetic employee.",
+      "Immediately submit the identical employee, leave type and date range again.",
+      "Expect rejection before any second reservation; observe that the second response is 201."
+    ],
+    "proposed_fix_for_review": "Reject intersecting non-cancelled employee leave ranges before reservation, with transaction/locking protection against simultaneous duplicate submissions. No application fix applied."
+  },
+  "PAY-007": {
+    "tenant_role": "Synthetic mainland full-time employee with AED 9000 basic and AED 3000 guaranteed fixed allowance, past probation and with medical documentation",
+    "expected": "After 15 previously approved sick days, one half-pay day has an AED 200 deduction under the explicit guaranteed-wage fixture: 12000 ÷ 30 × 50%.",
+    "observed_result": "The sick-pay service returned an AED 150 deduction using basic salary only. The pure tier-splitting fixtures passed; the wage-basis integration failed. Allowance continuation and jurisdiction must be reviewed before applying the finding to other contracts.",
+    "reproduction_steps": [
+      "Set basic_salary=9000 and monthly_salary=12000 for a guaranteed fixed-wage synthetic employee.",
+      "Create 15 previously approved sick days in the same year and a medically documented one-day request after them.",
+      "Call SickLeavePayService and compare the deduction with the independently computed AED 200 fixture."
+    ],
+    "proposed_fix_for_review": "Define the statutory full-wage basis and allowance treatment explicitly, then snapshot and apply that basis consistently to sick-pay amounts and payroll deductions. No application fix applied."
+  },
+  "LEV-014": {
+    "tenant_role": "Department-scoped manager in the same synthetic company, with no role over the target employee's department",
+    "expected": "Return 403/404 for approval, preserve pending status, and exclude unrelated employees' leave reasons from the manager list.",
+    "observed_result": "The approval returned 200 and persisted status=approved. A separate list test returned the unrelated employee's private fixture leave. This is a within-company scope bypass, not a confirmed cross-company leak.",
+    "reproduction_steps": [
+      "As company admin, create pending leave for an employee outside department D.",
+      "Authenticate a department_manager role scoped only to D.",
+      "List leave requests and attempt approval of the outside-scope request.",
+      "Verify the manager sees the unrelated request and approval persists, contrary to the required scope."
+    ],
+    "proposed_fix_for_review": "Apply the shared employee access scope to leave list, show and transition actions, including related-resource projections, before any mutation. No application fix applied."
+  },
+  "LEV-015": {
+    "tenant_role": "Two independent PHP CLI Laravel processes with company-admin fixtures in the same real PostgreSQL tenant",
+    "expected": "One approval returns 200 and the competing transition returns 422; persist used_days=1, pending_days=0, closing_balance=29 and one approval event.",
+    "observed_result": "Both returned 200. Independent PDO reads found used_days=2, pending_days=0, closing_balance=28 and two approval events. Distinct PIDs and query-barrier arrival/release times prove overlap. Both processes restored the central connection afterward.",
+    "reproduction_steps": [
+      "Create one pending one-day request with accrued=30, pending=1 and used=0 in a disposable PostgreSQL tenant.",
+      "Start two separate Laravel application processes, each issuing the ordinary approve action with a standard Sanctum test principal.",
+      "Hold both after the actual pending-request SELECT, then release the barrier together.",
+      "Read the final balance and approval-event count using an independent PDO connection; see concurrency-evidence.json."
+    ],
+    "proposed_fix_for_review": "Lock and recheck the leave request inside the transition transaction, protect the balance update and make the transition/event effect idempotent. No application fix applied."
+  },
+  "COR-005": {
+    "tenant_role": "Company admin, synthetic correction fixture",
+    "expected": "Reject a second pending correction for the same employee/date without a second record.",
+    "observed_result": "Two identical submissions returned 201. The second pending correction was accepted.",
+    "proposed_fix_for_review": "Check employee/date pending conflicts atomically before creating the request. No application fix applied.",
+    "reproduction_steps": [
+      "Submit one valid pending daily correction.",
+      "Submit the identical correction again and expect 422."
+    ]
+  },
+  "COR-006": {
+    "tenant_role": "Company admin, synthetic daily attendance fixture",
+    "expected": "Reject a correction dated November 10 that links to a November 9 attendance record.",
+    "observed_result": "The inconsistent date/record request returned 201. Approval could target a different day than the request states; the test asserts creation-time rejection.",
+    "proposed_fix_for_review": "Validate linked record date as well as company/employee ownership. No application fix applied.",
+    "reproduction_steps": [
+      "Create a November 9 attendance row.",
+      "Submit a November 10 correction with the November 9 row ID.",
+      "Expect 422 and no correction row."
+    ]
+  },
+  "DOC-012": {
+    "tenant_role": "Company admin; fake private local storage with controlled metadata persistence failure",
+    "expected": "After a controlled metadata write failure, remove the uploaded bytes or record an explicit cleanup task.",
+    "observed_result": "The response was 500 and there was no document row, but the uploaded PDF remained in private storage without a cleanup record.",
+    "proposed_fix_for_review": "Add compensating storage cleanup on metadata/audit failures or an auditable orphan-cleanup ledger. No application fix applied.",
+    "reproduction_steps": [
+      "Inject an exception at Document creation after normal storage succeeds.",
+      "Submit a valid PDF through the normal upload action.",
+      "Inspect metadata and private storage independently."
+    ]
+  },
+  "POL-020": {
+    "tenant_role": "Company admin; AED 9000 salary and one approved unpaid November day",
+    "expected": "Deduct AED 300 under the explicit calendar_30 fixture, producing AED 8700.",
+    "observed_result": "Payroll returned AED 9000 after the ordinary unpaid-leave approval succeeded.",
+    "proposed_fix_for_review": "Generate and snapshot approved unpaid-leave deductions, then consume them exactly once. No application fix applied.",
+    "reproduction_steps": [
+      "Approve one unpaid working day for the synthetic employee.",
+      "Calculate that November period and compare with 9000 minus 9000/30."
+    ]
+  },
+  "PAY-013": {
+    "tenant_role": "Company admin; active non-recurring salary-component assignment",
+    "expected": "Include the assigned AED 500 one-off earning in its November period: AED 9500 total.",
+    "observed_result": "The service returned AED 9000; the active non-recurring earning was ignored.",
+    "proposed_fix_for_review": "Define the one-off earning inclusion and approval contract, then include its assigned amount only in the intended period. No application fix applied.",
+    "reproduction_steps": [
+      "Create an active non-recurring earning component.",
+      "Assign AED 500 with November start/end dates.",
+      "Calculate November and verify the literal AED 9500 expected total."
+    ]
+  },
+  "ADM-011": {
+    "tenant_role": "Platform super admin; synthetic subscription plan",
+    "expected": "Persist an audit event with platform actor, target, action and timestamp, and make it reviewable to authorized platform administrators.",
+    "observed_result": "Plan creation succeeded but the backend oracle found no audit event. The normal browser platform audit request returned 422 because it requires company scope.",
+    "proposed_fix_for_review": "Audit platform plan writes and provide an authorized platform-wide audit view. No application fix applied.",
+    "reproduction_steps": [
+      "Sign in as platform super admin.",
+      "Create a synthetic subscription plan.",
+      "Query its audit event by exact model and ID and inspect the platform audit API."
+    ]
+  },
+  "COR-008": {
+    "tenant_role": "Two PHP CLI Laravel processes; same real PostgreSQL tenant",
+    "expected": "One approval wins and one is rejected; persist exactly one correction approval event.",
+    "observed_result": "Both overlapping requests returned 200 and two approval events persisted.",
+    "proposed_fix_for_review": "Lock and recheck correction state in one transaction before applying attendance and emitting its event. No application fix applied.",
+    "reproduction_steps": [
+      "Create one pending correction.",
+      "Hold two requests after the actual correction SELECT.",
+      "Release together and independently count approval audit events."
+    ]
+  },
+  "PAY-026": {
+    "tenant_role": "Two PHP CLI Laravel processes; same real PostgreSQL tenant",
+    "expected": "Produce one payslip per employee and handle a competing run with a controlled response rather than HTTP 500.",
+    "observed_result": "The unique constraint preserved one payslip, but one concurrent run returned 500 while the other returned 200. This is a conflict-handling failure, not observed duplicate finalized payroll.",
+    "proposed_fix_for_review": "Serialize payroll-period regeneration or handle its unique conflict explicitly and atomically. No application fix applied.",
+    "reproduction_steps": [
+      "Create a draft payroll period and active employee.",
+      "Hold two runs at the real employee query after deletion.",
+      "Release together; inspect both statuses and unique slip counts."
+    ]
+  },
+  "INT-006": {
+    "tenant_role": "Two PHP CLI Laravel processes; same real PostgreSQL tenant",
+    "expected": "Reject a stale same-field update with a defined conflict response instead of acknowledging both different values.",
+    "observed_result": "Both stale phone writes returned 200. Only one distinct value remained in the independent database read.",
+    "proposed_fix_for_review": "Define and enforce optimistic version checks or another explicit conflict protocol for employee updates. No application fix applied.",
+    "reproduction_steps": [
+      "Read the same employee version in two processes.",
+      "Hold both normal PUT requests after row lookup.",
+      "Write different phone values with the same original version and inspect both responses and persisted value."
+    ]
+  },
+  "UI-002": {
+    "tenant_role": "Company admin; Chromium at 390×844 viewport",
+    "expected": "Core navigation and payroll should fit the mobile document width without unintended horizontal scrolling, including the loading state.",
+    "observed_result": "The test reached Payroll after Employees and Branches, then measured document width greater than the 390-pixel viewport. The failure screenshot shows the initial payroll loading state extending beyond the viewport; loaded-state overflow is not separately claimed. Desktop and tablet navigation checks passed.",
+    "proposed_fix_for_review": "Contain wide tables in local scroll regions and keep the surrounding layout within the viewport. No application fix applied.",
+    "reproduction_steps": []
+  },
+  "UI-009": {
+    "tenant_role": "Company admin; duplicate employee-code server validation",
+    "expected": "Associate the server error with the invalid code input using aria-invalid and linked error text.",
+    "observed_result": "The general error paragraph appeared, but the employee-code input had no aria-invalid or linked field error.",
+    "proposed_fix_for_review": "Render field-level validation and accessible input associations while retaining a summary. No application fix applied.",
+    "reproduction_steps": []
+  }
+}

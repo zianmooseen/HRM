@@ -1,0 +1,58 @@
+{
+  "prior_run": "reports/qa/prior-runs/first",
+  "prior_browser_instances": 158,
+  "prior_browser_failures": 15,
+  "harness_false_positives": {
+    "ATT-015": "Expected an invented work_minutes field. Corrected to the actual clock/break/source contract, without changing the application.",
+    "QA-UI-001 QA-UI-002": "Interacted before Vue hydration. Corrected readiness before interaction.",
+    "TEN-004 TEN-005 TEN-009 SEC-006 E2E-009": "Secondary manually created contexts inherited the current test's role storageState. Their sign-in regenerated the shared session. Explicit empty storageState establishes independent company sessions. Verified against installed Playwright runBeforeCreateBrowserContext instrumentation.",
+    "E2E-001": "Original primary run locator matched the company in two different tables. The locator is now scoped to the accessible Client setup table. The focused rerun executes the complete workflow; original native failure remains raw."
+  },
+  "retain_as_flaky_if_current_passes": [
+    "AUTH-007",
+    "AUTH-013"
+  ],
+  "flaky_reason": "A prior required browser navigation timed out while the application was unchanged. Firefox trace shows a static JS response taking 31.8 seconds. The final runtime serves built assets directly from Nginx and uses DOM/hydration assertions. Earlier instability is retained; this is not claimed as an application fix.",
+  "backend_fixture_corrections": "Calendar-30 company policy and explicit year-end date were added without relaxing expected values. A missing requested_by field in the new wage fixture was supplied; the actual wage assertion then failed. All raw JUnit attempts are retained under raw/; backend-runs.json separates executions from distinct cases. The manager-fixture employee records initially omitted required display_name; supplied it and reran all ten scope checks. The two observed authorization failures persisted. Completion follow-up: WPS setup needed wps_bank_name; leave-balance fixture needed an explicit carry-forward cap; PostgreSQL JSON equality in the test oracle needed decoding rather than a JSON = scalar query. These fixture-only corrections were rechecked. Two personal-token probes explicitly report missing token storage; normal cookie-session expiry remains covered separately. Concurrent payroll initially checked only unique slips; an additional rerun confirmed one unhandled 500, now retained as failure.",
+  "accepted_harness_exclusions": [
+    {
+      "id": "E2E-001",
+      "evidence": "reports/qa/raw/modules.json",
+      "sha256": "d3b7ed11382df5228a7459f741aa63a2a05136373c4c007a98700d8a935e68c6",
+      "error_contains": "getByRole('table').getByText(",
+      "reason": "Reviewed original selector matched two distinct tables. Source, native result and corrected scoped-selector rerun are retained; this exemption applies only to this exact raw report."
+    },
+    {
+      "id": "UI-012",
+      "evidence": "reports/qa/raw/completion.json",
+      "sha256": "f0735cdd408cb8a73a97fec8e678098b59d5f1b87b60f8641d24317613a1d643",
+      "error_contains": "toBeVisible"
+    },
+    {
+      "id": "UI-010",
+      "project": "chromium",
+      "evidence": "reports/qa/raw/completion.json",
+      "sha256": "f0735cdd408cb8a73a97fec8e678098b59d5f1b87b60f8641d24317613a1d643",
+      "error_contains": "Test timeout",
+      "reason": "Initial network-fault matcher omitted scope query parameters, so the intended interception never ran. Exact original source/report retained; corrected focused test is authoritative."
+    },
+    {
+      "id": "UI-014",
+      "project": "firefox",
+      "evidence": "reports/qa/raw/completion.json",
+      "sha256": "f0735cdd408cb8a73a97fec8e678098b59d5f1b87b60f8641d24317613a1d643",
+      "error_contains": "locator.click: Timeout",
+      "reason": "Trace and error-context show the company filter blocked by Too Many Attempts after the harness produced an excessive authenticated request burst. Throttle remains unchanged; paced cross-engine recheck required."
+    },
+    {
+      "id": "UI-014",
+      "project": "webkit",
+      "evidence": "reports/qa/raw/completion.json",
+      "sha256": "f0735cdd408cb8a73a97fec8e678098b59d5f1b87b60f8641d24317613a1d643",
+      "error_contains": "429",
+      "reason": "The setup /me request returned 429 after the harness request burst. Throttle remains unchanged; paced cross-engine recheck required."
+    }
+  ],
+  "completion_harness_triage": "UI-010/UI-012 initial browser route matcher omitted normal organization-scope query parameters, so fault injection did not execute. Source snapshot and raw failures retained; digest-pinned exclusions require corrected focused evidence.",
+  "completion_backend_evidence": "backend-concurrency-payroll.json is the strengthened payroll recheck. The earlier execution with an insufficient response-status assertion remains in backend-completion-security-concurrency.xml; it is superseded by the exact-name recheck, which records the observed HTTP 500 as a failure."
+}

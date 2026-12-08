@@ -1,0 +1,92 @@
+# HRM Playwright QA
+
+Read `CODEX-QA-PROMPT.md` and the untouched 352-row `scenarios.json` baseline. `scenarios.expanded.json` adds source-linked screen, API, boundary and security cases. Baseline IDs differ from the older automation catalogue: `backend-map.json` is an explicit semantic mapping; no legacy ID is automatically treated as acceptance of a new baseline scenario.
+
+## Install and run
+
+Requires installed backend/frontend dependencies, Node >=20, Python 3.9+, PHP/PDO PostgreSQL plus native PHP-FPM, Docker Desktop, and loopback ports 55433, 18185, 18186, 19185. Existing application services and `.env` files are not used or reset.
+
+From repository root:
+
+```sh
+docker compose -f docker-compose.testing.yml -p hrm-qa up -d --wait postgres
+docker pull nginx:1.28-alpine
+cd qa
+npm ci
+npx playwright install chromium firefox webkit
+python3 verify-oracles.py
+npm run qa
+```
+
+The runner allocates a unique central PostgreSQL database and two independent tenant databases on the separate QA service. It uses real provisioning, reused demo/dashboard fixtures, distinct company markers, overlapping ID 7001, exclusive foreign IDs, Arabic names, private synthetic document bytes, wage/leave histories, active/trial subscriptions, and platform/admin/HR/payroll/department/branch/custom/employee users. Random per-run passwords, app key, storage and session states live in a private temporary directory. The browser instance uses Nginx → native PHP-FPM and an isolated Nuxt production build, with unchanged routes, authorization, CSRF and rate limits. No live billing/email/cloud API is called. Storage is private local disk and mail an array sink: this is not S3/email/payment integration certification.
+
+Smoke runs first on Chromium, Firefox, WebKit and mobile Chromium. Remaining module and cross-module cases run in Chromium. Workers=1 and a shared, condition-based request budget respect the existing API throttle. Retries=0; a failure is retained. Independent tests continue after failures. Every title includes a scenario ID. Browser contexts isolate sessions; role storageState is private and is never committed.
+
+One ID or module (each command provisions fresh fixtures and cleans them afterward):
+
+```sh
+npm run qa -- --grep TEN-004
+npm run qa -- --grep 'ORG-|EMP-'
+npm run qa -- --grep 'PAY-|E2E-'
+npm run qa -- --smoke-only
+npm run qa -- --project chromium
+# Remaining-scenario follow-up (including the four browser-engine variants):
+npm run qa -- --grep @completion --stage completion
+```
+
+Use `--keep-fixtures` for manual review. The runner prints no credentials. Direct `npm test` requires the guarded `QA_STATE`/`QA_BASE_URL` environment established by the runtime; the suite refuses arbitrary URLs. Fixture cleanup refuses non-QA databases and seed IDs; per-test-created employee records are soft-deleted after assertions. All uniquely allocated databases are removed at final teardown. Source files and production data are never reset. Stop only the test database when finished:
+
+```sh
+docker compose -f ../docker-compose.testing.yml -p hrm-qa stop postgres
+```
+
+## Backend and calculation evidence
+
+From repository root:
+
+```sh
+cd backend
+php vendor/bin/phpunit -c phpunit.postgres.xml \
+  --log-junit ../reports/qa/raw/backend-rerun.xml --colors=never
+# One exact calculation case (expected failures remain failures):
+php vendor/bin/phpunit -c phpunit.postgres.xml \
+  --filter 'QaIndependentCalculationTest.*PAY-003' --colors=never
+# Same-process PostgreSQL tenant cleanup:
+php vendor/bin/phpunit -c phpunit.postgres.xml --filter PostgresClientTenancyTest
+# Department scope and audit workflows:
+php vendor/bin/phpunit -c phpunit.postgres.xml --filter QaAuthorizationWorkflowTest
+# Remaining baseline backend checks (expected application failures are retained):
+php vendor/bin/phpunit -c phpunit.postgres.xml --filter 'QaCompletionTest|QaCompletionSecurityTest'
+# Synchronized correction/payroll/employee conflicts:
+php vendor/bin/phpunit -c phpunit.postgres.xml --filter PostgresWorkflowConcurrencyTest
+# Synchronized double-approval race (expected application failure):
+php vendor/bin/phpunit -c phpunit.postgres.xml --filter PostgresLeaveConcurrencyTest
+cd ../qa
+npm run report
+```
+
+The backend JUnit is generated independently; browser setup never resets that database. All tests use disposable PostgreSQL central data. Existing legacy feature tests use a combined schema and some tenancy regressions use SQLite tenant fixtures; only the dedicated PostgreSQL tenant classes and real browser fixtures establish actual PostgreSQL tenant evidence. See the previous focused TEN-001 runbook for same-process cleanup scope. The new leave-approval race uses two independent PHP CLI Laravel processes and real PostgreSQL tenants, not FPM or queue workers. No queue-worker coverage is claimed because tenant-aware jobs are absent.
+
+`merge-backend.py` documents the exact original/recheck files used for this report and retains the latest result by exact class/test name. A fresh run should use its own report directory or deliberately update that input list; running `report.py` alone consumes the existing merged `backend-junit.xml` and does not execute PHPUnit. Preserve raw failures when rechecking fixtures. The primary full browser manifest is under `reports/qa/runs/primary/`; root `environment.json` describes the later focused workflow rerun. `concurrency-evidence.json` records the separate FPM and CLI barriers and persisted results.
+
+Review `legal-review.md` and `fixtures/calculations.json` for official sources, jurisdiction, wage basis, effective rules, arithmetic and unresolved specifications. No UAE rule is asserted universally across mainland, DIFC, ADGM, pension/savings or other categories. New calculation assertions deliberately retain discovered defects.
+
+## Reports
+
+`reports/qa/` contains:
+
+- `summary.md`, `coverage.json`, `scenario-results.csv` and JSON: exactly one conservative aggregate status per baseline/discovered scenario, with counts and denominators.
+- `defects.md` / JSON: severity, scenario IDs, prerequisites, expected/actual, reproduction steps, evidence and root-cause hypotheses. Missing features/specifications remain visible separately in scenario results.
+- `implementation-inventory.json`: source hashes, screens, actual routes, permissions, tables/fields and state-rule references. Source indexing is not semantic proof.
+- `backend-junit.xml`, per-stage Playwright JSON/JUnit, list logs and HTML under `playwright-html/`.
+- Screenshots, traces, videos and reproduction attachments under `test-results/` for failures. Pure backend failures have JUnit assertion evidence and an exact rerun command, not fabricated browser screenshots.
+
+Open `npm run show-report -- ../reports/qa/playwright-html/modules`, or use `npx playwright show-trace PATH/trace.zip`. `sanitize.py` removes fixture passwords and auth headers/cookies from text and trace entries after execution. Raw evidence and storageState are gitignored; retain private logs with access controls. Reports concern synthetic data only. The runner does not alter app code to make failures pass.
+
+Git includes the QA framework and sanitized summary/coverage/defect reports. Generated Playwright HTML, JUnit, screenshots, traces, videos, logs and report ZIP archives remain local and gitignored; retain them as separate downloadable artifacts. Links to that raw evidence in the results index require the local artifact folders or a restored artifact bundle.
+
+The delivered catalogue contains 443 scenarios (352 baseline + 91 discovered). The follow-up addresses all 62 previously NOT_RUN scenarios: runnable cases have new execution evidence; absent notice/encashment/reminder/classification/token functionality is explicitly classified from source and prerequisite probes. The latest counts are in `summary.md`, with an ID-by-ID before/after reconciliation in `completion-closure.json`. This does not mean every requested feature exists or that blocked integrations passed.
+
+Open `reports/qa/index.html` from the repository root for links to the summary, defect register, CSV/JSON, JUnit and each Playwright HTML phase. Phase metadata under `reports/qa/runs/` separates the primary run, focused workflow, completion run and targeted rechecks. Raw native failures are retained. After sanitization, `python3 audit-results.py` verifies catalogue accounting, evidence paths, current source hashes and credential redaction. Reviewed selector, fault-interception and request-budget errors are excluded from acceptance only by exact raw-report digest, scenario/project and error; future raw reports cannot inherit an exclusion accidentally. Genuine earlier AUTH-007/AUTH-013 navigation instability remains FLAKY. Defect IDs are preserved in `defect-ids.json`; findings and proposed fixes remain separate from application changes.
+
+`coverage-policy.json` records reviewed absent features, missing specifications, optional N/A items and unavailable integration prerequisites. Passing a nearby API smoke or unrelated old regression never upgrades them to PASS. Required browser variants aggregate conservatively. A release recommendation requires clean critical tests and no S1/S2 defects, critical unknowns or flaky critical cases; otherwise the report says NO-GO or INCONCLUSIVE.

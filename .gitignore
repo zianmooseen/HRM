@@ -61,3 +61,13 @@ __pycache__/
 .pytest_cache/
 automation/accounts.local.json
 automation/artifacts/
+
+# Isolated Playwright QA runtime and raw evidence (synthetic but may contain sessions)
+/qa/node_modules/
+/qa/.auth/
+/reports/qa/raw/
+/reports/qa/playwright-html/
+/reports/qa/test-results/
+/reports/qa/*junit.xml
+/reports/qa/prior-runs/
+/reports/*.zip

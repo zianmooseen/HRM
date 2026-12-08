@@ -8,7 +8,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import Select, WebDriverWait
 
 
-def make_driver(settings):
+def make_driver(settings, extra_arguments=()):
     if settings.browser == 'firefox':
         options = webdriver.FirefoxOptions()
         if not settings.headed:
@@ -19,6 +19,8 @@ def make_driver(settings):
         if not settings.headed:
             options.add_argument('--headless=new')
         options.add_argument('--window-size=1440,1000')
+        for argument in extra_arguments:
+            options.add_argument(argument)
         # Browser credential/breach prompts can consume native clicks after sign-in.
         # Automated profiles never save passwords or display credential-manager UI.
         options.add_experimental_option('prefs', {

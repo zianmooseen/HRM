@@ -1,0 +1,558 @@
+[
+  {
+    "id": "AUTH-015",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/raw/completion.json"
+    ]
+  },
+  {
+    "id": "TEN-007",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/raw/completion.json"
+    ]
+  },
+  {
+    "id": "TEN-013",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/raw/completion.json"
+    ]
+  },
+  {
+    "id": "ADM-011",
+    "previous_status": "NOT_RUN",
+    "status": "FAIL",
+    "reason": "At least one required executed variant/assertion failed.",
+    "evidence": [
+      "reports/qa/backend-junit.xml",
+"reports/qa/raw/completion.json"
+    ]
+  },
+  {
+    "id": "ORG-011",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+      "reports/qa/backend-junit.xml",
+"reports/qa/raw/completion.json"
+    ]
+  },
+  {
+    "id": "EMP-004",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/raw/completion.json"
+    ]
+  },
+  {
+    "id": "ONB-007",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "DOC-010",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "DOC-012",
+    "previous_status": "NOT_RUN",
+    "status": "FAIL",
+    "reason": "At least one required executed variant/assertion failed.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "COR-005",
+    "previous_status": "NOT_RUN",
+    "status": "FAIL",
+    "reason": "At least one required executed variant/assertion failed.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "COR-006",
+    "previous_status": "NOT_RUN",
+    "status": "FAIL",
+    "reason": "At least one required executed variant/assertion failed.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "COR-007",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "COR-008",
+    "previous_status": "NOT_RUN",
+    "status": "FAIL",
+    "reason": "At least one required executed variant/assertion failed.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "POL-010",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "POL-020",
+    "previous_status": "NOT_RUN",
+    "status": "FAIL",
+    "reason": "At least one required executed variant/assertion failed.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "PAY-004",
+    "previous_status": "NOT_RUN",
+    "status": "FAIL",
+    "reason": "At least one required executed variant/assertion failed.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "PAY-006",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "PAY-013",
+    "previous_status": "NOT_RUN",
+    "status": "FAIL",
+    "reason": "At least one required executed variant/assertion failed.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "PAY-017",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "PAY-026",
+    "previous_status": "NOT_RUN",
+    "status": "FAIL",
+    "reason": "At least one required executed variant/assertion failed.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "PAY-027",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "PAY-030",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "WPS-003",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "WPS-007",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "WPS-012",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "WPS-014",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "EMI-002",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "EMI-003",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "EMI-004",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "EMI-005",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "EMI-006",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "EMI-007",
+    "previous_status": "NOT_RUN",
+    "status": "NOT_IMPLEMENTED",
+    "reason": "Employee skilled/citizenship flags overwrite current values. No effective-dated workforce classification history exists, so historical recalculation cannot be tested.",
+    "evidence": []
+  },
+  {
+    "id": "EMI-014",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "EOS-002",
+    "previous_status": "NOT_RUN",
+    "status": "NOT_IMPLEMENTED",
+    "reason": "HR termination creation is supported, but the requested notice/authority approval workflow is absent. EmployeeTerminationController immediately terminates with a manually supplied notice amount; no request/notice approval engine exists.",
+    "evidence": []
+  },
+  {
+    "id": "EOS-013",
+    "previous_status": "NOT_RUN",
+    "status": "NOT_IMPLEMENTED",
+    "reason": "Unused-leave encashment is a manual input to EmployeeTerminationController. No ledger-to-encashment entitlement and wage-basis calculation exists.",
+    "evidence": []
+  },
+  {
+    "id": "EOS-014",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "ESS-004",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "ESS-008",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "NOT-009",
+    "previous_status": "NOT_RUN",
+    "status": "NOT_IMPLEMENTED",
+    "reason": "No notification reminder delivery scheduler exists. The repeated WPS deadline command is tested for idempotent alert records, but does not deliver the requested reminders.",
+    "evidence": []
+  },
+  {
+    "id": "REP-001",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "REP-002",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "REP-003",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "REP-004",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "REP-005",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "REP-007",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "SEC-002",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/raw/completion.json"
+    ]
+  },
+  {
+    "id": "SEC-009",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "SEC-012",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/raw/completion.json"
+    ]
+  },
+  {
+    "id": "SEC-013",
+    "previous_status": "NOT_RUN",
+    "status": "NOT_IMPLEMENTED",
+    "reason": "Personal access token issuance, revocation endpoints and personal_access_tokens storage are absent. Two explicit prerequisite probes record this limitation. Actual browser cookie-session expiry is already exercised as AUTH-013; no PAT lifecycle acceptance is claimed. Partial execution evidence is retained without upgrading scenario acceptance.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  },
+  {
+    "id": "UI-001",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/raw/completion.json"
+    ]
+  },
+  {
+    "id": "UI-002",
+    "previous_status": "NOT_RUN",
+    "status": "FAIL",
+    "reason": "At least one required executed variant/assertion failed.",
+    "evidence": [
+      "reports/qa/raw/completion.json",
+"reports/qa/raw/smoke.json"
+    ]
+  },
+  {
+    "id": "UI-003",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/raw/completion.json"
+    ]
+  },
+  {
+    "id": "UI-005",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/raw/completion.json"
+    ]
+  },
+  {
+    "id": "UI-006",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/raw/completion.json"
+    ]
+  },
+  {
+    "id": "UI-007",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/raw/completion.json"
+    ]
+  },
+  {
+    "id": "UI-009",
+    "previous_status": "NOT_RUN",
+    "status": "FAIL",
+    "reason": "At least one required executed variant/assertion failed.",
+    "evidence": [
+"reports/qa/raw/completion.json"
+    ]
+  },
+  {
+    "id": "UI-010",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+      "reports/qa/raw/completion-recheck.json",
+"reports/qa/raw/completion.json"
+    ]
+  },
+  {
+    "id": "UI-011",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/raw/completion.json"
+    ]
+  },
+  {
+    "id": "UI-012",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+      "reports/qa/raw/completion-recheck.json",
+"reports/qa/raw/completion.json"
+    ]
+  },
+  {
+    "id": "UI-013",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+"reports/qa/raw/completion.json"
+    ]
+  },
+  {
+    "id": "UI-014",
+    "previous_status": "NOT_RUN",
+    "status": "PASS",
+    "reason": "All explicitly mapped assertions and required variants passed; see assertion scope in test sources.",
+    "evidence": [
+      "reports/qa/raw/completion-engines.json",
+"reports/qa/raw/completion.json"
+    ]
+  },
+  {
+    "id": "INT-006",
+    "previous_status": "NOT_RUN",
+    "status": "FAIL",
+    "reason": "At least one required executed variant/assertion failed.",
+    "evidence": [
+"reports/qa/backend-junit.xml"
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "laravel/framework": "v13.15.0",
+  "laravel/sanctum": "v4.3.2",
+  "nuxt": "4.4.5",
+  "Playwright": "1.65.2",
+  "Node": "v23.6.1",
+  "Python": "3.9.6"
+}

@@ -1,0 +1,49 @@
+{
+  "commit": "18ab18533b7bc55bfc3fd313f27b74f3c562dc27",
+  "dirty": true,
+  "utc": "2026-12-07T02:31:36Z",
+  "state": "/private/tmp/hrm-playwright-a5c04963d7164b0d",
+  "environment": "Synthetic local PostgreSQL, Nginx/native PHP-FPM; isolated Nuxt production build",
+  "security_clock": "Live HTTP clock: preserves real session/throttle expiry; fixed calculation and seed dates",
+  "domain_clock": "2026-12-06 12:00 Asia/Dubai; explicit date inputs in financial oracles",
+  "integrations": {
+    "storage": "private isolated local disk, not an S3 sandbox",
+    "mail": "array sink; no delivery claim",
+    "billing": "manual local ledger; no live provider calls",
+    "queues": "sync; no tenant-aware jobs implemented"
+  },
+  "fixture_version": "qa-2026-12-06-v2",
+  "postgresql": "16.14",
+  "nginx": "nginx version: nginx/1.28.3",
+  "fpm_pool_workers": 4,
+  "php": "8.5.7",
+  "runtime": "Nginx container -> native PHP-FPM (fpm-fcgi), four static workers; isolated Nuxt production build",
+  "test_source_sha256": {
+    "qa/tests/security.spec.ts": "b92747e6c370512d5c15f05f6550737435dfa47d432bfdddb8c2ba168a1ec601",
+    "qa/tests/screens.spec.ts": "415bb6015822d9f86f7e558c9fd00bb3fcfa7d655a25060cf64b1ad088c68dff",
+    "qa/tests/smoke.spec.ts": "1f4c221b00f318fdbd16abdc60aef406cb9c94a825fa6fa4eae772abac4267a7",
+    "qa/tests/modules.spec.ts": "9a0a0717927a077f8413a80db3e942a26d7cc90350008060bbae97929af8132c",
+    "qa/tests/roles.spec.ts": "4ae10ad6b8ea4928db56f71b2cc92a4f02e30420e3375fe6fbfcd0f70ea4b42d",
+    "qa/tests/edge.spec.ts": "68f919b23fb6e1450748e2fed65f170a50bf9772b2a038926d53bd2ea4ff8ac1",
+    "qa/tests/timezone.spec.ts": "297ee5e80be3cbe8adca6d99663c9af87556b92fc61d216513896d3b9144a9b7",
+    "qa/tests/workflows.spec.ts": "0eee287fae1bf6c4fe8d416fb44648c84d4afbe400b36bc959668fe71721aeb8",
+    "qa/support/fixtures.ts": "6f77984cfaafa763cf174a1319d546eea30583394a4680241eb3d7eea0850448",
+    "qa/fixtures/calculations.json": "8c1cf0db45a8a4ae32d9fec1344a55ebe9b5f65eafa1cb0c80228db5ecd7e537",
+    "qa/playwright.config.ts": "c2d98fe52d6122ce020e9ba0687330025d63784dc2a1005609eb97dddac2bdbb",
+    "qa/fixture.php": "4a9feae5edf6b18177deb4869a1025caa7d71caa33d2f337f8acddfa32d3eb10",
+    "qa/front-controller.php": "8487f3117f8d811389a6c89de84a3d3d4e45f49f0a3c593c1082fc0917c8378e",
+    "qa/package-lock.json": "f55163147dc8e5394e051f177277ab4e98b426f1686c11acdc665f04dcdb5a83"
+  },
+  "cleanup": "owned databases and processes removed",
+  "runtime_seconds": 162.508,
+  "stages": [
+    {
+      "stage": "focused",
+      "code": 0,
+      "command": "npx playwright test --grep E2E-001 --project chromium"
+    }
+  ],
+  "browser_versions": {
+    "chromium": "159.0.8154.6"
+  }
+}

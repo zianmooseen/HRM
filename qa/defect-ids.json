@@ -1,0 +1,23 @@
+{
+  "backend/app/Http/Controllers/Api/PlatformBillingController.php: storePlan omits audit logging; AuditLogController exposes company-scoped rather than global platform history.": "QA-DEF-011",
+  "frontend/app/pages/employees/create.vue: server validation uses a general error paragraph without aria-invalid or input-linked error text.": "QA-DEF-013",
+  "backend/app/Http/Controllers/Api/BranchController.php: destroy soft-deletes a referenced branch without requiring employee reassignment.": "QA-DEF-001",
+  "backend/app/Http/Controllers/Api/EmployeeController.php: only direct self-reporting is checked; ancestor cycles are not checked.": "QA-DEF-002",
+  "backend/app/Http/Controllers/Api/EmployeeController.php: store lacks the payroll.run salary check present in update.": "QA-DEF-003",
+  "frontend/app/pages/attendance/index.vue: resetForm uses toISOString(), selecting the UTC date instead of the Asia/Dubai business date.": "QA-DEF-004",
+  "backend/app/Services/Payroll/PayrollCalculator.php: basic salary is not intersected with employment dates; terminated employees lose earned period salary.": "QA-DEF-005",
+  "backend/database/seeders/LegalRuleSeeder.php and EmiratisationComplianceService.php: annual-growth delta/default contribution used as current cumulative target/rate.": "QA-DEF-006",
+  "backend/app/Http/Controllers/Api/LeaveRequestController.php: create does not reject intersecting pending/approved date ranges for the employee before reserving balance.": "QA-DEF-007",
+  "backend/app/Services/Leave/SickLeavePayService.php: uses basic_salary rather than the fixture guaranteed full wage in sick-pay daily wage.": "QA-DEF-008",
+  "backend/app/Http/Controllers/Api/LeaveRequestController.php: list/approval check company ownership but omit department/branch role scope.": "QA-DEF-009",
+  "backend/app/Http/Controllers/Api/LeaveRequestController.php and LeaveBalanceService.php: state is checked before the transaction, without locking the request/balance before transition.": "QA-DEF-010",
+  "backend/app/Http/Controllers/Api/AttendanceCorrectionRequestController.php: store creates another pending request without checking employee/date conflicts.": "QA-DEF-014",
+  "backend/app/Http/Controllers/Api/AttendanceCorrectionRequestController.php: attendanceRecordForRequest validates ownership but does not match the linked record date to the correction date.": "QA-DEF-015",
+  "backend/app/Http/Controllers/Api/DocumentController.php: file is stored before metadata creation; persistence failures have no compensating deletion or cleanup ledger.": "QA-DEF-016",
+  "backend/app/Services/Payroll/PayrollCalculator.php: approved unpaid leave does not generate a payroll deduction; only stored sick-leave deductions are consumed.": "QA-DEF-017",
+  "backend/app/Services/Payroll/PayrollCalculator.php: active non-recurring earning assignments are discarded by the is_recurring check.": "QA-DEF-018",
+  "backend/app/Http/Controllers/Api/AttendanceCorrectionRequestController.php: pending state check and approval mutation are not atomic or locked.": "QA-DEF-019",
+  "backend/app/Services/Payroll/PayrollRunService.php: concurrent regeneration lacks period locking/conflict handling; unique payslip protection raises an unhandled server error.": "QA-DEF-020",
+  "backend/app/Http/Controllers/Api/EmployeeController.php: stale same-field updates are both accepted without version checking; last writer overwrites the earlier acknowledged value.": "QA-DEF-021",
+  "frontend/app/pages/payroll/index.vue and application layout styles: the initial payroll screen expands document width beyond the mobile viewport.": "QA-DEF-012"
+}

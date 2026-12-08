@@ -1,0 +1,31 @@
+{
+  "version": "mainland-private-sector-2026-review-1",
+  "jurisdiction": "UAE mainland MoHRE private sector; ordinary full-time expatriate, no alternative savings scheme; not DIFC/ADGM",
+  "review_date": "2026-12-06",
+  "rounding": "Decimal ROUND_HALF_UP to AED 0.01; fixed 365 service-day model explicitly assumed for fractional-year fixtures, not a legal calendar-year certification",
+  "sources": {
+    "sick": "https://u.ae/en/information-and-services/jobs/employment-in-the-private-sector/types-of-leaves-and-entitlements-in-the-private-sector/sick-leave",
+    "gratuity": "https://www.mohre.gov.ae/en/guidance-and-awareness-portal-new/employee-companies/dear-worker-know-your-rights",
+    "annual": "https://u.ae/en/information-and-services/jobs/employment-in-the-private-sector/types-of-leaves-and-entitlements-in-the-private-sector/annual-leave",
+    "emiratisation": "https://www.mohre.gov.ae/assets/download/a9cbccbb/Awareness%20Guide%20for%20New%20Employers%20Companies%20-%20EN.pdf.aspx"
+  },
+  "sick": [
+    {"id":"POL-012", "used":14,"days":2,"daily":"300.00","gross":"450.00","deduction":"150.00"},
+    {"id":"POL-013", "used":44,"days":2,"daily":"300.00","gross":"150.00","deduction":"450.00"},
+    {"id":"POL-015", "used":10,"days":20,"daily":"300.00","gross":"3750.00","deduction":"2250.00"},
+    {"id":"QA-CALC-001", "used":0,"days":90,"daily":"300.00","gross":"9000.00","deduction":"18000.00"}
+  ],
+  "gratuity": [
+    {"id":"EOS-005", "days":364,"amount":"0.00"},
+    {"id":"EOS-006", "days":365,"amount":"2100.00"},
+    {"id":"EOS-007", "days":1825,"amount":"10500.00"},
+    {"id":"EOS-008", "days":2190,"amount":"13500.00"},
+    {"id":"EOS-009", "days":548,"amount":"3152.88"},
+    {"id":"EOS-011", "days":36500,"amount":"72000.00"}
+  ],
+  "payroll": [
+    {"id":"PAY-001","hire":"2024-01-01","start":"2026-04-01","end":"2026-04-30","expected":"9000.00"},
+    {"id":"PAY-003","hire":"2026-04-16","start":"2026-04-01","end":"2026-04-30","expected":"4500.00"},
+    {"id":"QA-CALC-002","hire":"2027-01-01","start":"2026-04-01","end":"2026-04-30","expected":"0.00"}
+  ]
+}

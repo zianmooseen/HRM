@@ -1,0 +1,530 @@
+[
+  {
+    "id": "QA-DEF-001",
+    "root_key": "backend/app/Http/Controllers/Api/BranchController.php: destroy soft-deletes a referenced branch without requiring employee reassignment.",
+    "scenario_ids": [
+"ORG-008"
+    ],
+    "module": "Company and organization",
+    "severity": "S2",
+    "tenant_role": "Company A company admin; Chromium, authenticated normal UI session",
+    "prerequisites": "Guarded QA PostgreSQL, fixture version and runtime from environment.json; see README",
+    "expected": "Reject deletion of an employee's assigned branch with 409/422 until reassignment, keeping the branch available.",
+    "actual": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected value: \u001b[32m200\u001b[39m\nReceived array: \u001b[31m[409, 422]\u001b[39m\n\n  36 |  const br=await api(context,'A.admin','/branches','POST',{name:'QA referenced',code:'QA-'+randomUUID().slice(0,8),status:'active'});expect(br.status()).toBe(201);const branch=(await br.json()).data.branch;\n  37 |  const er=await api(context,'A.admin','/employees','POST',{employee_code:'QA-'+randomUUID().slice(0,10),first_name:'QA',last_name:'Branch',status:'draft',branch_id:branch.id});expect(er.status()).toBe(201);\n> 38 |  const del=await api(context,'A.admin','/branches/'+branch.id,'DELETE');expect([409,422]).toContain(del.status());\n     |                                                                                           ^\n  39 | });\n  40 | test('SEC-004 @security stored script-like employee name is rendered inertly',async({page,context},info)=>{\n  41 |  await note(info,['Create draft with script-like display_name','Open its detail screen','Verify exact inert heading and no script execution']);\n    at /Users/zianm/Desktop/code/HRM/qa/tests/edge.spec.ts:38:91",
+    "probable_code_location_hypothesis": "backend/app/Http/Controllers/Api/BranchController.php: destroy soft-deletes a referenced branch without requiring employee reassignment.",
+    "proposed_fix_for_review": "Validate active employee references before branch deletion and require an explicit reassignment workflow. Apply the check atomically. No application fix applied.",
+    "occurrences": [
+      {
+        "test": "ORG-008 @regression referenced branch cannot be silently deleted",
+        "project": "chromium",
+        "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected value: \u001b[32m200\u001b[39m\nReceived array: \u001b[31m[409, 422]\u001b[39m\n\n  36 |  const br=await api(context,'A.admin','/branches','POST',{name:'QA referenced',code:'QA-'+randomUUID().slice(0,8),status:'active'});expect(br.status()).toBe(201);const branch=(await br.json()).data.branch;\n  37 |  const er=await api(context,'A.admin','/employees','POST',{employee_code:'QA-'+randomUUID().slice(0,10),first_name:'QA',last_name:'Branch',status:'draft',branch_id:branch.id});expect(er.status()).toBe(201);\n> 38 |  const del=await api(context,'A.admin','/branches/'+branch.id,'DELETE');expect([409,422]).toContain(del.status());\n     |                                                                                           ^\n  39 | });\n  40 | test('SEC-004 @security stored script-like employee name is rendered inertly',async({page,context},info)=>{\n  41 |  await note(info,['Create draft with script-like display_name','Open its detail screen','Verify exact inert heading and no script execution']);\n    at /Users/zianm/Desktop/code/HRM/qa/tests/edge.spec.ts:38:91",
+        "evidence": "reports/qa/raw/modules.json",
+        "attachments": [
+          {
+            "name": "reproduction",
+            "contentType": "text/plain",
+            "body": "Q3JlYXRlIHVuaXF1ZSBicmFuY2ggYW5kIGFuIGVtcGxveWVlIGFzc2lnbmVkIHRvIGl0CkRFTEVURSBicmFuY2ggd2l0aG91dCByZWFzc2lnbm1lbnQKRXhwZWN0IDQyMi80MDkgcmF0aGVyIHRoYW4gc2lsZW50IGRhbmdsaW5nIGFzc2lnbm1lbnQ="
+          },
+          {
+            "name": "API failure screenshot",
+            "contentType": "image/png",
+            "path": "/Users/zianm/Desktop/code/HRM/reports/qa/test-results/modules/edge-ORG-008-regression-re-2e9c8--cannot-be-silently-deleted-chromium/attachments/API-failure-screenshot-4b14b5247c0169d7daf2cd86e738bab6e412d2a7.png"
+          },
+          {
+            "name": "video",
+            "contentType": "video/webm",
+            "path": "/Users/zianm/Desktop/code/HRM/reports/qa/test-results/modules/edge-ORG-008-regression-re-2e9c8--cannot-be-silently-deleted-chromium/video.webm"
+          },
+          {
+            "name": "screenshot",
+            "contentType": "image/png",
+            "path": "/Users/zianm/Desktop/code/HRM/reports/qa/test-results/modules/edge-ORG-008-regression-re-2e9c8--cannot-be-silently-deleted-chromium/test-failed-1.png"
+          },
+          {
+            "name": "error-context",
+            "contentType": "text/markdown",
+            "path": "/Users/zianm/Desktop/code/HRM/reports/qa/test-results/modules/edge-ORG-008-regression-re-2e9c8--cannot-be-silently-deleted-chromium/error-context.md"
+          },
+          {
+            "name": "trace",
+            "contentType": "application/zip",
+            "path": "/Users/zianm/Desktop/code/HRM/reports/qa/test-results/modules/edge-ORG-008-regression-re-2e9c8--cannot-be-silently-deleted-chromium/trace.zip"
+          }
+        ],
+        "source": "edge.spec.ts:34",
+        "steps": [
+          "Create unique branch and an employee assigned to it",
+          "DELETE branch without reassignment",
+"Expect 422/409 rather than silent dangling assignment"
+        ]
+      }
+    ],
+    "observed_result": "DELETE returned success while the synthetic employee still referenced the branch. The branch was soft-deleted without reassignment."
+  },
+  {
+    "id": "QA-DEF-002",
+    "root_key": "backend/app/Http/Controllers/Api/EmployeeController.php: only direct self-reporting is checked; ancestor cycles are not checked.",
+    "scenario_ids": [
+"ORG-007"
+    ],
+    "module": "Company and organization",
+    "severity": "S2",
+    "tenant_role": "Company A company admin; Chromium, authenticated normal UI session",
+    "prerequisites": "Guarded QA PostgreSQL, fixture version and runtime from environment.json; see README",
+    "expected": "After X reports to Y, reject Y reporting to X with 422 and preserve Y's previous manager.",
+    "actual": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m422\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n\n  37 |  expect(xr.status()).toBe(201);expect(yr.status()).toBe(201);const xid=(await xr.json()).data.employee.id,yid=(await yr.json()).data.employee.id;\n  38 |  try{expect((await api(context,'A.admin','/employees/'+xid,'PUT',{...x,manager_employee_id:yid})).status()).toBe(200);\n> 39 |  const bad=await api(context,'A.admin','/employees/'+yid,'PUT',{...y,manager_employee_id:xid});expect(bad.status()).toBe(422);expect((await (await api(context,'A.admin','/employees/'+yid)).json()).data.employee.manager_employee_id).toBeNull();}\n     |                                                                                                                     ^\n  40 |  finally{await api(context,'A.admin','/employees/'+xid,'DELETE');await api(context,'A.admin','/employees/'+yid,'DELETE');}\n  41 | });\n  42 | test.describe('salary create permission',()=>{\n    at /Users/zianm/Desktop/code/HRM/qa/tests/modules.spec.ts:39:117",
+    "probable_code_location_hypothesis": "backend/app/Http/Controllers/Api/EmployeeController.php: only direct self-reporting is checked; ancestor cycles are not checked.",
+    "proposed_fix_for_review": "Check the proposed manager's ancestor chain within the tenant and reject cycles, including longer chains. No application fix applied.",
+    "occurrences": [
+      {
+        "test": "ORG-007 @regression circular reporting hierarchy is rejected",
+        "project": "chromium",
+        "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m422\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n\n  37 |  expect(xr.status()).toBe(201);expect(yr.status()).toBe(201);const xid=(await xr.json()).data.employee.id,yid=(await yr.json()).data.employee.id;\n  38 |  try{expect((await api(context,'A.admin','/employees/'+xid,'PUT',{...x,manager_employee_id:yid})).status()).toBe(200);\n> 39 |  const bad=await api(context,'A.admin','/employees/'+yid,'PUT',{...y,manager_employee_id:xid});expect(bad.status()).toBe(422);expect((await (await api(context,'A.admin','/employees/'+yid)).json()).data.employee.manager_employee_id).toBeNull();}\n     |                                                                                                                     ^\n  40 |  finally{await api(context,'A.admin','/employees/'+xid,'DELETE');await api(context,'A.admin','/employees/'+yid,'DELETE');}\n  41 | });\n  42 | test.describe('salary create permission',()=>{\n    at /Users/zianm/Desktop/code/HRM/qa/tests/modules.spec.ts:39:117",
+        "evidence": "reports/qa/raw/modules.json",
+        "attachments": [
+          {
+            "name": "reproduction",
+            "contentType": "text/plain",
+            "body": "Q3JlYXRlIGRyYWZ0IGVtcGxveWVlcyBYIGFuZCBZClNldCBYLm1hbmFnZXI9WQpBdHRlbXB0IFkubWFuYWdlcj1YCkV4cGVjdCA0MjIgYW5kIHVuY2hhbmdlZCBZLm1hbmFnZXI="
+          },
+          {
+            "name": "API failure screenshot",
+            "contentType": "image/png",
+            "path": "/Users/zianm/Desktop/code/HRM/reports/qa/test-results/modules/modules-ORG-007-regression-4444d-rting-hierarchy-is-rejected-chromium/attachments/API-failure-screenshot-c8d92eae6e4588b57151c0ec4768992aa6b7897c.png"
+          },
+          {
+            "name": "video",
+            "contentType": "video/webm",
+            "path": "/Users/zianm/Desktop/code/HRM/reports/qa/test-results/modules/modules-ORG-007-regression-4444d-rting-hierarchy-is-rejected-chromium/video.webm"
+          },
+          {
+            "name": "screenshot",
+            "contentType": "image/png",
+            "path": "/Users/zianm/Desktop/code/HRM/reports/qa/test-results/modules/modules-ORG-007-regression-4444d-rting-hierarchy-is-rejected-chromium/test-failed-1.png"
+          },
+          {
+            "name": "error-context",
+            "contentType": "text/markdown",
+            "path": "/Users/zianm/Desktop/code/HRM/reports/qa/test-results/modules/modules-ORG-007-regression-4444d-rting-hierarchy-is-rejected-chromium/error-context.md"
+          },
+          {
+            "name": "trace",
+            "contentType": "application/zip",
+            "path": "/Users/zianm/Desktop/code/HRM/reports/qa/test-results/modules/modules-ORG-007-regression-4444d-rting-hierarchy-is-rejected-chromium/trace.zip"
+          }
+        ],
+        "source": "modules.spec.ts:34",
+        "steps": [
+          "Create draft employees X and Y",
+          "Set X.manager=Y",
+          "Attempt Y.manager=X",
+"Expect 422 and unchanged Y.manager"
+        ]
+      }
+    ],
+    "observed_result": "The second manager update returned 200, accepting a two-employee reporting cycle."
+  },
+  {
+    "id": "QA-DEF-003",
+    "root_key": "backend/app/Http/Controllers/Api/EmployeeController.php: store lacks the payroll.run salary check present in update.",
+    "scenario_ids": [
+"QA-SEC-001"
+    ],
+    "module": "Discovered regression",
+    "severity": "S1",
+    "tenant_role": "Company A HR manager without payroll.run or employees.view_salary; independently read back as company admin",
+    "prerequisites": "Guarded QA PostgreSQL, fixture version and runtime from environment.json; see README",
+    "expected": "Reject creation with a supplied salary when the actor lacks the same salary-write permission required for updates.",
+    "actual": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m201\u001b[39m\n\n  52 |    }finally{await admin.close();}\n  53 |   }\n> 54 |   expect(response.status()).toBe(403);\n     |                             ^\n  55 |  });\n  56 | });\n  57 | for(const [id,endpoint,data,key] of [\n    at /Users/zianm/Desktop/code/HRM/qa/tests/modules.spec.ts:54:29",
+    "probable_code_location_hypothesis": "backend/app/Http/Controllers/Api/EmployeeController.php: store lacks the payroll.run salary check present in update.",
+    "proposed_fix_for_review": "Apply salary-write authorization consistently on employee creation and update, and test all salary entry paths. No application fix applied.",
+    "occurrences": [
+      {
+        "test": "QA-SEC-001 @critical @security HR without payroll permission cannot set salary during create",
+        "project": "chromium",
+        "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m201\u001b[39m\n\n  52 |    }finally{await admin.close();}\n  53 |   }\n> 54 |   expect(response.status()).toBe(403);\n     |                             ^\n  55 |  });\n  56 | });\n  57 | for(const [id,endpoint,data,key] of [\n    at /Users/zianm/Desktop/code/HRM/qa/tests/modules.spec.ts:54:29",
+        "evidence": "reports/qa/raw/modules.json",
+        "attachments": [
+          {
+            "name": "reproduction",
+            "contentType": "text/plain",
+            "body": "U2lnbiBpbiBIUiBtYW5hZ2VyOiBsYWNrcyBwYXlyb2xsLnJ1biBhbmQgZW1wbG95ZWVzLnZpZXdfc2FsYXJ5ClBPU1QgL2FwaS9lbXBsb3llZXMgaW5jbHVkaW5nIGJhc2ljX3NhbGFyeT05OTk5CkV4cGVjdCBkZW5pYWwsIG1hdGNoaW5nIHNhbGFyeS11cGRhdGUgcHJvdGVjdGlvbg=="
+          },
+          {
+            "name": "unauthorized-salary-persistence",
+            "contentType": "application/json",
+            "body": "eyJhY3RvciI6ImhyX21hbmFnZXIiLCJlbXBsb3llZV9pZCI6MTY3LCJiYXNpY19zYWxhcnkiOiI5OTk5LjAwIiwiY29tcGFueV9pZCI6MX0="
+          },
+          {
+            "name": "API failure screenshot",
+            "contentType": "image/png",
+            "path": "/Users/zianm/Desktop/code/HRM/reports/qa/test-results/modules/modules-salary-create-perm-6e5b7-ot-set-salary-during-create-chromium/attachments/API-failure-screenshot-4d07b0d8bbc8dc67299872cf2a9b984a025232cf.png"
+          },
+          {
+            "name": "video",
+            "contentType": "video/webm",
+            "path": "/Users/zianm/Desktop/code/HRM/reports/qa/test-results/modules/modules-salary-create-perm-6e5b7-ot-set-salary-during-create-chromium/video.webm"
+          },
+          {
+            "name": "screenshot",
+            "contentType": "image/png",
+            "path": "/Users/zianm/Desktop/code/HRM/reports/qa/test-results/modules/modules-salary-create-perm-6e5b7-ot-set-salary-during-create-chromium/test-failed-1.png"
+          },
+          {
+            "name": "screenshot",
+            "contentType": "image/png",
+            "path": "/Users/zianm/Desktop/code/HRM/reports/qa/test-results/modules/modules-salary-create-perm-6e5b7-ot-set-salary-during-create-chromium/test-failed-2.png"
+          },
+          {
+            "name": "error-context",
+            "contentType": "text/markdown",
+            "path": "/Users/zianm/Desktop/code/HRM/reports/qa/test-results/modules/modules-salary-create-perm-6e5b7-ot-set-salary-during-create-chromium/error-context.md"
+          },
+          {
+            "name": "trace",
+            "contentType": "application/zip",
+            "path": "/Users/zianm/Desktop/code/HRM/reports/qa/test-results/modules/modules-salary-create-perm-6e5b7-ot-set-salary-during-create-chromium/trace.zip"
+          }
+        ],
+        "source": "modules.spec.ts:44",
+        "steps": [
+          "Sign in HR manager: lacks payroll.run and employees.view_salary",
+          "POST /api/employees including basic_salary=9999",
+"Expect denial, matching salary-update protection"
+        ]
+      }
+    ],
+    "observed_result": "HR created the employee with HTTP 201 and basic_salary=9999. An independent company-admin context confirmed the salary persisted. HR's redacted response did not prevent the unauthorized write."
+  },
+  {
+    "id": "QA-DEF-004",
+    "root_key": "frontend/app/pages/attendance/index.vue: resetForm uses toISOString(), selecting the UTC date instead of the Asia/Dubai business date.",
+    "scenario_ids": [
+"ATT-013"
+    ],
+    "module": "Attendance",
+    "severity": "S2",
+    "tenant_role": "Company A HR manager; Chromium browser timezone Asia/Dubai",
+    "prerequisites": "Guarded QA PostgreSQL, fixture version and runtime from environment.json; see README",
+    "expected": "At 2026-12-31 20:30 UTC, the new attendance date should default to 2027-01-01 in Asia/Dubai.",
+    "actual": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('.action-form-panel').first().getByLabel('Date', { exact: true })\nExpected: \u001b[32m\"202\u001b[7m7-01-0\u001b[27m1\"\u001b[39m\nReceived: \u001b[31m\"202\u001b[7m6-12-3\u001b[27m1\"\u001b[39m\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" locator('.action-form-panel').first().getByLabel('Date', { exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for locator('.action-form-panel').first().getByLabel('Date', { exact: true })\u001b[22m\n\u001b[2m    33 × locator resolved to <input type=\"date\" required=\"\" data-v-68bee741=\"\"/>\u001b[22m\n\u001b[2m       - unexpected value \"2026-12-31\"\u001b[22m\n\n\n   9 |  await page.waitForFunction(()=>Boolean((document.querySelector('#__nuxt') as any)?.__vue_app__));\n  10 |  await page.getByRole('button',{name:'New attendance record',exact:true}).click();\n> 11 |  await expect(page.locator('.action-form-panel').first().getByLabel('Date',{exact:true})).toHaveValue('2027-01-01');\n     |                                                                                           ^\n  12 | });\n  13 |\n    at /Users/zianm/Desktop/code/HRM/qa/tests/timezone.spec.ts:11:91",
+    "probable_code_location_hypothesis": "frontend/app/pages/attendance/index.vue: resetForm uses toISOString(), selecting the UTC date instead of the Asia/Dubai business date.",
+    "proposed_fix_for_review": "Derive the date from the configured business timezone instead of truncating a UTC ISO timestamp. No application fix applied.",
+    "occurrences": [
+      {
+        "test": "ATT-013 @regression Dubai midnight defaults attendance to the local business date",
+        "project": "chromium",
+        "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('.action-form-panel').first().getByLabel('Date', { exact: true })\nExpected: \u001b[32m\"202\u001b[7m7-01-0\u001b[27m1\"\u001b[39m\nReceived: \u001b[31m\"202\u001b[7m6-12-3\u001b[27m1\"\u001b[39m\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" locator('.action-form-panel').first().getByLabel('Date', { exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for locator('.action-form-panel').first().getByLabel('Date', { exact: true })\u001b[22m\n\u001b[2m    33 × locator resolved to <input type=\"date\" required=\"\" data-v-68bee741=\"\"/>\u001b[22m\n\u001b[2m       - unexpected value \"2026-12-31\"\u001b[22m\n\n\n   9 |  await page.waitForFunction(()=>Boolean((document.querySelector('#__nuxt') as any)?.__vue_app__));\n  10 |  await page.getByRole('button',{name:'New attendance record',exact:true}).click();\n> 11 |  await expect(page.locator('.action-form-panel').first().getByLabel('Date',{exact:true})).toHaveValue('2027-01-01');\n     |                                                                                           ^\n  12 | });\n  13 |\n    at /Users/zianm/Desktop/code/HRM/qa/tests/timezone.spec.ts:11:91",
+        "evidence": "reports/qa/raw/timezone.json",
+        "attachments": [
+          {
+            "name": "reproduction",
+            "contentType": "text/plain",
+            "body": "U2lnbiBpbiBhcyBBLmhyX21hbmFnZXIgaW4gYW4gaW5kZXBlbmRlbnQgY29udGV4dApGaXggYnJvd3NlciB0aW1lIHRvIDIwMjYtMTItMzEgMjA6MzAgVVRDID0gMjAyNy0wMS0wMSAwMDozMCBBc2lhL0R1YmFpCk9wZW4gQXR0ZW5kYW5jZSBhbmQgd2FpdCBmb3IgaHlkcmF0aW9uCk9wZW4gTmV3IGF0dGVuZGFuY2UgcmVjb3JkCkV4cGVjdCBEYXRlID0gMjAyNy0wMS0wMTsgbm8gbXV0YXRpb24gaXMgc3VibWl0dGVk"
+          },
+          {
+            "name": "screenshot",
+            "contentType": "image/png",
+            "path": "/Users/zianm/Desktop/code/HRM/reports/qa/test-results/timezone/timezone-ATT-013-regressio-ae346--to-the-local-business-date-chromium/test-failed-1.png"
+          },
+          {
+            "name": "video",
+            "contentType": "video/webm",
+            "path": "/Users/zianm/Desktop/code/HRM/reports/qa/test-results/timezone/timezone-ATT-013-regressio-ae346--to-the-local-business-date-chromium/video.webm"
+          },
+          {
+            "name": "error-context",
+            "contentType": "text/markdown",
+            "path": "/Users/zianm/Desktop/code/HRM/reports/qa/test-results/timezone/timezone-ATT-013-regressio-ae346--to-the-local-business-date-chromium/error-context.md"
+          },
+          {
+            "name": "trace",
+            "contentType": "application/zip",
+            "path": "/Users/zianm/Desktop/code/HRM/reports/qa/test-results/timezone/timezone-ATT-013-regressio-ae346--to-the-local-business-date-chromium/trace.zip"
+          }
+        ],
+        "source": "timezone.spec.ts:4",
+        "steps": [
+          "Sign in as A.hr_manager in an independent context",
+          "Fix browser time to 2026-12-31 20:30 UTC = 2027-01-01 00:30 Asia/Dubai",
+          "Open Attendance and wait for hydration",
+          "Open New attendance record",
+"Expect Date = 2027-01-01; no mutation is submitted"
+        ]
+      }
+    ],
+    "observed_result": "The visible date input defaulted to 2026-12-31. This read-only test submitted no attendance record."
+  },
+  {
+    "id": "QA-DEF-005",
+    "root_key": "backend/app/Services/Payroll/PayrollCalculator.php: full basic salary is added without intersecting the pay period with hire date.",
+    "scenario_ids": [
+      "PAY-003",
+"QA-CALC-002"
+    ],
+    "module": "Payroll",
+    "severity": "S1",
+    "tenant_role": "Synthetic StoryTestCase company; direct backend payroll service with PostgreSQL central fixture",
+    "prerequisites": "Guarded QA PostgreSQL, fixture version and runtime from environment.json; see README",
+    "expected": "Under the explicit calendar_30 April policy, AED 9000 basic salary yields AED 4500 for an April 16 hire, and zero for a January 2027 hire outside the April 2026 pay period.",
+    "actual": "Tests\\Feature\\QaIndependentCalculationTest::test_independent_calendar_30_payroll with data set \"PAY-003\"\nIndependent calendar_30 employment-window fixture differs.\nFailed asserting that two strings are identical.\n--- Expected\n+++ Actual\n@@ @@\n-'4500.00'\n+'9000.00'\n\n/Users/zianm/Desktop/code/HRM/backend/tests/Feature/QaIndependentCalculationTest.php:83",
+    "probable_code_location_hypothesis": "backend/app/Services/Payroll/PayrollCalculator.php: full basic salary is added without intersecting the pay period with hire date.",
+    "proposed_fix_for_review": "Intersect employment dates with the pay period before applying the configured divisor to salary and recurring components; cover termination dates and non-30-day periods. No application fix applied.",
+    "occurrences": [
+      {
+        "test": "Tests.Feature.QaIndependentCalculationTest::test_independent_calendar_30_payroll with data set \"PAY-003\"",
+        "project": "PHPUnit/PostgreSQL",
+        "error": "Tests\\Feature\\QaIndependentCalculationTest::test_independent_calendar_30_payroll with data set \"PAY-003\"\nIndependent calendar_30 employment-window fixture differs.\nFailed asserting that two strings are identical.\n--- Expected\n+++ Actual\n@@ @@\n-'4500.00'\n+'9000.00'\n\n/Users/zianm/Desktop/code/HRM/backend/tests/Feature/QaIndependentCalculationTest.php:83",
+        "evidence": "reports/qa/backend-junit.xml",
+        "attachments": [],
+        "source": "/Users/zianm/Desktop/code/HRM/backend/tests/Feature/QaIndependentCalculationTest.php:73",
+        "steps": [
+          "Create an active employee with AED 9000 basic salary and calendar_30 policy.",
+          "Calculate April 1–30, 2026 payroll for hire dates April 16, 2026 and January 1, 2027.",
+          "Compare the service output with the independent AED 4500 and AED 0 fixtures.",
+"From backend/: php vendor/bin/phpunit -c phpunit.postgres.xml --filter test_independent_calendar_30_payroll --colors=never"
+        ]
+      },
+      {
+        "test": "Tests.Feature.QaIndependentCalculationTest::test_independent_calendar_30_payroll with data set \"QA-CALC-002\"",
+        "project": "PHPUnit/PostgreSQL",
+        "error": "Tests\\Feature\\QaIndependentCalculationTest::test_independent_calendar_30_payroll with data set \"QA-CALC-002\"\nIndependent calendar_30 employment-window fixture differs.\nFailed asserting that two strings are identical.\n--- Expected\n+++ Actual\n@@ @@\n-'0.00'\n+'9000.00'\n\n/Users/zianm/Desktop/code/HRM/backend/tests/Feature/QaIndependentCalculationTest.php:83",
+        "evidence": "reports/qa/backend-junit.xml",
+        "attachments": [],
+        "source": "/Users/zianm/Desktop/code/HRM/backend/tests/Feature/QaIndependentCalculationTest.php:73",
+        "steps": [
+          "Create an active employee with AED 9000 basic salary and calendar_30 policy.",
+          "Calculate April 1–30, 2026 payroll for hire dates April 16, 2026 and January 1, 2027.",
+          "Compare the service output with the independent AED 4500 and AED 0 fixtures.",
+"From backend/: php vendor/bin/phpunit -c phpunit.postgres.xml --filter test_independent_calendar_30_payroll --colors=never"
+        ]
+      }
+    ],
+    "observed_result": "Both employees received AED 9000. The full-month control passed. These are independent employment-window fixtures, not a universal claim about all payroll divisors.",
+    "reproduction_steps": [
+      "Create an active employee with AED 9000 basic salary and calendar_30 policy.",
+      "Calculate April 1–30, 2026 payroll for hire dates April 16, 2026 and January 1, 2027.",
+"Compare the service output with the independent AED 4500 and AED 0 fixtures."
+    ]
+  },
+  {
+    "id": "QA-DEF-006",
+    "root_key": "backend/database/seeders/LegalRuleSeeder.php and EmiratisationComplianceService.php: annual-growth delta/default contribution used as current cumulative target/rate.",
+    "scenario_ids": [
+      "EMI-013",
+"QA-CALC-003"
+    ],
+    "module": "Emiratisation",
+    "severity": "S2",
+    "tenant_role": "Synthetic non-exempt large_50_plus company; 100 active skilled workers and two skilled UAE citizens, explicit year-end 2026 clock",
+    "prerequisites": "Guarded QA PostgreSQL, fixture version and runtime from environment.json; see README",
+    "expected": "The reviewed year-end 2026 fixture requires 10 skilled UAE citizens (eight missing). The annual per-missing-citizen rate fixture is AED 120000 (10000 monthly × 12).",
+    "actual": "Tests\\Feature\\QaIndependentCalculationTest::test_em_i_013_2026_year_end_target_is_ten_percent_not_two_percent\n2026 default calculation understates cumulative skilled-worker target.\nFailed asserting that 2 is identical to 10.\n\n/Users/zianm/Desktop/code/HRM/backend/tests/Feature/QaIndependentCalculationTest.php:101",
+    "probable_code_location_hypothesis": "backend/database/seeders/LegalRuleSeeder.php and EmiratisationComplianceService.php: annual-growth delta/default contribution used as current cumulative target/rate.",
+    "proposed_fix_for_review": "Version cumulative targets and contribution amounts by effective period, distinguish annual growth from cumulative target, and select rules by calculation date. Validate applicability before showing compliance guidance. No application fix applied.",
+    "occurrences": [
+      {
+        "test": "Tests.Feature.QaIndependentCalculationTest::test_em_i_013_2026_year_end_target_is_ten_percent_not_two_percent",
+        "project": "PHPUnit/PostgreSQL",
+        "error": "Tests\\Feature\\QaIndependentCalculationTest::test_em_i_013_2026_year_end_target_is_ten_percent_not_two_percent\n2026 default calculation understates cumulative skilled-worker target.\nFailed asserting that 2 is identical to 10.\n\n/Users/zianm/Desktop/code/HRM/backend/tests/Feature/QaIndependentCalculationTest.php:101",
+        "evidence": "reports/qa/backend-junit.xml",
+        "attachments": [],
+        "source": "/Users/zianm/Desktop/code/HRM/backend/tests/Feature/QaIndependentCalculationTest.php:93",
+        "steps": [
+          "Use the seeded large_50_plus rule with an explicit December 31, 2026 business date.",
+          "Calculate requirements for 100 skilled workers and two skilled UAE citizens.",
+          "Inspect the seeded annual contribution amount separately; compare with the effective-dated reviewed fixture.",
+"From backend/: php vendor/bin/phpunit -c phpunit.postgres.xml --filter test_em_i_013_2026_year_end_target_is_ten_percent_not_two_percent --colors=never"
+        ]
+      },
+      {
+        "test": "Tests.Feature.QaIndependentCalculationTest::test_q_a_cal_c_003_2026_contribution_rate_is_current",
+        "project": "PHPUnit/PostgreSQL",
+        "error": "Tests\\Feature\\QaIndependentCalculationTest::test_q_a_cal_c_003_2026_contribution_rate_is_current\n2026: AED 10000 monthly x 12; annual contribution fixture.\nFailed asserting that two strings are identical.\n--- Expected\n+++ Actual\n@@ @@\n-'120000.00'\n+'96000.00'\n\n/Users/zianm/Desktop/code/HRM/backend/tests/Feature/QaIndependentCalculationTest.php:108",
+        "evidence": "reports/qa/backend-junit.xml",
+        "attachments": [],
+        "source": "/Users/zianm/Desktop/code/HRM/backend/tests/Feature/QaIndependentCalculationTest.php:105",
+        "steps": [
+          "Use the seeded large_50_plus rule with an explicit December 31, 2026 business date.",
+          "Calculate requirements for 100 skilled workers and two skilled UAE citizens.",
+          "Inspect the seeded annual contribution amount separately; compare with the effective-dated reviewed fixture.",
+"From backend/: php vendor/bin/phpunit -c phpunit.postgres.xml --filter test_q_a_cal_c_003_2026_contribution_rate_is_current --colors=never"
+        ]
+      }
+    ],
+    "observed_result": "The default calculation required two citizens; the seeded annual contribution rate was AED 96000. Both independently authored tests failed. Applicability and legal-source limits are in qa/legal-review.md.",
+    "reproduction_steps": [
+      "Use the seeded large_50_plus rule with an explicit December 31, 2026 business date.",
+      "Calculate requirements for 100 skilled workers and two skilled UAE citizens.",
+"Inspect the seeded annual contribution amount separately; compare with the effective-dated reviewed fixture."
+    ]
+  },
+  {
+    "id": "QA-DEF-007",
+    "root_key": "backend/app/Http/Controllers/Api/LeaveRequestController.php: create does not reject intersecting pending/approved date ranges for the employee before reserving balance.",
+    "scenario_ids": [
+"LEV-006"
+    ],
+    "module": "Leave requests",
+    "severity": "S2",
+    "tenant_role": "Synthetic company administrator using standard authenticated Laravel test requests",
+    "prerequisites": "Guarded QA PostgreSQL, fixture version and runtime from environment.json; see README",
+    "expected": "Reject a second identical pending leave request with 422 and retain one request/reservation.",
+    "actual": "Tests\\Feature\\QaIndependentCalculationTest::test_leave_overlap_is_rejected_without_another_balance_reservation\nExpected response status code [422] but received 201.\nFailed asserting that 201 is identical to 422.\n\n/Users/zianm/Desktop/code/HRM/backend/vendor/laravel/framework/src/Illuminate/Testing/TestResponseAssert.php:45\n/Users/zianm/Desktop/code/HRM/backend/vendor/laravel/framework/src/Illuminate/Testing/TestResponse.php:176\n/Users/zianm/Desktop/code/HRM/backend/vendor/laravel/framework/src/Illuminate/Testing/Concerns/AssertsStatusCodes.php:221\n/Users/zianm/Desktop/code/HRM/backend/tests/Feature/QaIndependentCalculationTest.php:115",
+    "probable_code_location_hypothesis": "backend/app/Http/Controllers/Api/LeaveRequestController.php: create does not reject intersecting pending/approved date ranges for the employee before reserving balance.",
+    "proposed_fix_for_review": "Reject intersecting non-cancelled employee leave ranges before reservation, with transaction/locking protection against simultaneous duplicate submissions. No application fix applied.",
+    "occurrences": [
+      {
+        "test": "Tests.Feature.QaIndependentCalculationTest::test_leave_overlap_is_rejected_without_another_balance_reservation",
+        "project": "PHPUnit/PostgreSQL",
+        "error": "Tests\\Feature\\QaIndependentCalculationTest::test_leave_overlap_is_rejected_without_another_balance_reservation\nExpected response status code [422] but received 201.\nFailed asserting that 201 is identical to 422.\n\n/Users/zianm/Desktop/code/HRM/backend/vendor/laravel/framework/src/Illuminate/Testing/TestResponseAssert.php:45\n/Users/zianm/Desktop/code/HRM/backend/vendor/laravel/framework/src/Illuminate/Testing/TestResponse.php:176\n/Users/zianm/Desktop/code/HRM/backend/vendor/laravel/framework/src/Illuminate/Testing/Concerns/AssertsStatusCodes.php:221\n/Users/zianm/Desktop/code/HRM/backend/tests/Feature/QaIndependentCalculationTest.php:115",
+        "evidence": "reports/qa/backend-junit.xml",
+        "attachments": [],
+        "source": "/Users/zianm/Desktop/code/HRM/backend/tests/Feature/QaIndependentCalculationTest.php:111",
+        "steps": [
+          "Submit a valid annual-leave request for the synthetic employee.",
+          "Immediately submit the identical employee, leave type and date range again.",
+          "Expect rejection before any second reservation; observe that the second response is 201.",
+"From backend/: php vendor/bin/phpunit -c phpunit.postgres.xml --filter test_leave_overlap_is_rejected_without_another_balance_reservation --colors=never"
+        ]
+      }
+    ],
+    "observed_result": "The duplicate request returned 201. The test stopped at the denial assertion; subsequent balance-count assertions were not reached and are not claimed as observed evidence.",
+    "reproduction_steps": [
+      "Submit a valid annual-leave request for the synthetic employee.",
+      "Immediately submit the identical employee, leave type and date range again.",
+"Expect rejection before any second reservation; observe that the second response is 201."
+    ]
+  },
+  {
+    "id": "QA-DEF-008",
+    "root_key": "backend/app/Services/Leave/SickLeavePayService.php: uses basic_salary rather than the fixture guaranteed full wage in sick-pay daily wage.",
+    "scenario_ids": [
+"PAY-007"
+    ],
+    "module": "Payroll",
+    "severity": "S1",
+    "tenant_role": "Synthetic mainland full-time employee with AED 9000 basic and AED 3000 guaranteed fixed allowance, past probation and with medical documentation",
+    "prerequisites": "Guarded QA PostgreSQL, fixture version and runtime from environment.json; see README",
+    "expected": "After 15 previously approved sick days, one half-pay day has an AED 200 deduction under the explicit guaranteed-wage fixture: 12000 ÷ 30 × 50%.",
+    "actual": "Tests\\Feature\\QaIndependentCalculationTest::test_sick_pay_uses_guaranteed_full_wage_for_half_pay_deduction\nGuaranteed wage 12000 / 30 x 50% = AED 200; basic-only wage is insufficient.\nFailed asserting that two strings are identical.\n--- Expected\n+++ Actual\n@@ @@\n-'200.00'\n+'150.00'\n\n/Users/zianm/Desktop/code/HRM/backend/tests/Feature/QaIndependentCalculationTest.php:134",
+    "probable_code_location_hypothesis": "backend/app/Services/Leave/SickLeavePayService.php: uses basic_salary rather than the fixture guaranteed full wage in sick-pay daily wage.",
+    "proposed_fix_for_review": "Define the statutory full-wage basis and allowance treatment explicitly, then snapshot and apply that basis consistently to sick-pay amounts and payroll deductions. No application fix applied.",
+    "occurrences": [
+      {
+        "test": "Tests.Feature.QaIndependentCalculationTest::test_sick_pay_uses_guaranteed_full_wage_for_half_pay_deduction",
+        "project": "PHPUnit/PostgreSQL",
+        "error": "Tests\\Feature\\QaIndependentCalculationTest::test_sick_pay_uses_guaranteed_full_wage_for_half_pay_deduction\nGuaranteed wage 12000 / 30 x 50% = AED 200; basic-only wage is insufficient.\nFailed asserting that two strings are identical.\n--- Expected\n+++ Actual\n@@ @@\n-'200.00'\n+'150.00'\n\n/Users/zianm/Desktop/code/HRM/backend/tests/Feature/QaIndependentCalculationTest.php:134",
+        "evidence": "reports/qa/backend-junit.xml",
+        "attachments": [],
+        "source": "/Users/zianm/Desktop/code/HRM/backend/tests/Feature/QaIndependentCalculationTest.php:119",
+        "steps": [
+          "Set basic_salary=9000 and monthly_salary=12000 for a guaranteed fixed-wage synthetic employee.",
+          "Create 15 previously approved sick days in the same year and a medically documented one-day request after them.",
+          "Call SickLeavePayService and compare the deduction with the independently computed AED 200 fixture.",
+"From backend/: php vendor/bin/phpunit -c phpunit.postgres.xml --filter test_sick_pay_uses_guaranteed_full_wage_for_half_pay_deduction --colors=never"
+        ]
+      }
+    ],
+    "observed_result": "The sick-pay service returned an AED 150 deduction using basic salary only. The pure tier-splitting fixtures passed; the wage-basis integration failed. Allowance continuation and jurisdiction must be reviewed before applying the finding to other contracts.",
+    "reproduction_steps": [
+      "Set basic_salary=9000 and monthly_salary=12000 for a guaranteed fixed-wage synthetic employee.",
+      "Create 15 previously approved sick days in the same year and a medically documented one-day request after them.",
+"Call SickLeavePayService and compare the deduction with the independently computed AED 200 fixture."
+    ]
+  },
+  {
+    "id": "QA-DEF-009",
+    "root_key": "backend/app/Http/Controllers/Api/LeaveRequestController.php: list/approval check company ownership but omit department/branch role scope.",
+    "scenario_ids": [
+      "LEV-014",
+"QA-SCOPE-001"
+    ],
+    "module": "Leave requests",
+    "severity": "S1",
+    "tenant_role": "Department-scoped manager in the same synthetic company, with no role over the target employee's department",
+    "prerequisites": "Guarded QA PostgreSQL, fixture version and runtime from environment.json; see README",
+    "expected": "Return 403/404 for approval, preserve pending status, and exclude unrelated employees' leave reasons from the manager list.",
+    "actual": "Tests\\Feature\\QaAuthorizationWorkflowTest::test_department_manager_cannot_approve_unrelated_employees_leave\nOutside-scope leave approval persisted state: approved\nFailed asserting that an array contains 200.\n\n/Users/zianm/Desktop/code/HRM/backend/tests/Feature/QaAuthorizationWorkflowTest.php:44",
+    "probable_code_location_hypothesis": "backend/app/Http/Controllers/Api/LeaveRequestController.php: list/approval check company ownership but omit department/branch role scope.",
+    "proposed_fix_for_review": "Apply the shared employee access scope to leave list, show and transition actions, including related-resource projections, before any mutation. No application fix applied.",
+    "occurrences": [
+      {
+        "test": "Tests.Feature.QaAuthorizationWorkflowTest::test_department_manager_cannot_approve_unrelated_employees_leave",
+        "project": "PHPUnit/PostgreSQL",
+        "error": "Tests\\Feature\\QaAuthorizationWorkflowTest::test_department_manager_cannot_approve_unrelated_employees_leave\nOutside-scope leave approval persisted state: approved\nFailed asserting that an array contains 200.\n\n/Users/zianm/Desktop/code/HRM/backend/tests/Feature/QaAuthorizationWorkflowTest.php:44",
+        "evidence": "reports/qa/backend-junit.xml",
+        "attachments": [],
+        "source": "/Users/zianm/Desktop/code/HRM/backend/tests/Feature/QaAuthorizationWorkflowTest.php:37",
+        "steps": [
+          "As company admin, create pending leave for an employee outside department D.",
+          "Authenticate a department_manager role scoped only to D.",
+          "List leave requests and attempt approval of the outside-scope request.",
+          "Verify the manager sees the unrelated request and approval persists, contrary to the required scope.",
+"From backend/: php vendor/bin/phpunit -c phpunit.postgres.xml --filter test_department_manager_cannot_approve_unrelated_employees_leave --colors=never"
+        ]
+      },
+      {
+        "test": "Tests.Feature.QaAuthorizationWorkflowTest::test_department_manager_leave_list_excludes_unrelated_employees",
+        "project": "PHPUnit/PostgreSQL",
+        "error": "Tests\\Feature\\QaAuthorizationWorkflowTest::test_department_manager_leave_list_excludes_unrelated_employees\nUnrelated leave data was returned to a department-scoped manager.\nFailed asserting that an array does not contain 2.\n\n/Users/zianm/Desktop/code/HRM/backend/tests/Feature/QaAuthorizationWorkflowTest.php:54",
+        "evidence": "reports/qa/backend-junit.xml",
+        "attachments": [],
+        "source": "/Users/zianm/Desktop/code/HRM/backend/tests/Feature/QaAuthorizationWorkflowTest.php:48",
+        "steps": [
+          "As company admin, create pending leave for an employee outside department D.",
+          "Authenticate a department_manager role scoped only to D.",
+          "List leave requests and attempt approval of the outside-scope request.",
+          "Verify the manager sees the unrelated request and approval persists, contrary to the required scope.",
+"From backend/: php vendor/bin/phpunit -c phpunit.postgres.xml --filter test_department_manager_leave_list_excludes_unrelated_employees --colors=never"
+        ]
+      }
+    ],
+    "observed_result": "The approval returned 200 and persisted status=approved. A separate list test returned the unrelated employee's private fixture leave. This is a within-company scope bypass, not a confirmed cross-company leak.",
+    "reproduction_steps": [
+      "As company admin, create pending leave for an employee outside department D.",
+      "Authenticate a department_manager role scoped only to D.",
+      "List leave requests and attempt approval of the outside-scope request.",
+"Verify the manager sees the unrelated request and approval persists, contrary to the required scope."
+    ]
+  },
+  {
+    "id": "QA-DEF-010",
+    "root_key": "backend/app/Http/Controllers/Api/LeaveRequestController.php and LeaveBalanceService.php: state is checked before the transaction, without locking the request/balance before transition.",
+    "scenario_ids": [
+"LEV-015"
+    ],
+    "module": "Leave requests",
+    "severity": "S1",
+    "tenant_role": "Two independent PHP CLI Laravel processes with company-admin fixtures in the same real PostgreSQL tenant",
+    "prerequisites": "Guarded QA PostgreSQL, fixture version and runtime from environment.json; see README",
+    "expected": "One approval returns 200 and the competing transition returns 422; persist used_days=1, pending_days=0, closing_balance=29 and one approval event.",
+    "actual": "Tests\\Feature\\PostgresLeaveConcurrencyTest::test_two_concurrent_approvals_debit_one_day_exactly_once\nOne approval must win; the second must reject. Persisted balance: {\"used_days\":\"2.00\",\"pending_days\":\"0.00\",\"closing_balance\":\"28.00\"}\nFailed asserting that two arrays are identical.\n--- Expected\n+++ Actual\n@@ @@\n Array &0 [\n     0 => 200,\n-    1 => 422,\n+    1 => 200,\n ]\n\n/Users/zianm/Desktop/code/HRM/backend/tests/Feature/PostgresLeaveConcurrencyTest.php:95",
+    "probable_code_location_hypothesis": "backend/app/Http/Controllers/Api/LeaveRequestController.php and LeaveBalanceService.php: state is checked before the transaction, without locking the request/balance before transition.",
+    "proposed_fix_for_review": "Lock and recheck the leave request inside the transition transaction, protect the balance update and make the transition/event effect idempotent. No application fix applied.",
+    "occurrences": [
+      {
+        "test": "Tests.Feature.PostgresLeaveConcurrencyTest::test_two_concurrent_approvals_debit_one_day_exactly_once",
+        "project": "PHPUnit/PostgreSQL",
+        "error": "Tests\\Feature\\PostgresLeaveConcurrencyTest::test_two_concurrent_approvals_debit_one_day_exactly_once\nOne approval must win; the second must reject. Persisted balance: {\"used_days\":\"2.00\",\"pending_days\":\"0.00\",\"closing_balance\":\"28.00\"}\nFailed asserting that two arrays are identical.\n--- Expected\n+++ Actual\n@@ @@\n Array &0 [\n     0 => 200,\n-    1 => 422,\n+    1 => 200,\n ]\n\n/Users/zianm/Desktop/code/HRM/backend/tests/Feature/PostgresLeaveConcurrencyTest.php:95",
+        "evidence": "reports/qa/backend-junit.xml",
+        "attachments": [],
+        "source": "/Users/zianm/Desktop/code/HRM/backend/tests/Feature/PostgresLeaveConcurrencyTest.php:21",
+        "steps": [
+          "Create one pending one-day request with accrued=30, pending=1 and used=0 in a disposable PostgreSQL tenant.",
+          "Start two separate Laravel application processes, each issuing the ordinary approve action with a standard Sanctum test principal.",
+          "Hold both after the actual pending-request SELECT, then release the barrier together.",
+          "Read the final balance and approval-event count using an independent PDO connection; see concurrency-evidence.json.",
+"From backend/: php vendor/bin/phpunit -c phpunit.postgres.xml --filter test_two_concurrent_approvals_debit_one_day_exactly_once --colors=never"
+        ]
+      }
+    ],
+    "observed_result": "Both returned 200. Independent PDO reads found used_days=2, pending_days=0, closing_balance=28 and two approval events. Distinct PIDs and query-barrier arrival/release times prove overlap. Both processes restored the central connection afterward.",
+    "reproduction_steps": [
+      "Create one pending one-day request with accrued=30, pending=1 and used=0 in a disposable PostgreSQL tenant.",
+      "Start two separate Laravel application processes, each issuing the ordinary approve action with a standard Sanctum test principal.",
+      "Hold both after the actual pending-request SELECT, then release the barrier together.",
+"Read the final balance and approval-event count using an independent PDO connection; see concurrency-evidence.json."
+    ]
+  }
+]

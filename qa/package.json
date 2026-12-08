@@ -1,0 +1,18 @@
+{
+  "name": "hrm-playwright-qa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "inventory": "python3 inventory.py",
+    "test": "playwright test",
+    "smoke": "playwright test --grep @smoke",
+    "report": "python3 report.py",
+    "qa": "python3 run.py",
+    "show-report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "utc": "2026-12-08T03:02:39.175652+00:00",
+  "result": "PASS",
+  "checks": {
+    "text_files": 208,
+    "archive_entries": 2190,
+    "embedded_html_archives": 9,
+    "zip_archives": 55
+  },
+  "private_fixture_manifests_available": 6,
+  "fixture_passwords_checked": 18,
+  "unredacted_private_passwords_or_auth_values": 0,
+  "catalogue_rows": 443,
+  "baseline_rows": 352,
+  "missing_evidence_files": [],
+  "not_run_scenarios": [],
+  "latest_executed_test_source_hashes_match": true,
+  "reviewed_harness_digests_match": true,
+  "application_business_logic_diff_empty": true,
+  "scope": "Text, trace archive entries and embedded HTML report ZIPs checked. Binary screenshots/videos retained. If private fixture manifests are unavailable, their passwords cannot be independently rescanned; see manifest count."
+}

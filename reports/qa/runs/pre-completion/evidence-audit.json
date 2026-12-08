@@ -1,0 +1,25 @@
+{
+  "utc": "2026-12-08T02:13:30.038718+00:00",
+  "result": "PASS",
+  "checks": {
+    "text_files": 135,
+    "archive_entries": 1404,
+    "embedded_html_archives": 6,
+    "zip_archives": 40
+  },
+  "fixture_passwords_checked": 9,
+  "private_passwords_or_auth_values_found": 0,
+  "catalogue_rows": 443,
+  "baseline_rows": 352,
+  "missing_evidence_files": [],
+  "raw_harness_exclusion_digest_matches": true,
+  "application_business_logic_diff_empty": true,
+  "qa_framework_checks": {
+    "reporting_unit_tests": "5 passed",
+    "independent_decimal_fixtures": "13 verified",
+    "typescript": "tsc --noEmit passed",
+    "php_style": "Pint passed for new QA tests/adapters",
+    "php_syntax": "3 QA adapters passed"
+  },
+  "scope": "Text, trace archive entries and embedded HTML report ZIPs checked; binary screenshots/videos are retained. Browser password fields are masked. Synthetic metadata only."
+}

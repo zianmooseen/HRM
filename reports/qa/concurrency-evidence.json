@@ -1,0 +1,501 @@
+{
+  "php_fpm": {
+    "runtime": "PHP-FPM 8.5.7",
+    "pairs_verified": 6,
+    "requests_verified": 12,
+    "checks_passed": true,
+    "pairs": [
+      {
+        "barrier": "402df23af79a4471-get-001",
+        "release": 1796609932.799,
+        "verified": true,
+        "traces": {
+          "A": {
+            "barrier": "402df23af79a4471-get-001",
+            "alias": "A",
+            "method": "GET",
+            "pid": 79957,
+            "sapi": "fpm-fcgi",
+            "php_version": "8.5.7",
+            "request_entered": 1796609932.461233,
+            "arrived": 1796609932.560049,
+            "connection": "client_1",
+            "driver": "pgsql",
+            "database": "hrm_client_d02c9bbe4842410a8e74fa0dd1d6ae1b",
+            "client_id": 1,
+            "company_id": 1,
+            "released": 1796609932.809731,
+            "barrier_timed_out": false,
+            "finished": 1796609932.851226,
+            "status": 200,
+            "restored_connection": "pgsql",
+            "restored_client_id": null
+          },
+          "B": {
+            "barrier": "402df23af79a4471-get-001",
+            "alias": "B",
+            "method": "GET",
+            "pid": 79958,
+            "sapi": "fpm-fcgi",
+            "php_version": "8.5.7",
+            "request_entered": 1796609932.459111,
+            "arrived": 1796609932.559723,
+            "connection": "client_2",
+            "driver": "pgsql",
+            "database": "hrm_client_eb331272cc514aa0b2fa401297c469f6",
+            "client_id": 2,
+            "company_id": 2,
+            "released": 1796609932.809719,
+            "barrier_timed_out": false,
+            "finished": 1796609932.851307,
+            "status": 200,
+            "restored_connection": "pgsql",
+            "restored_client_id": null
+          }
+        }
+      },
+      {
+        "barrier": "402df23af79a4471-get-002",
+        "release": 1796609933.68,
+        "verified": true,
+        "traces": {
+          "B": {
+            "barrier": "402df23af79a4471-get-002",
+            "alias": "B",
+            "method": "GET",
+            "pid": 79958,
+            "sapi": "fpm-fcgi",
+            "php_version": "8.5.7",
+            "request_entered": 1796609933.333879,
+            "arrived": 1796609933.430081,
+            "connection": "client_2",
+            "driver": "pgsql",
+            "database": "hrm_client_eb331272cc514aa0b2fa401297c469f6",
+            "client_id": 2,
+            "company_id": 2,
+            "released": 1796609933.681624,
+            "barrier_timed_out": false,
+            "finished": 1796609933.74166,
+            "status": 200,
+            "restored_connection": "pgsql",
+            "restored_client_id": null
+          },
+          "A": {
+            "barrier": "402df23af79a4471-get-002",
+            "alias": "A",
+            "method": "GET",
+            "pid": 79956,
+            "sapi": "fpm-fcgi",
+            "php_version": "8.5.7",
+            "request_entered": 1796609933.333879,
+            "arrived": 1796609933.433186,
+            "connection": "client_1",
+            "driver": "pgsql",
+            "database": "hrm_client_d02c9bbe4842410a8e74fa0dd1d6ae1b",
+            "client_id": 1,
+            "company_id": 1,
+            "released": 1796609933.682865,
+            "barrier_timed_out": false,
+            "finished": 1796609933.741629,
+            "status": 200,
+            "restored_connection": "pgsql",
+            "restored_client_id": null
+          }
+        }
+      },
+      {
+        "barrier": "402df23af79a4471-get-003",
+        "release": 1796609934.318,
+        "verified": true,
+        "traces": {
+          "A": {
+            "barrier": "402df23af79a4471-get-003",
+            "alias": "A",
+            "method": "GET",
+            "pid": 79958,
+            "sapi": "fpm-fcgi",
+            "php_version": "8.5.7",
+            "request_entered": 1796609933.972569,
+            "arrived": 1796609934.093051,
+            "connection": "client_1",
+            "driver": "pgsql",
+            "database": "hrm_client_d02c9bbe4842410a8e74fa0dd1d6ae1b",
+            "client_id": 1,
+            "company_id": 1,
+            "released": 1796609934.322055,
+            "barrier_timed_out": false,
+            "finished": 1796609934.379375,
+            "status": 200,
+            "restored_connection": "pgsql",
+            "restored_client_id": null
+          },
+          "B": {
+            "barrier": "402df23af79a4471-get-003",
+            "alias": "B",
+            "method": "GET",
+            "pid": 79956,
+            "sapi": "fpm-fcgi",
+            "php_version": "8.5.7",
+            "request_entered": 1796609933.972569,
+            "arrived": 1796609934.093051,
+            "connection": "client_2",
+            "driver": "pgsql",
+            "database": "hrm_client_eb331272cc514aa0b2fa401297c469f6",
+            "client_id": 2,
+            "company_id": 2,
+            "released": 1796609934.322051,
+            "barrier_timed_out": false,
+            "finished": 1796609934.379434,
+            "status": 200,
+            "restored_connection": "pgsql",
+            "restored_client_id": null
+          }
+        }
+      },
+      {
+        "barrier": "402df23af79a4471-put-001",
+        "release": 1796609933.216,
+        "verified": true,
+        "traces": {
+          "B": {
+            "barrier": "402df23af79a4471-put-001",
+            "alias": "B",
+            "method": "PUT",
+            "pid": 79957,
+            "sapi": "fpm-fcgi",
+            "php_version": "8.5.7",
+            "request_entered": 1796609932.873175,
+            "arrived": 1796609932.963086,
+            "connection": "client_2",
+            "driver": "pgsql",
+            "database": "hrm_client_eb331272cc514aa0b2fa401297c469f6",
+            "client_id": 2,
+            "company_id": 2,
+            "released": 1796609933.227076,
+            "barrier_timed_out": false,
+            "finished": 1796609933.31348,
+            "status": 200,
+            "restored_connection": "pgsql",
+            "restored_client_id": null
+          },
+          "A": {
+            "barrier": "402df23af79a4471-put-001",
+            "alias": "A",
+            "method": "PUT",
+            "pid": 79959,
+            "sapi": "fpm-fcgi",
+            "php_version": "8.5.7",
+            "request_entered": 1796609932.873027,
+            "arrived": 1796609932.963044,
+            "connection": "client_1",
+            "driver": "pgsql",
+            "database": "hrm_client_d02c9bbe4842410a8e74fa0dd1d6ae1b",
+            "client_id": 1,
+            "company_id": 1,
+            "released": 1796609933.223337,
+            "barrier_timed_out": false,
+            "finished": 1796609933.316819,
+            "status": 200,
+            "restored_connection": "pgsql",
+            "restored_client_id": null
+          }
+        }
+      },
+      {
+        "barrier": "402df23af79a4471-put-002",
+        "release": 1796609933.855,
+        "verified": true,
+        "traces": {
+          "A": {
+            "barrier": "402df23af79a4471-put-002",
+            "alias": "A",
+            "method": "PUT",
+            "pid": 79957,
+            "sapi": "fpm-fcgi",
+            "php_version": "8.5.7",
+            "request_entered": 1796609933.760457,
+            "arrived": 1796609933.843014,
+            "connection": "client_1",
+            "driver": "pgsql",
+            "database": "hrm_client_d02c9bbe4842410a8e74fa0dd1d6ae1b",
+            "client_id": 1,
+            "company_id": 1,
+            "released": 1796609933.857087,
+            "barrier_timed_out": false,
+            "finished": 1796609933.951355,
+            "status": 200,
+            "restored_connection": "pgsql",
+            "restored_client_id": null
+          },
+          "B": {
+            "barrier": "402df23af79a4471-put-002",
+            "alias": "B",
+            "method": "PUT",
+            "pid": 79959,
+            "sapi": "fpm-fcgi",
+            "php_version": "8.5.7",
+            "request_entered": 1796609933.760778,
+            "arrived": 1796609933.843014,
+            "connection": "client_2",
+            "driver": "pgsql",
+            "database": "hrm_client_eb331272cc514aa0b2fa401297c469f6",
+            "client_id": 2,
+            "company_id": 2,
+            "released": 1796609933.857087,
+            "barrier_timed_out": false,
+            "finished": 1796609933.948474,
+            "status": 200,
+            "restored_connection": "pgsql",
+            "restored_client_id": null
+          }
+        }
+      },
+      {
+        "barrier": "402df23af79a4471-put-003",
+        "release": 1796609934.744,
+        "verified": true,
+        "traces": {
+          "B": {
+            "barrier": "402df23af79a4471-put-003",
+            "alias": "B",
+            "method": "PUT",
+            "pid": 79957,
+            "sapi": "fpm-fcgi",
+            "php_version": "8.5.7",
+            "request_entered": 1796609934.400552,
+            "arrived": 1796609934.51094,
+            "connection": "client_2",
+            "driver": "pgsql",
+            "database": "hrm_client_eb331272cc514aa0b2fa401297c469f6",
+            "client_id": 2,
+            "company_id": 2,
+            "released": 1796609934.752843,
+            "barrier_timed_out": false,
+            "finished": 1796609934.838955,
+            "status": 200,
+            "restored_connection": "pgsql",
+            "restored_client_id": null
+          },
+          "A": {
+            "barrier": "402df23af79a4471-put-003",
+            "alias": "A",
+            "method": "PUT",
+            "pid": 79959,
+            "sapi": "fpm-fcgi",
+            "php_version": "8.5.7",
+            "request_entered": 1796609934.400556,
+            "arrived": 1796609934.510958,
+            "connection": "client_1",
+            "driver": "pgsql",
+            "database": "hrm_client_d02c9bbe4842410a8e74fa0dd1d6ae1b",
+            "client_id": 1,
+            "company_id": 1,
+            "released": 1796609934.752843,
+            "barrier_timed_out": false,
+            "finished": 1796609934.838947,
+            "status": 200,
+            "restored_connection": "pgsql",
+            "restored_client_id": null
+          }
+        }
+      }
+    ],
+    "independent_pdo_oracle": {
+      "tenants": {
+        "A": {
+          "driver": "pgsql",
+          "database": "hrm_client_d02c9bbe4842410a8e74fa0dd1d6ae1b",
+          "employee": {
+            "id": 7001,
+            "company_id": 1,
+            "employee_code": "TEN001-A",
+            "display_name": "TEN001 Employee A",
+            "phone": "TEN001-PHONE-A-qa-3"
+          },
+          "foreign_markers": 0
+        },
+        "B": {
+          "driver": "pgsql",
+          "database": "hrm_client_eb331272cc514aa0b2fa401297c469f6",
+          "employee": {
+            "id": 7001,
+            "company_id": 2,
+            "employee_code": "TEN001-B",
+            "display_name": "TEN001 Employee B",
+            "phone": "TEN001-PHONE-B-qa-3"
+          },
+          "foreign_markers": 0
+        }
+      },
+      "central": {
+        "database": "hrm_ten001_402df23af79a4471",
+        "employees_table": null,
+        "marker_matches": []
+      }
+    }
+  },
+  "same_tenant_approval_race": {
+    "runtime": "Two independent PHP CLI Laravel application processes; not PHP-FPM or a queue worker",
+    "release": 1796611279.520078,
+    "traces": [
+      {
+        "pid": 86683,
+        "driver": "pgsql",
+        "database": "hrm_client_6c72705a1cb7432dbf943bd5ff7233f0",
+        "arrived": 1796611279.508846
+      },
+      {
+        "pid": 86684,
+        "driver": "pgsql",
+        "database": "hrm_client_6c72705a1cb7432dbf943bd5ff7233f0",
+        "arrived": 1796611279.508849
+      }
+    ],
+    "responses": [
+      {
+        "status": 200,
+        "finished": 1796611279.659368,
+        "central_restored": true
+      },
+      {
+        "status": 200,
+        "finished": 1796611279.703906,
+        "central_restored": true
+      }
+    ],
+    "persisted_balance": {
+      "used_days": "2.00",
+      "pending_days": "0.00",
+      "closing_balance": "28.00"
+    },
+    "approved_events": 2,
+    "expected": {
+      "used_days": "1.00",
+      "pending_days": "0.00",
+      "closing_balance": "29.00",
+      "approved_events": 1
+    }
+  },
+  "interpretation": "Different-company FPM requests stayed isolated. Separate synchronized PHP CLI processes both approved one same-tenant request, producing two used days and two approval events: confirmed failure.",
+  "completion_workflow_races": {
+    "correction": {
+      "runtime": "Two PHP CLI Laravel processes with real PostgreSQL tenant; not PHP-FPM or queue",
+      "mode": "correction",
+      "release": 1796697385.698714,
+      "traces": [
+        {
+          "mode": "correction",
+          "pid": 29838,
+          "driver": "pgsql",
+          "database": "hrm_client_8a0fc75f99504fd2918ffe3b8e1a5b8e",
+          "arrived": 1796697385.692069
+        },
+        {
+          "mode": "correction",
+          "pid": 29839,
+          "driver": "pgsql",
+          "database": "hrm_client_8a0fc75f99504fd2918ffe3b8e1a5b8e",
+          "arrived": 1796697385.693816
+        }
+      ],
+      "responses": [
+        {
+          "status": 200,
+          "finished": 1796697385.830552,
+          "central_restored": true
+        },
+        {
+          "status": 200,
+          "finished": 1796697385.830549,
+          "central_restored": true
+        }
+      ],
+      "persisted": {
+        "slips": [],
+        "correction_events": 2,
+        "phone": "TEN001-PHONE-A-initial"
+      }
+    },
+    "payroll": {
+      "runtime": "Two PHP CLI Laravel processes with real PostgreSQL tenant; not PHP-FPM or queue",
+      "mode": "payroll",
+      "release": 1796697668.503645,
+      "traces": [
+        {
+          "mode": "payroll",
+          "pid": 30810,
+          "driver": "pgsql",
+          "database": "hrm_client_64d2d03a938e4ebfb3183539f981a2ba",
+          "arrived": 1796697668.491969
+        },
+        {
+          "mode": "payroll",
+          "pid": 30811,
+          "driver": "pgsql",
+          "database": "hrm_client_64d2d03a938e4ebfb3183539f981a2ba",
+          "arrived": 1796697668.491711
+        }
+      ],
+      "responses": [
+        {
+          "status": 200,
+          "finished": 1796697668.60128,
+          "central_restored": true
+        },
+        {
+          "status": 500,
+          "finished": 1796697668.600955,
+          "central_restored": true
+        }
+      ],
+      "persisted": {
+        "slips": [
+          {
+            "employee_id": 7001,
+            "count": 1
+          }
+        ],
+        "correction_events": 0,
+        "phone": "TEN001-PHONE-A-initial"
+      }
+    },
+    "employee": {
+      "runtime": "Two PHP CLI Laravel processes with real PostgreSQL tenant; not PHP-FPM or queue",
+      "mode": "employee",
+      "release": 1796697407.907568,
+      "traces": [
+        {
+          "mode": "employee",
+          "pid": 29900,
+          "driver": "pgsql",
+          "database": "hrm_client_839f8fac98dd4bab9c0e764337feb47f",
+          "arrived": 1796697407.906007
+        },
+        {
+          "mode": "employee",
+          "pid": 29901,
+          "driver": "pgsql",
+          "database": "hrm_client_839f8fac98dd4bab9c0e764337feb47f",
+          "arrived": 1796697407.906011
+        }
+      ],
+      "responses": [
+        {
+          "status": 200,
+          "finished": 1796697408.028916,
+          "central_restored": true
+        },
+        {
+          "status": 200,
+          "finished": 1796697408.028994,
+          "central_restored": true
+        }
+      ],
+      "persisted": {
+        "slips": [],
+        "correction_events": 0,
+        "phone": "QA-RACE-0"
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "utc": "2026-12-08T01:58:44.682875+00:00",
+  "owned_browser_database_names_checked": 9,
+  "owned_databases_remaining": [],
+  "unexpected_temporary_databases": [],
+  "preserved_existing_browser_fixture_databases": [
+    "hrm_client_1933ee20f746488b9b28fc2a8c83977e",
+    "hrm_client_96a488b52c644171af6af0dfd27dbf95",
+"hrm_client_c07f1e20d9aa4965ad9d015079533d9d"
+  ],
+  "remaining_qa_cluster_databases": [
+    "hrm_browser_test",
+    "hrm_client_1933ee20f746488b9b28fc2a8c83977e",
+    "hrm_client_96a488b52c644171af6af0dfd27dbf95",
+    "hrm_client_c07f1e20d9aa4965ad9d015079533d9d",
+    "hrm_phpunit_test",
+"postgres"
+  ],
+  "owned_nginx_containers_remaining": [],
+  "owned_fpm_nitro_nginx_listener_ports": [
+    18185,
+    18186,
+19185
+  ],
+  "listeners_remaining": false,
+  "before_service_stop_containers": [
+    "hrm-qa-postgres-1",
+    "hrm-postgres-1",
+"hrm-mailpit-1"
+  ],
+  "scope": "Only hrm-qa test PostgreSQL service is stopped; existing browser test fixtures/volume and application services preserved.",
+  "qa_postgres_service_stopped": true,
+  "service_stop_result": "docker compose -f docker-compose.testing.yml -p hrm-qa stop postgres exited 0; Stopped"
+}

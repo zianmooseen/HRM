@@ -1,0 +1,367 @@
+{
+  "baseline_total": 352,
+  "expanded_total": 443,
+  "scenario_counts": {
+    "PASS": 203,
+    "FLAKY": 2,
+    "NOT_IMPLEMENTED": 118,
+    "NEEDS_SPECIFICATION": 27,
+    "NOT_RUN": 62,
+    "NOT_APPLICABLE": 5,
+    "FAIL": 13,
+    "BLOCKED": 13
+  },
+  "baseline_counts": {
+    "PASS": 116,
+    "FLAKY": 2,
+    "NOT_IMPLEMENTED": 118,
+    "NEEDS_SPECIFICATION": 27,
+    "NOT_RUN": 62,
+    "NOT_APPLICABLE": 5,
+    "FAIL": 9,
+    "BLOCKED": 13
+  },
+  "baseline_execution_coverage": "127/352",
+  "baseline_execution_percent": 36.08,
+  "pass_rate_among_executed_baseline": 91.34,
+  "requirement_acceptance_percent": 32.95,
+  "critical_unresolved": [
+    "AUTH-007",
+    "TEN-007",
+    "TEN-010",
+    "TEN-013",
+    "TEN-014",
+    "SUB-001",
+    "SUB-002",
+    "SUB-003",
+    "SUB-004",
+    "SUB-005",
+    "SUB-006",
+    "SUB-007",
+    "SUB-008",
+    "SUB-009",
+    "SUB-010",
+    "SUB-011",
+    "SUB-012",
+    "SUB-013",
+    "SUB-014",
+    "SUB-015",
+    "SUB-016",
+    "SUB-017",
+    "RBAC-001",
+    "RBAC-002",
+    "RBAC-003",
+    "RBAC-010",
+    "RBAC-011",
+    "POL-001",
+    "POL-002",
+    "POL-004",
+    "POL-005",
+    "POL-006",
+    "POL-007",
+    "POL-009",
+    "POL-010",
+    "POL-014",
+    "POL-016",
+    "POL-017",
+    "POL-018",
+    "POL-019",
+    "POL-020",
+    "POL-021",
+    "PAY-003",
+    "PAY-004",
+    "PAY-005",
+    "PAY-006",
+    "PAY-007",
+    "PAY-008",
+    "PAY-009",
+    "PAY-010",
+    "PAY-011",
+    "PAY-012",
+    "PAY-013",
+    "PAY-014",
+    "PAY-015",
+    "PAY-017",
+    "PAY-018",
+    "PAY-019",
+    "PAY-020",
+    "PAY-025",
+    "PAY-026",
+    "PAY-027",
+    "PAY-030",
+    "WPS-003",
+    "WPS-004",
+    "WPS-006",
+    "WPS-007",
+    "WPS-008",
+    "WPS-009",
+    "WPS-010",
+    "WPS-011",
+    "WPS-012",
+    "WPS-014",
+    "EMI-002",
+    "EMI-003",
+    "EMI-004",
+    "EMI-005",
+    "EMI-006",
+    "EMI-007",
+    "EMI-009",
+    "EMI-010",
+    "EMI-011",
+    "EMI-012",
+    "EMI-013",
+    "EMI-014",
+    "EOS-001",
+    "EOS-002",
+    "EOS-003",
+    "EOS-004",
+    "EOS-009",
+    "EOS-012",
+    "EOS-013",
+    "EOS-014",
+    "EOS-015",
+    "EOS-016",
+    "EOS-017",
+    "SEC-002",
+    "SEC-009",
+    "SEC-012",
+    "SEC-013",
+    "E2E-002",
+    "E2E-003",
+    "E2E-004",
+    "E2E-005",
+    "E2E-006",
+    "E2E-007",
+    "E2E-008",
+    "E2E-010",
+    "QA-CALC-002",
+    "QA-CALC-003",
+    "QA-SEC-001",
+"QA-SCOPE-001"
+  ],
+  "browser_test_instances": 311,
+  "browser_instance_counts": {
+    "PASS": 306,
+    "FAIL": 4,
+    "BLOCKED": 1
+  },
+  "backend_test_instances": 513,
+  "backend_counts": {
+    "PASS": 504,
+    "FAIL": 9
+  },
+  "readiness": "NO-GO",
+  "policy": "Only explicit reviewed mappings count. Source candidates and passing unrelated legacy IDs do not imply acceptance. NOT_RUN, missing features, blocked integrations and specification gaps remain visible.",
+  "by_module": {
+    "Attendance": {
+      "NOT_IMPLEMENTED": 12,
+      "PASS": 3,
+      "FAIL": 1,
+      "NOT_APPLICABLE": 1
+    },
+    "Attendance corrections": {
+      "PASS": 3,
+      "NOT_IMPLEMENTED": 3,
+      "NOT_RUN": 4
+    },
+    "Authentication": {
+      "PASS": 7,
+      "FLAKY": 2,
+      "NOT_IMPLEMENTED": 4,
+      "NEEDS_SPECIFICATION": 1,
+      "NOT_RUN": 1
+    },
+    "Company and organization": {
+      "PASS": 8,
+      "FAIL": 2,
+      "NEEDS_SPECIFICATION": 2,
+      "NOT_RUN": 1,
+      "NOT_IMPLEMENTED": 1
+    },
+    "Cross-module workflows": {
+      "PASS": 2,
+      "NEEDS_SPECIFICATION": 3,
+      "NOT_IMPLEMENTED": 4,
+      "BLOCKED": 1
+    },
+    "Discovered API": {
+      "PASS": 32
+    },
+    "Discovered regression": {
+      "PASS": 5,
+      "FAIL": 4
+    },
+    "Discovered role projection": {
+      "PASS": 6
+    },
+    "Discovered screen": {
+      "PASS": 44
+    },
+    "Documents and S3": {
+      "BLOCKED": 3,
+      "PASS": 7,
+      "NOT_RUN": 2,
+      "NOT_IMPLEMENTED": 1
+    },
+    "Emiratisation": {
+      "PASS": 2,
+      "NOT_RUN": 7,
+      "NOT_IMPLEMENTED": 3,
+      "NEEDS_SPECIFICATION": 1,
+      "FAIL": 1
+    },
+    "Employee records": {
+      "PASS": 7,
+      "NOT_RUN": 1,
+      "NEEDS_SPECIFICATION": 3,
+      "NOT_IMPLEMENTED": 4
+    },
+    "Employee self service": {
+      "PASS": 4,
+      "NOT_IMPLEMENTED": 2,
+      "NOT_RUN": 2
+    },
+    "End of service and offboarding": {
+      "NOT_IMPLEMENTED": 5,
+      "NOT_RUN": 3,
+      "PASS": 6,
+      "NEEDS_SPECIFICATION": 3
+    },
+    "Integration and resilience": {
+      "PASS": 1,
+      "NOT_APPLICABLE": 1,
+      "NOT_IMPLEMENTED": 2,
+      "BLOCKED": 3,
+      "NOT_RUN": 1,
+      "NEEDS_SPECIFICATION": 1
+    },
+    "Leave requests": {
+      "PASS": 8,
+      "NOT_IMPLEMENTED": 4,
+      "FAIL": 3,
+      "NEEDS_SPECIFICATION": 3
+    },
+    "Leave rules and balances": {
+      "NOT_IMPLEMENTED": 10,
+      "NEEDS_SPECIFICATION": 3,
+      "PASS": 6,
+      "NOT_RUN": 2
+    },
+    "Notifications": {
+      "NOT_IMPLEMENTED": 9,
+      "NOT_RUN": 1
+    },
+    "Onboarding": {
+      "NOT_IMPLEMENTED": 7,
+      "PASS": 3,
+      "NOT_RUN": 1
+    },
+    "Payroll": {
+      "PASS": 9,
+      "FAIL": 2,
+      "NOT_RUN": 7,
+      "NOT_IMPLEMENTED": 11,
+      "NEEDS_SPECIFICATION": 1
+    },
+    "Platform administration": {
+      "PASS": 5,
+      "NEEDS_SPECIFICATION": 3,
+      "NOT_IMPLEMENTED": 3,
+      "NOT_RUN": 1
+    },
+    "Reports": {
+      "NOT_RUN": 6,
+      "BLOCKED": 1,
+      "PASS": 5,
+      "NEEDS_SPECIFICATION": 1
+    },
+    "Roles and permissions": {
+      "NOT_IMPLEMENTED": 5,
+      "PASS": 7
+    },
+    "Schedules": {
+      "NOT_IMPLEMENTED": 10
+    },
+    "Security and audit": {
+      "PASS": 10,
+      "NOT_RUN": 4
+    },
+    "Subscriptions": {
+      "NOT_IMPLEMENTED": 16,
+      "NEEDS_SPECIFICATION": 1
+    },
+    "Tenant isolation": {
+      "PASS": 9,
+      "NOT_RUN": 2,
+      "NOT_IMPLEMENTED": 1,
+      "NOT_APPLICABLE": 1,
+      "NEEDS_SPECIFICATION": 1
+    },
+    "UI accessibility and localization": {
+      "NOT_RUN": 12,
+      "NOT_APPLICABLE": 2
+    },
+    "Wage protection system": {
+      "PASS": 4,
+      "NOT_RUN": 4,
+      "BLOCKED": 5,
+      "NOT_IMPLEMENTED": 1
+    }
+  },
+  "browser_unique_test_variants": 310,
+  "confirmed_harness_failures_excluded_from_acceptance": 1,
+  "prior_browser_attempt": {
+    "instances": 158,
+    "failures": 15,
+    "evidence": "reports/qa/prior-runs/first"
+  },
+  "backend_execution_history": {
+    "runs": [
+      {
+        "file": "reports/qa/raw/backend-full-first.xml",
+        "executions": 500,
+        "failures": 4,
+        "errors": 0,
+        "time_seconds": 1068.4486159999997
+      },
+      {
+        "file": "reports/qa/raw/backend-calculations-recheck.xml",
+        "executions": 18,
+        "failures": 5,
+        "errors": 1,
+        "time_seconds": 30.544618
+      },
+      {
+        "file": "reports/qa/raw/backend-wage-recheck.xml",
+        "executions": 1,
+        "failures": 1,
+        "errors": 0,
+        "time_seconds": 4.626518
+      },
+      {
+        "file": "reports/qa/raw/backend-scope-workflows-first.xml",
+        "executions": 10,
+        "failures": 2,
+        "errors": 2,
+        "time_seconds": 17.890232000000005
+      },
+      {
+        "file": "reports/qa/raw/backend-scope-workflows.xml",
+        "executions": 10,
+        "failures": 2,
+        "errors": 0,
+        "time_seconds": 16.469866
+      },
+      {
+        "file": "reports/qa/raw/backend-leave-concurrency.xml",
+        "executions": 1,
+        "failures": 1,
+        "errors": 0,
+        "time_seconds": 10.430144
+      }
+    ],
+    "unique_cases": 513,
+    "total_executions": 540,
+    "merge_policy": "Latest result by exact classname/test name; earlier raw runs retained. Fixture corrections are recorded, not counted as flaky application passes."
+  }
+}

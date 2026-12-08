@@ -1,0 +1,6 @@
+{
+  "trace_archives_redacted": 55,
+  "fixture_passwords_removed": true,
+  "auth_headers_and_cookies_redacted": true,
+  "raw_state_files": "remain private outside repository; never report or commit storageState"
+}

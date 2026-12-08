@@ -1,0 +1,374 @@
+[
+  {
+    "id": "AUTH-015",
+    "scenario": "CSRF invalid token",
+    "expected": "Mutation rejected",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "TEN-007",
+    "scenario": "Foreign payroll export",
+    "expected": "No foreign payroll data returned",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "TEN-013",
+    "scenario": "Cache isolation",
+    "expected": "No cached cross-tenant response",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "ADM-011",
+    "scenario": "Platform admin audit",
+    "expected": "Actor target timestamp and action recorded",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "ORG-011",
+    "scenario": "Configure currency",
+    "expected": "Money displayed and stored consistently",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "EMP-004",
+    "scenario": "Same code in different tenant",
+    "expected": "Allowed if scoped uniqueness policy permits",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "ONB-007",
+    "scenario": "Upload required document",
+    "expected": "Document linked to correct employee",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "DOC-010",
+    "scenario": "Delete document",
+    "expected": "Metadata and storage follow retention policy",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "DOC-012",
+    "scenario": "Database failure after upload",
+    "expected": "Orphan cleaned or tracked for cleanup",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "COR-005",
+    "scenario": "Duplicate pending correction",
+    "expected": "Policy prevents conflict",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "COR-006",
+    "scenario": "Correction creates overlap",
+    "expected": "Rejected",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "COR-007",
+    "scenario": "Manager outside scope approves",
+    "expected": "Denied",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "COR-008",
+    "scenario": "Two approvers act concurrently",
+    "expected": "Single valid transition",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "POL-010",
+    "scenario": "Policy below statutory minimum",
+    "expected": "Rejected or flagged and prevented from unlawful application",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "POL-020",
+    "scenario": "Unpaid leave",
+    "expected": "Correct balance and payroll treatment",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "PAY-004",
+    "scenario": "Mid-month termination",
+    "expected": "Proration matches approved rule",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "PAY-006",
+    "scenario": "Paid leave",
+    "expected": "No incorrect unpaid deduction",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "PAY-013",
+    "scenario": "Bonus or commission",
+    "expected": "Correct approved amount and period",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "PAY-017",
+    "scenario": "Zero salary",
+    "expected": "Valid zero or documented exception",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "PAY-026",
+    "scenario": "Concurrent payroll runs",
+    "expected": "No duplicate finalized period",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "PAY-027",
+    "scenario": "Payroll export",
+    "expected": "Rows and totals reconcile to approved run",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "PAY-030",
+    "scenario": "Payroll at month and year boundary",
+    "expected": "Correct period and local dates",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "WPS-003",
+    "scenario": "Configure payroll due date",
+    "expected": "Correct effective deadline displayed",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "WPS-007",
+    "scenario": "Duplicate employee in file",
+    "expected": "Prevented",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "WPS-012",
+    "scenario": "Invalid transfer proof",
+    "expected": "Validation and review required",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "WPS-014",
+    "scenario": "Unauthorized WPS export",
+    "expected": "Denied",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "EMI-002",
+    "scenario": "Workforce sizes 19 20 49 50 51",
+    "expected": "Correct effective-date eligibility classification",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "EMI-003",
+    "scenario": "Selected economic activity",
+    "expected": "Applicable sector rules selected",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "EMI-004",
+    "scenario": "Skilled versus non-skilled workforce",
+    "expected": "Correct qualifying denominator",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "EMI-005",
+    "scenario": "Eligible Emirati employee",
+    "expected": "Counted only if applicable criteria met",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "EMI-006",
+    "scenario": "Employee leaves mid-period",
+    "expected": "Target and actual counts recalculated correctly",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "EMI-007",
+    "scenario": "Employee classification changes",
+    "expected": "Correct effective-date calculation",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "EMI-014",
+    "scenario": "Target met",
+    "expected": "Correct compliance indication with evidence date",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "EOS-002",
+    "scenario": "Termination request",
+    "expected": "Correct authority and notice workflow",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "EOS-013",
+    "scenario": "Unused leave settlement",
+    "expected": "Correct verified entitlement and wage basis",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "EOS-014",
+    "scenario": "Final salary and deductions",
+    "expected": "Independent settlement totals reconcile",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "ESS-004",
+    "scenario": "View own leave balance",
+    "expected": "Matches ledger",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "ESS-008",
+    "scenario": "Employee submits request",
+    "expected": "Manager receives correct pending item",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "NOT-009",
+    "scenario": "Scheduled job repeated",
+    "expected": "Idempotent reminders",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "REP-001",
+    "scenario": "Dashboard employee count",
+    "expected": "Reconciles with scoped active records",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "REP-002",
+    "scenario": "Attendance summary",
+    "expected": "Totals reconcile to detail records",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "REP-003",
+    "scenario": "Leave balance report",
+    "expected": "Totals reconcile to leave ledger",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "REP-004",
+    "scenario": "Payroll summary",
+    "expected": "Totals reconcile to finalized payroll",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "REP-005",
+    "scenario": "WPS report",
+    "expected": "Status and amount reconcile to transfer records",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "REP-007",
+    "scenario": "Date range filter",
+    "expected": "Correct inclusive/exclusive boundaries",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "SEC-002",
+    "scenario": "Manipulated tenant ID",
+    "expected": "No foreign access or mutation",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "SEC-009",
+    "scenario": "Sensitive error response",
+    "expected": "No secrets or stack trace in production mode",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "SEC-012",
+    "scenario": "Sensitive logs",
+    "expected": "No passwords tokens or unmasked protected data",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "SEC-013",
+    "scenario": "Deleted or expired user token",
+    "expected": "No protected access",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "UI-001",
+    "scenario": "Desktop navigation",
+    "expected": "Core pages reachable and layout usable",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "UI-002",
+    "scenario": "Mobile navigation",
+    "expected": "No blocked controls or unintended horizontal overflow",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "UI-003",
+    "scenario": "Tablet layout",
+    "expected": "Core workflows usable",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "UI-005",
+    "scenario": "English locale",
+    "expected": "Correct LTR layout",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "UI-006",
+    "scenario": "Arabic names and text",
+    "expected": "Round-trip input and display preserved",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "UI-007",
+    "scenario": "Keyboard-only form completion",
+    "expected": "Focusable controls and visible focus",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "UI-009",
+    "scenario": "Accessible field errors",
+    "expected": "Errors associated with relevant input",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "UI-010",
+    "scenario": "Loading state",
+    "expected": "No duplicate submission while pending",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "UI-011",
+    "scenario": "Empty state",
+    "expected": "Meaningful message and valid next action",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "UI-012",
+    "scenario": "Network failure",
+    "expected": "Recoverable error and no false success",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "UI-013",
+    "scenario": "Browser back and refresh",
+    "expected": "Consistent state without repeated mutation",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "UI-014",
+    "scenario": "Chromium Firefox WebKit",
+    "expected": "Agreed critical workflows pass on each supported engine",
+    "previous_status": "NOT_RUN"
+  },
+  {
+    "id": "INT-006",
+    "scenario": "Concurrent updates",
+    "expected": "Conflict handled without silent data loss",
+    "previous_status": "NOT_RUN"
+  }
+]

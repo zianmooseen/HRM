@@ -1,0 +1,3522 @@
+[
+  {
+    "id": "AUTH-001",
+    "module": "Authentication",
+    "scenario": "Valid login",
+    "expected": "Correct role dashboard and session established",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "AUTH-002",
+    "module": "Authentication",
+    "scenario": "Wrong password",
+    "expected": "Generic error and no session",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "AUTH-003",
+    "module": "Authentication",
+    "scenario": "Unknown account",
+    "expected": "No account enumeration",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "AUTH-004",
+    "module": "Authentication",
+    "scenario": "Empty credentials",
+    "expected": "Required field errors",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "AUTH-005",
+    "module": "Authentication",
+    "scenario": "Disabled account",
+    "expected": "Login denied",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "AUTH-006",
+    "module": "Authentication",
+    "scenario": "Expired session",
+    "expected": "Protected request denied and safe login redirect",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "AUTH-007",
+    "module": "Authentication",
+    "scenario": "Logout",
+    "expected": "Session invalidated server-side",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "AUTH-008",
+    "module": "Authentication",
+    "scenario": "Password reset valid token",
+    "expected": "New password works and old password fails",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "AUTH-009",
+    "module": "Authentication",
+    "scenario": "Expired reset token",
+    "expected": "Reset denied",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "AUTH-010",
+    "module": "Authentication",
+    "scenario": "Reused reset token",
+    "expected": "Reset denied",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "AUTH-011",
+    "module": "Authentication",
+    "scenario": "Repeated failed login",
+    "expected": "Configured rate limit enforced",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "AUTH-012",
+    "module": "Authentication",
+    "scenario": "Remember me",
+    "expected": "Session duration matches configured policy",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "AUTH-013",
+    "module": "Authentication",
+    "scenario": "Direct protected route without login",
+    "expected": "Access denied",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "AUTH-014",
+    "module": "Authentication",
+    "scenario": "Concurrent sessions",
+    "expected": "Configured session policy enforced",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "AUTH-015",
+    "module": "Authentication",
+    "scenario": "CSRF invalid token",
+    "expected": "Mutation rejected",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "TEN-001",
+    "module": "Tenant isolation",
+    "scenario": "Create two companies",
+    "expected": "Independent tenant identifiers and settings",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "TEN-002",
+    "module": "Tenant isolation",
+    "scenario": "List employees in tenant A",
+    "expected": "No tenant B employees returned",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "TEN-003",
+    "module": "Tenant isolation",
+    "scenario": "Read foreign employee ID",
+    "expected": "Access denied without data disclosure",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "TEN-004",
+    "module": "Tenant isolation",
+    "scenario": "Update foreign employee ID",
+    "expected": "Denied and foreign record unchanged",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "TEN-005",
+    "module": "Tenant isolation",
+    "scenario": "Delete foreign employee ID",
+    "expected": "Denied and foreign record unchanged",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "TEN-006",
+    "module": "Tenant isolation",
+    "scenario": "Foreign document URL",
+    "expected": "Unauthorized access denied",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "TEN-007",
+    "module": "Tenant isolation",
+    "scenario": "Foreign payroll export",
+    "expected": "No foreign payroll data returned",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "TEN-008",
+    "module": "Tenant isolation",
+    "scenario": "Foreign branch assignment",
+    "expected": "Validation rejects relationship",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "TEN-009",
+    "module": "Tenant isolation",
+    "scenario": "Tenant switch",
+    "expected": "Only authorized memberships selectable",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "TEN-010",
+    "module": "Tenant isolation",
+    "scenario": "Search autocomplete",
+    "expected": "Results scoped to tenant",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "TEN-011",
+    "module": "Tenant isolation",
+    "scenario": "Dashboard counters",
+    "expected": "Only current tenant counted",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "TEN-012",
+    "module": "Tenant isolation",
+    "scenario": "Background job tenant context",
+    "expected": "Only target tenant affected",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "TEN-013",
+    "module": "Tenant isolation",
+    "scenario": "Cache isolation",
+    "expected": "No cached cross-tenant response",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "TEN-014",
+    "module": "Tenant isolation",
+    "scenario": "Tenant A suspended",
+    "expected": "Tenant B unaffected",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ADM-001",
+    "module": "Platform administration",
+    "scenario": "Create company",
+    "expected": "Company and admin initialized once",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ADM-002",
+    "module": "Platform administration",
+    "scenario": "Duplicate company identifier",
+    "expected": "Rejected without partial records",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ADM-003",
+    "module": "Platform administration",
+    "scenario": "Invalid initialization data",
+    "expected": "Validation and rollback",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ADM-004",
+    "module": "Platform administration",
+    "scenario": "Activate company",
+    "expected": "Authorized users can access subscribed features",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ADM-005",
+    "module": "Platform administration",
+    "scenario": "Suspend company",
+    "expected": "Restricted access per policy",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ADM-006",
+    "module": "Platform administration",
+    "scenario": "Restore company",
+    "expected": "Data and permitted access restored",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ADM-007",
+    "module": "Platform administration",
+    "scenario": "Terminate company",
+    "expected": "Retention and access policy applied",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ADM-008",
+    "module": "Platform administration",
+    "scenario": "Admin search and pagination",
+    "expected": "Correct records and counts",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ADM-009",
+    "module": "Platform administration",
+    "scenario": "Send company notice",
+    "expected": "Only intended recipients receive notice",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ADM-010",
+    "module": "Platform administration",
+    "scenario": "Unauthorized platform admin route",
+    "expected": "Denied at UI and API",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ADM-011",
+    "module": "Platform administration",
+    "scenario": "Platform admin audit",
+    "expected": "Actor target timestamp and action recorded",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ADM-012",
+    "module": "Platform administration",
+    "scenario": "Initialization retry",
+    "expected": "No duplicate default records",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SUB-001",
+    "module": "Subscriptions",
+    "scenario": "Monthly purchase",
+    "expected": "Correct plan amount and period",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SUB-002",
+    "module": "Subscriptions",
+    "scenario": "Annual purchase",
+    "expected": "Correct annual amount and period",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SUB-003",
+    "module": "Subscriptions",
+    "scenario": "Successful renewal",
+    "expected": "Entitlement extended once",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SUB-004",
+    "module": "Subscriptions",
+    "scenario": "Failed renewal",
+    "expected": "Status and notices match policy",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SUB-005",
+    "module": "Subscriptions",
+    "scenario": "Grace period boundary",
+    "expected": "Access follows exact configured cutoff",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SUB-006",
+    "module": "Subscriptions",
+    "scenario": "Expired subscription",
+    "expected": "Protected operations blocked server-side",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SUB-007",
+    "module": "Subscriptions",
+    "scenario": "Successful payment after suspension",
+    "expected": "Access restored once",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SUB-008",
+    "module": "Subscriptions",
+    "scenario": "Duplicate webhook",
+    "expected": "No duplicate invoice or renewal",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SUB-009",
+    "module": "Subscriptions",
+    "scenario": "Invalid webhook signature",
+    "expected": "No subscription change",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SUB-010",
+    "module": "Subscriptions",
+    "scenario": "Out-of-order webhook",
+    "expected": "Older event cannot undo newer valid status",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SUB-011",
+    "module": "Subscriptions",
+    "scenario": "Plan upgrade",
+    "expected": "Entitlements and proration follow contract",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SUB-012",
+    "module": "Subscriptions",
+    "scenario": "Plan downgrade",
+    "expected": "Limits and effective date follow policy",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SUB-013",
+    "module": "Subscriptions",
+    "scenario": "Cancellation",
+    "expected": "Renewal and access follow cancellation terms",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SUB-014",
+    "module": "Subscriptions",
+    "scenario": "Refund",
+    "expected": "Invoice and entitlement state reconcile",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SUB-015",
+    "module": "Subscriptions",
+    "scenario": "Payment provider outage",
+    "expected": "Retryable failure without false payment success",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SUB-016",
+    "module": "Subscriptions",
+    "scenario": "Concurrent renewal jobs",
+    "expected": "Single charge and entitlement update",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SUB-017",
+    "module": "Subscriptions",
+    "scenario": "Invoice download",
+    "expected": "Correct tenant currency amount and period",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ORG-001",
+    "module": "Company and organization",
+    "scenario": "Set company details",
+    "expected": "Persist and display correct values",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ORG-002",
+    "module": "Company and organization",
+    "scenario": "Create branch",
+    "expected": "Unique scoped branch saved",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ORG-003",
+    "module": "Company and organization",
+    "scenario": "Duplicate branch code",
+    "expected": "Rejected within tenant",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ORG-004",
+    "module": "Company and organization",
+    "scenario": "Create department",
+    "expected": "Correct branch or company association",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ORG-005",
+    "module": "Company and organization",
+    "scenario": "Create designation",
+    "expected": "Correct scope and label",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ORG-006",
+    "module": "Company and organization",
+    "scenario": "Assign reporting manager",
+    "expected": "Hierarchy saved correctly",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ORG-007",
+    "module": "Company and organization",
+    "scenario": "Circular reporting hierarchy",
+    "expected": "Rejected",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ORG-008",
+    "module": "Company and organization",
+    "scenario": "Delete branch with employees",
+    "expected": "Safe block or explicit reassignment",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ORG-009",
+    "module": "Company and organization",
+    "scenario": "Transfer employee between branches",
+    "expected": "History retained and permissions updated",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ORG-010",
+    "module": "Company and organization",
+    "scenario": "Configure Dubai timezone",
+    "expected": "Business dates use Asia/Dubai",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ORG-011",
+    "module": "Company and organization",
+    "scenario": "Configure currency",
+    "expected": "Money displayed and stored consistently",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ORG-012",
+    "module": "Company and organization",
+    "scenario": "Configure workweek",
+    "expected": "Schedule reflects selected days",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ORG-013",
+    "module": "Company and organization",
+    "scenario": "Configure holiday calendar",
+    "expected": "Correct applicable holidays displayed",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ORG-014",
+    "module": "Company and organization",
+    "scenario": "Change company policy effective date",
+    "expected": "Historical records retain old rule version",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "RBAC-001",
+    "module": "Roles and permissions",
+    "scenario": "Create custom role",
+    "expected": "Only selected permissions granted",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "RBAC-002",
+    "module": "Roles and permissions",
+    "scenario": "Assign role",
+    "expected": "Permissions effective for correct tenant",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "RBAC-003",
+    "module": "Roles and permissions",
+    "scenario": "Revoke role",
+    "expected": "Access removed including API",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "RBAC-004",
+    "module": "Roles and permissions",
+    "scenario": "Employee attempts HR mutation",
+    "expected": "Denied with no side effect",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "RBAC-005",
+    "module": "Roles and permissions",
+    "scenario": "Manager reads direct report",
+    "expected": "Allowed within configured scope",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "RBAC-006",
+    "module": "Roles and permissions",
+    "scenario": "Manager reads unrelated employee",
+    "expected": "Denied when outside scope",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "RBAC-007",
+    "module": "Roles and permissions",
+    "scenario": "Payroll clerk changes subscription",
+    "expected": "Denied unless explicitly granted",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "RBAC-008",
+    "module": "Roles and permissions",
+    "scenario": "Hidden button direct API call",
+    "expected": "Server enforces permission",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "RBAC-009",
+    "module": "Roles and permissions",
+    "scenario": "Privilege escalation via role payload",
+    "expected": "Rejected",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "RBAC-010",
+    "module": "Roles and permissions",
+    "scenario": "Remove last company admin",
+    "expected": "Safe policy enforced",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "RBAC-011",
+    "module": "Roles and permissions",
+    "scenario": "Role name duplicates",
+    "expected": "Scoped validation enforced",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "RBAC-012",
+    "module": "Roles and permissions",
+    "scenario": "Permission change active session",
+    "expected": "Revocation applied per security policy",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMP-001",
+    "module": "Employee records",
+    "scenario": "Create employee valid data",
+    "expected": "Employee stored with unique identity",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMP-002",
+    "module": "Employee records",
+    "scenario": "Missing required data",
+    "expected": "Field validation and no partial record",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMP-003",
+    "module": "Employee records",
+    "scenario": "Duplicate employee code",
+    "expected": "Rejected within company",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMP-004",
+    "module": "Employee records",
+    "scenario": "Same code in different tenant",
+    "expected": "Allowed if scoped uniqueness policy permits",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMP-005",
+    "module": "Employee records",
+    "scenario": "Invalid date of birth",
+    "expected": "Rejected per rules",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMP-006",
+    "module": "Employee records",
+    "scenario": "Future joining date",
+    "expected": "Employment status follows effective date",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMP-007",
+    "module": "Employee records",
+    "scenario": "Update employee personal details",
+    "expected": "Only allowed fields changed",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMP-008",
+    "module": "Employee records",
+    "scenario": "Update salary",
+    "expected": "Effective-dated compensation history retained",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMP-009",
+    "module": "Employee records",
+    "scenario": "Transfer department",
+    "expected": "History and access updated",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMP-010",
+    "module": "Employee records",
+    "scenario": "Deactivate employee",
+    "expected": "Login and active rosters updated per policy",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMP-011",
+    "module": "Employee records",
+    "scenario": "Rehire employee",
+    "expected": "Employment history preserved",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMP-012",
+    "module": "Employee records",
+    "scenario": "Bulk import valid rows",
+    "expected": "Correct records and counts",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMP-013",
+    "module": "Employee records",
+    "scenario": "Bulk import invalid rows",
+    "expected": "Row errors and documented atomicity",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMP-014",
+    "module": "Employee records",
+    "scenario": "Export employee list",
+    "expected": "Authorized scoped columns only",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMP-015",
+    "module": "Employee records",
+    "scenario": "Search Arabic employee name",
+    "expected": "Matching records returned",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ONB-001",
+    "module": "Onboarding",
+    "scenario": "Send invitation",
+    "expected": "Unique expiring invitation delivered",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ONB-002",
+    "module": "Onboarding",
+    "scenario": "Accept valid invitation",
+    "expected": "Correct employee and tenant linked",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ONB-003",
+    "module": "Onboarding",
+    "scenario": "Expired invitation",
+    "expected": "Rejected safely",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ONB-004",
+    "module": "Onboarding",
+    "scenario": "Reuse accepted invitation",
+    "expected": "No duplicate employee or account",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ONB-005",
+    "module": "Onboarding",
+    "scenario": "Incomplete onboarding",
+    "expected": "Cannot finalize missing requirements",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ONB-006",
+    "module": "Onboarding",
+    "scenario": "Employee completes profile",
+    "expected": "Allowed fields saved",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ONB-007",
+    "module": "Onboarding",
+    "scenario": "Upload required document",
+    "expected": "Document linked to correct employee",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ONB-008",
+    "module": "Onboarding",
+    "scenario": "HR approves onboarding",
+    "expected": "Status changes and audit captured",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ONB-009",
+    "module": "Onboarding",
+    "scenario": "HR rejects onboarding",
+    "expected": "Reason visible to correct employee",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ONB-010",
+    "module": "Onboarding",
+    "scenario": "Resubmit corrected onboarding",
+    "expected": "New review possible without duplicate record",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ONB-011",
+    "module": "Onboarding",
+    "scenario": "Employee edits restricted salary field",
+    "expected": "Denied",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "DOC-001",
+    "module": "Documents and S3",
+    "scenario": "Upload valid PDF",
+    "expected": "Private object and metadata persisted",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "DOC-002",
+    "module": "Documents and S3",
+    "scenario": "Upload valid image",
+    "expected": "Correct content and metadata persisted",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "DOC-003",
+    "module": "Documents and S3",
+    "scenario": "Unsupported file extension",
+    "expected": "Rejected",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "DOC-004",
+    "module": "Documents and S3",
+    "scenario": "Mismatched MIME type",
+    "expected": "Rejected according to allowlist",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "DOC-005",
+    "module": "Documents and S3",
+    "scenario": "Oversized file",
+    "expected": "Rejected without orphan object",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "DOC-006",
+    "module": "Documents and S3",
+    "scenario": "Empty file",
+    "expected": "Rejected",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "DOC-007",
+    "module": "Documents and S3",
+    "scenario": "Duplicate filename",
+    "expected": "Objects do not overwrite unrelated documents",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "DOC-008",
+    "module": "Documents and S3",
+    "scenario": "Download authorized document",
+    "expected": "Correct bytes returned",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "DOC-009",
+    "module": "Documents and S3",
+    "scenario": "Expired signed URL",
+    "expected": "Access denied",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "DOC-010",
+    "module": "Documents and S3",
+    "scenario": "Delete document",
+    "expected": "Metadata and storage follow retention policy",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "DOC-011",
+    "module": "Documents and S3",
+    "scenario": "Storage outage during upload",
+    "expected": "No false success or broken active record",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "DOC-012",
+    "module": "Documents and S3",
+    "scenario": "Database failure after upload",
+    "expected": "Orphan cleaned or tracked for cleanup",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "DOC-013",
+    "module": "Documents and S3",
+    "scenario": "Document expiry reminder",
+    "expected": "Correct recipients and schedule",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ATT-001",
+    "module": "Attendance",
+    "scenario": "Normal clock-in and out",
+    "expected": "Correct timestamps and duration",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ATT-002",
+    "module": "Attendance",
+    "scenario": "Duplicate clock-in",
+    "expected": "No duplicate active attendance",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ATT-003",
+    "module": "Attendance",
+    "scenario": "Clock-out without clock-in",
+    "expected": "Rejected or flagged per policy",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ATT-004",
+    "module": "Attendance",
+    "scenario": "Break start and end",
+    "expected": "Duration excluded correctly where applicable",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ATT-005",
+    "module": "Attendance",
+    "scenario": "Overlapping breaks",
+    "expected": "Rejected",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ATT-006",
+    "module": "Attendance",
+    "scenario": "Late arrival",
+    "expected": "Correct lateness using schedule and grace",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ATT-007",
+    "module": "Attendance",
+    "scenario": "Early departure",
+    "expected": "Correct deviation recorded",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ATT-008",
+    "module": "Attendance",
+    "scenario": "Missing clock-out",
+    "expected": "Flagged without invented worked hours",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ATT-009",
+    "module": "Attendance",
+    "scenario": "Absence",
+    "expected": "Correct status after scheduled cutoff",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ATT-010",
+    "module": "Attendance",
+    "scenario": "Clock-in on holiday",
+    "expected": "Correct holiday classification",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ATT-011",
+    "module": "Attendance",
+    "scenario": "Clock-in on rest day",
+    "expected": "Correct rest-day classification",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ATT-012",
+    "module": "Attendance",
+    "scenario": "Midnight crossing",
+    "expected": "Single shift allocated by defined rule",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ATT-013",
+    "module": "Attendance",
+    "scenario": "Dubai midnight versus UTC",
+    "expected": "Correct local business date",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ATT-014",
+    "module": "Attendance",
+    "scenario": "Concurrent punch requests",
+    "expected": "No duplicate active records",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ATT-015",
+    "module": "Attendance",
+    "scenario": "Manual attendance entry",
+    "expected": "Authorized audited change",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ATT-016",
+    "module": "Attendance",
+    "scenario": "Unauthorized attendance edit",
+    "expected": "Rejected",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ATT-017",
+    "module": "Attendance",
+    "scenario": "Geolocation restriction if supported",
+    "expected": "Allowed or rejected per configured boundary",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "COR-001",
+    "module": "Attendance corrections",
+    "scenario": "Submit missed punch correction",
+    "expected": "Pending request created",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "COR-002",
+    "module": "Attendance corrections",
+    "scenario": "Approve valid correction",
+    "expected": "Attendance updated once and audited",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "COR-003",
+    "module": "Attendance corrections",
+    "scenario": "Reject correction",
+    "expected": "Original attendance unchanged",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "COR-004",
+    "module": "Attendance corrections",
+    "scenario": "Withdraw pending request",
+    "expected": "No attendance mutation",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "COR-005",
+    "module": "Attendance corrections",
+    "scenario": "Duplicate pending correction",
+    "expected": "Policy prevents conflict",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "COR-006",
+    "module": "Attendance corrections",
+    "scenario": "Correction creates overlap",
+    "expected": "Rejected",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "COR-007",
+    "module": "Attendance corrections",
+    "scenario": "Manager outside scope approves",
+    "expected": "Denied",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "COR-008",
+    "module": "Attendance corrections",
+    "scenario": "Two approvers act concurrently",
+    "expected": "Single valid transition",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "COR-009",
+    "module": "Attendance corrections",
+    "scenario": "Correction after payroll lock",
+    "expected": "Adjustment or reopening policy enforced",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "COR-010",
+    "module": "Attendance corrections",
+    "scenario": "Correction updates payroll draft",
+    "expected": "Recalculated without duplicate deduction",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SHF-001",
+    "module": "Schedules",
+    "scenario": "Create regular shift",
+    "expected": "Correct hours and breaks",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SHF-002",
+    "module": "Schedules",
+    "scenario": "Overnight shift",
+    "expected": "End time resolves to next day",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SHF-003",
+    "module": "Schedules",
+    "scenario": "Overlapping assignments",
+    "expected": "Rejected or warned per policy",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SHF-004",
+    "module": "Schedules",
+    "scenario": "Assign rotating shift",
+    "expected": "Correct schedule on cycle boundaries",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SHF-005",
+    "module": "Schedules",
+    "scenario": "Shift transfer effective date",
+    "expected": "Correct old and new schedule",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SHF-006",
+    "module": "Schedules",
+    "scenario": "Ramadan schedule",
+    "expected": "Applicable working-hour adjustment",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SHF-007",
+    "module": "Schedules",
+    "scenario": "Public holiday schedule",
+    "expected": "Applicable holiday overrides normal day",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SHF-008",
+    "module": "Schedules",
+    "scenario": "Rest day schedule",
+    "expected": "Correct rest-day attendance classification",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SHF-009",
+    "module": "Schedules",
+    "scenario": "Part-time schedule",
+    "expected": "Entitlements use approved work pattern",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SHF-010",
+    "module": "Schedules",
+    "scenario": "Invalid shift duration",
+    "expected": "Rejected according to rule",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "LEV-001",
+    "module": "Leave requests",
+    "scenario": "Submit eligible annual leave",
+    "expected": "Pending request and balance reservation per policy",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "LEV-002",
+    "module": "Leave requests",
+    "scenario": "Approve annual leave",
+    "expected": "Balance debited exactly once",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "LEV-003",
+    "module": "Leave requests",
+    "scenario": "Reject annual leave",
+    "expected": "Reserved balance released",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "LEV-004",
+    "module": "Leave requests",
+    "scenario": "Withdraw pending leave",
+    "expected": "Reservation released",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "LEV-005",
+    "module": "Leave requests",
+    "scenario": "Cancel approved leave",
+    "expected": "Balance restored per approval policy",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "LEV-006",
+    "module": "Leave requests",
+    "scenario": "Overlapping leave requests",
+    "expected": "Conflict prevented",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "LEV-007",
+    "module": "Leave requests",
+    "scenario": "Insufficient balance",
+    "expected": "Rejected or routed to permitted exception",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "LEV-008",
+    "module": "Leave requests",
+    "scenario": "Half-day leave",
+    "expected": "Correct fractional deduction if supported",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "LEV-009",
+    "module": "Leave requests",
+    "scenario": "Leave spans weekend",
+    "expected": "Days counted by applicable policy",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "LEV-010",
+    "module": "Leave requests",
+    "scenario": "Leave spans public holiday",
+    "expected": "Days counted by applicable law and policy",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "LEV-011",
+    "module": "Leave requests",
+    "scenario": "Leave crosses calendar year",
+    "expected": "Correct allocation across periods",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "LEV-012",
+    "module": "Leave requests",
+    "scenario": "Leave overlaps attendance",
+    "expected": "Conflict resolved by documented workflow",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "LEV-013",
+    "module": "Leave requests",
+    "scenario": "Manager requests own approval",
+    "expected": "Self-approval policy enforced",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "LEV-014",
+    "module": "Leave requests",
+    "scenario": "Unauthorized manager approval",
+    "expected": "Denied",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "LEV-015",
+    "module": "Leave requests",
+    "scenario": "Concurrent approvals",
+    "expected": "No double debit",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "LEV-016",
+    "module": "Leave requests",
+    "scenario": "Leave during probation",
+    "expected": "Applicable entitlement rules enforced",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "LEV-017",
+    "module": "Leave requests",
+    "scenario": "Leave without required attachment",
+    "expected": "Validation enforced",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "LEV-018",
+    "module": "Leave requests",
+    "scenario": "Leave request reversed after payroll lock",
+    "expected": "Adjustment policy applied",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "POL-001",
+    "module": "Leave rules and balances",
+    "scenario": "Initialize balance on hire",
+    "expected": "Correct entitlement and effective date",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "POL-002",
+    "module": "Leave rules and balances",
+    "scenario": "Annual entitlement at six-month boundary",
+    "expected": "Verified rule applied",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "POL-003",
+    "module": "Leave rules and balances",
+    "scenario": "Annual entitlement at one-year boundary",
+    "expected": "Verified rule applied",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "POL-004",
+    "module": "Leave rules and balances",
+    "scenario": "Part-time annual leave",
+    "expected": "Verified formula applied",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "POL-005",
+    "module": "Leave rules and balances",
+    "scenario": "Monthly accrual",
+    "expected": "Correct accrual exactly once",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "POL-006",
+    "module": "Leave rules and balances",
+    "scenario": "Accrual scheduler retry",
+    "expected": "No duplicate entitlement",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "POL-007",
+    "module": "Leave rules and balances",
+    "scenario": "Carryover at year end",
+    "expected": "Applicable limit and expiry enforced",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "POL-008",
+    "module": "Leave rules and balances",
+    "scenario": "Leave balance adjustment",
+    "expected": "Authorized audited delta",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "POL-009",
+    "module": "Leave rules and balances",
+    "scenario": "Policy above statutory minimum",
+    "expected": "More favorable lawful benefit applied",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "POL-010",
+    "module": "Leave rules and balances",
+    "scenario": "Policy below statutory minimum",
+    "expected": "Rejected or flagged and prevented from unlawful application",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "POL-011",
+    "module": "Leave rules and balances",
+    "scenario": "Sick leave during probation",
+    "expected": "Applicable rule enforced",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "POL-012",
+    "module": "Leave rules and balances",
+    "scenario": "Sick leave day 15 to 16",
+    "expected": "Correct pay-band split",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "POL-013",
+    "module": "Leave rules and balances",
+    "scenario": "Sick leave day 45 to 46",
+    "expected": "Correct pay-band split",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "POL-014",
+    "module": "Leave rules and balances",
+    "scenario": "Sick leave day 90 to 91",
+    "expected": "Applicable limit and next action enforced",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "POL-015",
+    "module": "Leave rules and balances",
+    "scenario": "Multiple sick leave episodes",
+    "expected": "Cumulative eligible days counted correctly",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "POL-016",
+    "module": "Leave rules and balances",
+    "scenario": "Maternity leave pay-band boundary",
+    "expected": "Correct independently verified pay allocation",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "POL-017",
+    "module": "Leave rules and balances",
+    "scenario": "Parental leave eligibility",
+    "expected": "Applicable duration and window enforced",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "POL-018",
+    "module": "Leave rules and balances",
+    "scenario": "Bereavement leave",
+    "expected": "Applicable relationship and duration rules",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "POL-019",
+    "module": "Leave rules and balances",
+    "scenario": "Study leave eligibility",
+    "expected": "Applicable conditions enforced",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "POL-020",
+    "module": "Leave rules and balances",
+    "scenario": "Unpaid leave",
+    "expected": "Correct balance and payroll treatment",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "POL-021",
+    "module": "Leave rules and balances",
+    "scenario": "Historical leave policy change",
+    "expected": "Previously finalized entitlement remains reproducible",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-001",
+    "module": "Payroll",
+    "scenario": "Regular full-period salary",
+    "expected": "Gross and net match independent fixture",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-002",
+    "module": "Payroll",
+    "scenario": "Basic salary plus allowances",
+    "expected": "Components and totals correct",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-003",
+    "module": "Payroll",
+    "scenario": "Mid-month join",
+    "expected": "Proration matches approved divisor and policy",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-004",
+    "module": "Payroll",
+    "scenario": "Mid-month termination",
+    "expected": "Proration matches approved rule",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-005",
+    "module": "Payroll",
+    "scenario": "Unpaid absence",
+    "expected": "Deduction calculated once",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-006",
+    "module": "Payroll",
+    "scenario": "Paid leave",
+    "expected": "No incorrect unpaid deduction",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-007",
+    "module": "Payroll",
+    "scenario": "Sick leave spanning pay bands",
+    "expected": "Each portion computed at correct verified rate",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-008",
+    "module": "Payroll",
+    "scenario": "Regular overtime",
+    "expected": "Verified eligible basis and multiplier applied",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-009",
+    "module": "Payroll",
+    "scenario": "Night overtime",
+    "expected": "Verified rate and exception rules applied",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-010",
+    "module": "Payroll",
+    "scenario": "Rest-day work",
+    "expected": "Compensation or replacement rest rule applied",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-011",
+    "module": "Payroll",
+    "scenario": "Public holiday work",
+    "expected": "Verified compensation applied",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-012",
+    "module": "Payroll",
+    "scenario": "Overtime ineligible category",
+    "expected": "Applicable exemption respected",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-013",
+    "module": "Payroll",
+    "scenario": "Bonus or commission",
+    "expected": "Correct approved amount and period",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-014",
+    "module": "Payroll",
+    "scenario": "Loan repayment",
+    "expected": "Correct outstanding balance and deduction",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-015",
+    "module": "Payroll",
+    "scenario": "Deduction limit",
+    "expected": "Applicable legal cap enforced",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-016",
+    "module": "Payroll",
+    "scenario": "Negative net salary",
+    "expected": "Handled according to approved policy",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-017",
+    "module": "Payroll",
+    "scenario": "Zero salary",
+    "expected": "Valid zero or documented exception",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-018",
+    "module": "Payroll",
+    "scenario": "Currency rounding",
+    "expected": "Decimal precision and aggregate reconciliation",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-019",
+    "module": "Payroll",
+    "scenario": "Salary change mid-period",
+    "expected": "Correct effective-date split",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-020",
+    "module": "Payroll",
+    "scenario": "Retroactive adjustment",
+    "expected": "Correct delta without double payment",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-021",
+    "module": "Payroll",
+    "scenario": "Run payroll twice",
+    "expected": "Idempotent draft or explicit version behavior",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-022",
+    "module": "Payroll",
+    "scenario": "Approve payroll",
+    "expected": "Only authorized approval and state transition",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-023",
+    "module": "Payroll",
+    "scenario": "Finalize payroll",
+    "expected": "Locked immutable calculation snapshot",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-024",
+    "module": "Payroll",
+    "scenario": "Edit finalized payroll",
+    "expected": "Denied or formal adjustment created",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-025",
+    "module": "Payroll",
+    "scenario": "Cancel payroll draft",
+    "expected": "No unintended accounting or payment effects",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-026",
+    "module": "Payroll",
+    "scenario": "Concurrent payroll runs",
+    "expected": "No duplicate finalized period",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-027",
+    "module": "Payroll",
+    "scenario": "Payroll export",
+    "expected": "Rows and totals reconcile to approved run",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-028",
+    "module": "Payroll",
+    "scenario": "Payslip employee view",
+    "expected": "Only own approved payslip visible",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-029",
+    "module": "Payroll",
+    "scenario": "Payroll with missing bank information",
+    "expected": "Exception flagged before relevant transfer",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "PAY-030",
+    "module": "Payroll",
+    "scenario": "Payroll at month and year boundary",
+    "expected": "Correct period and local dates",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "WPS-001",
+    "module": "Wage protection system",
+    "scenario": "Configure establishment reference",
+    "expected": "Validated scoped details persisted",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "WPS-002",
+    "module": "Wage protection system",
+    "scenario": "Configure provider",
+    "expected": "Supported provider configuration saved",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "WPS-003",
+    "module": "Wage protection system",
+    "scenario": "Configure payroll due date",
+    "expected": "Correct effective deadline displayed",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "WPS-004",
+    "module": "Wage protection system",
+    "scenario": "Generate provider salary file",
+    "expected": "Matches approved provider format and totals",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "WPS-005",
+    "module": "Wage protection system",
+    "scenario": "Missing required bank field",
+    "expected": "Export blocked or row flagged per provider spec",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "WPS-006",
+    "module": "Wage protection system",
+    "scenario": "Invalid identifier",
+    "expected": "Validation per provider specification",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "WPS-007",
+    "module": "Wage protection system",
+    "scenario": "Duplicate employee in file",
+    "expected": "Prevented",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "WPS-008",
+    "module": "Wage protection system",
+    "scenario": "WPS provider rejection",
+    "expected": "Rejected status and actionable error recorded",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "WPS-009",
+    "module": "Wage protection system",
+    "scenario": "Partial transfer",
+    "expected": "Per-employee status reconciles without false full payment",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "WPS-010",
+    "module": "Wage protection system",
+    "scenario": "Successful transfer",
+    "expected": "Verified reference and status retained",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "WPS-011",
+    "module": "Wage protection system",
+    "scenario": "Duplicate transfer callback",
+    "expected": "Idempotent processing",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "WPS-012",
+    "module": "Wage protection system",
+    "scenario": "Invalid transfer proof",
+    "expected": "Validation and review required",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "WPS-013",
+    "module": "Wage protection system",
+    "scenario": "Overdue wage status",
+    "expected": "Correct applicable deadline and exemption rules",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "WPS-014",
+    "module": "Wage protection system",
+    "scenario": "Unauthorized WPS export",
+    "expected": "Denied",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMI-001",
+    "module": "Emiratisation",
+    "scenario": "Company below applicability threshold",
+    "expected": "Correct exemption or applicable sector rule",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMI-002",
+    "module": "Emiratisation",
+    "scenario": "Workforce sizes 19 20 49 50 51",
+    "expected": "Correct effective-date eligibility classification",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMI-003",
+    "module": "Emiratisation",
+    "scenario": "Selected economic activity",
+    "expected": "Applicable sector rules selected",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMI-004",
+    "module": "Emiratisation",
+    "scenario": "Skilled versus non-skilled workforce",
+    "expected": "Correct qualifying denominator",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMI-005",
+    "module": "Emiratisation",
+    "scenario": "Eligible Emirati employee",
+    "expected": "Counted only if applicable criteria met",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMI-006",
+    "module": "Emiratisation",
+    "scenario": "Employee leaves mid-period",
+    "expected": "Target and actual counts recalculated correctly",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMI-007",
+    "module": "Emiratisation",
+    "scenario": "Employee classification changes",
+    "expected": "Correct effective-date calculation",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMI-008",
+    "module": "Emiratisation",
+    "scenario": "Multiple branches under establishment",
+    "expected": "Correct legal aggregation scope",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMI-009",
+    "module": "Emiratisation",
+    "scenario": "Midyear deadline boundary",
+    "expected": "Correct target period selected",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMI-010",
+    "module": "Emiratisation",
+    "scenario": "Year-end deadline boundary",
+    "expected": "Correct target period selected",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMI-011",
+    "module": "Emiratisation",
+    "scenario": "Healthcare sector special rule",
+    "expected": "Applicable effective-date category rule enforced",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMI-012",
+    "module": "Emiratisation",
+    "scenario": "Missing workforce classification",
+    "expected": "Unknown or review status not false compliance",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMI-013",
+    "module": "Emiratisation",
+    "scenario": "Target shortfall",
+    "expected": "Correct gap and alert",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EMI-014",
+    "module": "Emiratisation",
+    "scenario": "Target met",
+    "expected": "Correct compliance indication with evidence date",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EOS-001",
+    "module": "End of service and offboarding",
+    "scenario": "Resignation request",
+    "expected": "Correct workflow and effective date",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EOS-002",
+    "module": "End of service and offboarding",
+    "scenario": "Termination request",
+    "expected": "Correct authority and notice workflow",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EOS-003",
+    "module": "End of service and offboarding",
+    "scenario": "Probation notice",
+    "expected": "Applicable scenario-specific rule enforced",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EOS-004",
+    "module": "End of service and offboarding",
+    "scenario": "Notice period boundary",
+    "expected": "Correct verified days and effective dates",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EOS-005",
+    "module": "End of service and offboarding",
+    "scenario": "Gratuity under one year",
+    "expected": "Applicable eligibility rule enforced",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EOS-006",
+    "module": "End of service and offboarding",
+    "scenario": "Gratuity exactly one year",
+    "expected": "Verified entitlement applied",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EOS-007",
+    "module": "End of service and offboarding",
+    "scenario": "Gratuity at five-year boundary",
+    "expected": "Correct tier transition",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EOS-008",
+    "module": "End of service and offboarding",
+    "scenario": "Gratuity above five years",
+    "expected": "Correct tier split",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EOS-009",
+    "module": "End of service and offboarding",
+    "scenario": "Gratuity part-year",
+    "expected": "Verified prorated amount",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EOS-010",
+    "module": "End of service and offboarding",
+    "scenario": "Gratuity with unpaid leave",
+    "expected": "Applicable excluded days handled correctly",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EOS-011",
+    "module": "End of service and offboarding",
+    "scenario": "Gratuity statutory cap",
+    "expected": "Applicable cap enforced",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EOS-012",
+    "module": "End of service and offboarding",
+    "scenario": "Pension or alternative savings scheme",
+    "expected": "Correct scheme and no inappropriate gratuity duplication",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EOS-013",
+    "module": "End of service and offboarding",
+    "scenario": "Unused leave settlement",
+    "expected": "Correct verified entitlement and wage basis",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EOS-014",
+    "module": "End of service and offboarding",
+    "scenario": "Final salary and deductions",
+    "expected": "Independent settlement totals reconcile",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EOS-015",
+    "module": "End of service and offboarding",
+    "scenario": "Final settlement deadline",
+    "expected": "Correct applicable deadline and alerts",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EOS-016",
+    "module": "End of service and offboarding",
+    "scenario": "Offboarding access revocation",
+    "expected": "Account restricted at authorized effective time",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "EOS-017",
+    "module": "End of service and offboarding",
+    "scenario": "Offboarding historical records",
+    "expected": "Retained per authorized policy",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ESS-001",
+    "module": "Employee self service",
+    "scenario": "View own profile",
+    "expected": "Only permitted fields visible",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ESS-002",
+    "module": "Employee self service",
+    "scenario": "Edit contact data",
+    "expected": "Allowed changes persisted",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ESS-003",
+    "module": "Employee self service",
+    "scenario": "View own attendance",
+    "expected": "Correct employee records",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ESS-004",
+    "module": "Employee self service",
+    "scenario": "View own leave balance",
+    "expected": "Matches ledger",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ESS-005",
+    "module": "Employee self service",
+    "scenario": "View own payslip",
+    "expected": "Correct approved document",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ESS-006",
+    "module": "Employee self service",
+    "scenario": "Access another employee payslip",
+    "expected": "Denied",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ESS-007",
+    "module": "Employee self service",
+    "scenario": "View company notices",
+    "expected": "Only applicable notices shown",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "ESS-008",
+    "module": "Employee self service",
+    "scenario": "Employee submits request",
+    "expected": "Manager receives correct pending item",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "NOT-001",
+    "module": "Notifications",
+    "scenario": "Employee invitation email",
+    "expected": "Correct recipient and safe link",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "NOT-002",
+    "module": "Notifications",
+    "scenario": "Leave approval notification",
+    "expected": "Correct employee and status",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "NOT-003",
+    "module": "Notifications",
+    "scenario": "Attendance correction reminder",
+    "expected": "Correct pending request and recipient",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "NOT-004",
+    "module": "Notifications",
+    "scenario": "Document expiry notification",
+    "expected": "Correct threshold and timezone",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "NOT-005",
+    "module": "Notifications",
+    "scenario": "Subscription overdue notification",
+    "expected": "Correct company contacts",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "NOT-006",
+    "module": "Notifications",
+    "scenario": "Payroll published notification",
+    "expected": "No sensitive salary data leaked",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "NOT-007",
+    "module": "Notifications",
+    "scenario": "Retry failed delivery",
+    "expected": "No unintended duplicate delivery",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "NOT-008",
+    "module": "Notifications",
+    "scenario": "Notification preferences",
+    "expected": "Applicable preferences enforced",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "NOT-009",
+    "module": "Notifications",
+    "scenario": "Scheduled job repeated",
+    "expected": "Idempotent reminders",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "NOT-010",
+    "module": "Notifications",
+    "scenario": "Email provider unavailable",
+    "expected": "Failure tracked without false delivery",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "REP-001",
+    "module": "Reports",
+    "scenario": "Dashboard employee count",
+    "expected": "Reconciles with scoped active records",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "REP-002",
+    "module": "Reports",
+    "scenario": "Attendance summary",
+    "expected": "Totals reconcile to detail records",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "REP-003",
+    "module": "Reports",
+    "scenario": "Leave balance report",
+    "expected": "Totals reconcile to leave ledger",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "REP-004",
+    "module": "Reports",
+    "scenario": "Payroll summary",
+    "expected": "Totals reconcile to finalized payroll",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "REP-005",
+    "module": "Reports",
+    "scenario": "WPS report",
+    "expected": "Status and amount reconcile to transfer records",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "REP-006",
+    "module": "Reports",
+    "scenario": "Emiratisation report",
+    "expected": "Counts reconcile to verified rule inputs",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "REP-007",
+    "module": "Reports",
+    "scenario": "Date range filter",
+    "expected": "Correct inclusive/exclusive boundaries",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "REP-008",
+    "module": "Reports",
+    "scenario": "Branch filter",
+    "expected": "Only selected scoped data",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "REP-009",
+    "module": "Reports",
+    "scenario": "Pagination and sorting",
+    "expected": "No missing or duplicate rows",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "REP-010",
+    "module": "Reports",
+    "scenario": "CSV export",
+    "expected": "Correct headers rows encoding and totals",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "REP-011",
+    "module": "Reports",
+    "scenario": "Spreadsheet formula injection input",
+    "expected": "Export neutralizes executable formulas",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "REP-012",
+    "module": "Reports",
+    "scenario": "Empty report",
+    "expected": "Clear empty state without failure",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "REP-013",
+    "module": "Reports",
+    "scenario": "Large report",
+    "expected": "Completes within agreed test budget",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SEC-001",
+    "module": "Security and audit",
+    "scenario": "Unauthenticated API access",
+    "expected": "Denied",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SEC-002",
+    "module": "Security and audit",
+    "scenario": "Manipulated tenant ID",
+    "expected": "No foreign access or mutation",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SEC-003",
+    "module": "Security and audit",
+    "scenario": "Mass assignment of privileged fields",
+    "expected": "Rejected or ignored safely",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SEC-004",
+    "module": "Security and audit",
+    "scenario": "Stored script input",
+    "expected": "Rendered inertly",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SEC-005",
+    "module": "Security and audit",
+    "scenario": "SQL-like input",
+    "expected": "No query manipulation or unintended disclosure",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SEC-006",
+    "module": "Security and audit",
+    "scenario": "Invalid CSRF request",
+    "expected": "Rejected where applicable",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SEC-007",
+    "module": "Security and audit",
+    "scenario": "Rate limit abuse",
+    "expected": "Configured limit enforced",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SEC-008",
+    "module": "Security and audit",
+    "scenario": "Session fixation attempt",
+    "expected": "Session identifier renewed as required",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SEC-009",
+    "module": "Security and audit",
+    "scenario": "Sensitive error response",
+    "expected": "No secrets or stack trace in production mode",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SEC-010",
+    "module": "Security and audit",
+    "scenario": "Audit create update delete",
+    "expected": "Actor action target and timestamp accurate",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SEC-011",
+    "module": "Security and audit",
+    "scenario": "Unauthorized audit modification",
+    "expected": "Denied",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SEC-012",
+    "module": "Security and audit",
+    "scenario": "Sensitive logs",
+    "expected": "No passwords tokens or unmasked protected data",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SEC-013",
+    "module": "Security and audit",
+    "scenario": "Deleted or expired user token",
+    "expected": "No protected access",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "SEC-014",
+    "module": "Security and audit",
+    "scenario": "File path traversal input",
+    "expected": "Rejected without accessing unrelated file",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "UI-001",
+    "module": "UI accessibility and localization",
+    "scenario": "Desktop navigation",
+    "expected": "Core pages reachable and layout usable",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "UI-002",
+    "module": "UI accessibility and localization",
+    "scenario": "Mobile navigation",
+    "expected": "No blocked controls or unintended horizontal overflow",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "UI-003",
+    "module": "UI accessibility and localization",
+    "scenario": "Tablet layout",
+    "expected": "Core workflows usable",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "UI-004",
+    "module": "UI accessibility and localization",
+    "scenario": "Arabic locale if supported",
+    "expected": "Correct RTL direction and translated labels",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "UI-005",
+    "module": "UI accessibility and localization",
+    "scenario": "English locale",
+    "expected": "Correct LTR layout",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "UI-006",
+    "module": "UI accessibility and localization",
+    "scenario": "Arabic names and text",
+    "expected": "Round-trip input and display preserved",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "UI-007",
+    "module": "UI accessibility and localization",
+    "scenario": "Keyboard-only form completion",
+    "expected": "Focusable controls and visible focus",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "UI-008",
+    "module": "UI accessibility and localization",
+    "scenario": "Dialog focus behavior",
+    "expected": "Focus moves and returns appropriately",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "UI-009",
+    "module": "UI accessibility and localization",
+    "scenario": "Accessible field errors",
+    "expected": "Errors associated with relevant input",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "UI-010",
+    "module": "UI accessibility and localization",
+    "scenario": "Loading state",
+    "expected": "No duplicate submission while pending",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "UI-011",
+    "module": "UI accessibility and localization",
+    "scenario": "Empty state",
+    "expected": "Meaningful message and valid next action",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "UI-012",
+    "module": "UI accessibility and localization",
+    "scenario": "Network failure",
+    "expected": "Recoverable error and no false success",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "UI-013",
+    "module": "UI accessibility and localization",
+    "scenario": "Browser back and refresh",
+    "expected": "Consistent state without repeated mutation",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "UI-014",
+    "module": "UI accessibility and localization",
+    "scenario": "Chromium Firefox WebKit",
+    "expected": "Agreed critical workflows pass on each supported engine",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "INT-001",
+    "module": "Integration and resilience",
+    "scenario": "Database transaction failure",
+    "expected": "No partial business mutation",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "INT-002",
+    "module": "Integration and resilience",
+    "scenario": "Queue retry",
+    "expected": "Idempotent processing",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "INT-003",
+    "module": "Integration and resilience",
+    "scenario": "Payment sandbox outage",
+    "expected": "Safe pending or failure state",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "INT-004",
+    "module": "Integration and resilience",
+    "scenario": "Storage sandbox outage",
+    "expected": "Safe failure without exposed data",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "INT-005",
+    "module": "Integration and resilience",
+    "scenario": "Email sandbox outage",
+    "expected": "Retry and failure tracking",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "INT-006",
+    "module": "Integration and resilience",
+    "scenario": "Concurrent updates",
+    "expected": "Conflict handled without silent data loss",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "INT-007",
+    "module": "Integration and resilience",
+    "scenario": "Large employee dataset",
+    "expected": "Agreed response budgets met",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "INT-008",
+    "module": "Integration and resilience",
+    "scenario": "Backup restore drill in isolated environment",
+    "expected": "Data and relationships restored and verified",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "INT-009",
+    "module": "Integration and resilience",
+    "scenario": "Migration from representative prior schema",
+    "expected": "Data retained and schema valid",
+    "priority": "P1",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "E2E-001",
+    "module": "Cross-module workflows",
+    "scenario": "Company signup through first payroll",
+    "expected": "Tenant initialized employees onboarded and first payroll reconciles",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "E2E-002",
+    "module": "Cross-module workflows",
+    "scenario": "Employee onboarding through offboarding",
+    "expected": "History permissions and settlement consistent",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "E2E-003",
+    "module": "Cross-module workflows",
+    "scenario": "Attendance correction through payroll",
+    "expected": "Approved change reflected exactly once",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "E2E-004",
+    "module": "Cross-module workflows",
+    "scenario": "Sick leave through payroll and payslip",
+    "expected": "Pay bands balance and payslip reconcile",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "E2E-005",
+    "module": "Cross-module workflows",
+    "scenario": "Subscription failure and recovery",
+    "expected": "Access suspended and restored without data loss",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "E2E-006",
+    "module": "Cross-module workflows",
+    "scenario": "Payroll through WPS reconciliation",
+    "expected": "Approved amounts match transfer evidence",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "E2E-007",
+    "module": "Cross-module workflows",
+    "scenario": "Employee transfer through reporting",
+    "expected": "Branch scope historical records and totals consistent",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "E2E-008",
+    "module": "Cross-module workflows",
+    "scenario": "Policy change across payroll periods",
+    "expected": "Effective dates preserve historical results",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "E2E-009",
+    "module": "Cross-module workflows",
+    "scenario": "Concurrent two-company operations",
+    "expected": "No cross-tenant data leakage or shared state",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  },
+  {
+    "id": "E2E-010",
+    "module": "Cross-module workflows",
+    "scenario": "Document expiry through notification",
+    "expected": "Correct employee and authorized HR notified",
+    "priority": "P0",
+    "status": "NOT_RUN",
+    "implementation": "DISCOVER",
+    "evidence": ""
+  }
+]

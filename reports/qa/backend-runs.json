@@ -1,0 +1,84 @@
+{
+  "runs": [
+    {
+      "file": "reports/qa/raw/backend-full-first.xml",
+      "executions": 500,
+      "failures": 4,
+      "errors": 0,
+      "time_seconds": 1068.4486159999997
+    },
+    {
+      "file": "reports/qa/raw/backend-calculations-recheck.xml",
+      "executions": 18,
+      "failures": 5,
+      "errors": 1,
+      "time_seconds": 30.544618
+    },
+    {
+      "file": "reports/qa/raw/backend-wage-recheck.xml",
+      "executions": 1,
+      "failures": 1,
+      "errors": 0,
+      "time_seconds": 4.626518
+    },
+    {
+      "file": "reports/qa/raw/backend-scope-workflows-first.xml",
+      "executions": 10,
+      "failures": 2,
+      "errors": 2,
+      "time_seconds": 17.890232000000005
+    },
+    {
+      "file": "reports/qa/raw/backend-scope-workflows.xml",
+      "executions": 10,
+      "failures": 2,
+      "errors": 0,
+      "time_seconds": 16.469866
+    },
+    {
+      "file": "reports/qa/raw/backend-leave-concurrency.xml",
+      "executions": 1,
+      "failures": 1,
+      "errors": 0,
+      "time_seconds": 10.430144
+    },
+    {
+      "file": "reports/qa/raw/backend-completion.xml",
+      "executions": 33,
+      "failures": 10,
+      "errors": 1,
+      "time_seconds": 48.935597999999985
+    },
+    {
+      "file": "reports/qa/raw/backend-completion-recheck.xml",
+      "executions": 8,
+      "failures": 1,
+      "errors": 0,
+      "time_seconds": 16.650421
+    },
+    {
+      "file": "reports/qa/raw/backend-completion-security-concurrency.xml",
+      "executions": 6,
+      "failures": 2,
+      "errors": 2,
+      "time_seconds": 42.882927
+    },
+    {
+      "file": "reports/qa/raw/backend-completion-final.xml",
+      "executions": 6,
+      "failures": 1,
+      "errors": 0,
+      "time_seconds": 14.419272
+    },
+    {
+      "file": "reports/qa/raw/backend-completion-payroll-concurrency-recheck.xml",
+      "executions": 1,
+      "failures": 1,
+      "errors": 0,
+      "time_seconds": 11.609025
+    }
+  ],
+  "unique_cases": 555,
+  "total_executions": 594,
+  "merge_policy": "Latest result by exact classname/test name; earlier raw runs retained. Fixture corrections are recorded, not counted as flaky application passes."
+}

@@ -1,4 +1,7 @@
 {
+  "Tests\\Feature\\PostgresClientTenancyTest::test_real_postgres_a_b_a_operations_restore_the_central_connection_each_time": ["TEN-007", "TEN-008"],
+  "Tests\\Feature\\PostgresClientTenancyTest::test_exception_in_postgres_a_is_cleaned_up_before_postgres_b_reads_and_writes": ["TEN-008"],
+  "Tests\\Feature\\PostgresClientTenancyTest::test_postgres_identity_mismatch_never_invokes_callback_and_restores_central_before_b": ["TEN-006", "TEN-008"],
   "Tests\\Feature\\Auth\\AuthenticationTest::test_user_can_login_read_current_user_and_logout": [
     "AUTH-001",
     "AUTH-011"

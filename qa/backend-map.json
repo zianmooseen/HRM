@@ -1,0 +1,364 @@
+{
+  "QaIndependentCalculationTest::test_po_l_003_annual_leave_after_one_year": [
+    "POL-003"
+  ],
+  "QaIndependentCalculationTest::test_em_i_013_2026_year_end_target_is_ten_percent_not_two_percent": [
+    "EMI-013"
+  ],
+  "QaIndependentCalculationTest::test_q_a_cal_c_003_2026_contribution_rate_is_current": [
+    "QA-CALC-003"
+  ],
+  "ClientTenancyTest::test_adding_a_client_creates_an_isolated_database_and_no_demo_records": [
+    "TEN-001",
+    "ADM-001"
+  ],
+  "ClientTenancyTest::test_failed_setup_retries_the_same_database_without_duplicates": [
+    "ADM-012"
+  ],
+  "ClientTenancyTest::test_invalid_and_duplicate_client_codes_do_not_create_databases": [
+    "ADM-002",
+    "ADM-003"
+  ],
+  "ClientTenancyTest::test_shared_credentials_require_company_selection_after_password_verification": [
+    "TEN-009"
+  ],
+  "ClientTenancyTest::test_discovery_is_rate_limited_before_password_matching": [
+    "AUTH-011",
+    "SEC-007"
+  ],
+  "ClientTenancyTest::test_clients_can_use_the_same_username_without_sharing_data_or_sessions": [
+    "TEN-002"
+  ],
+  "OrganizationStoryTest::test_company_update_is_tenant_owned_and_audited": [
+    "ORG-001"
+  ],
+  "OrganizationStoryTest::test_unused_organization_structure_crud_duplicate_codes_and_audit@ORG-004": [
+    "ORG-002",
+    "ORG-003"
+  ],
+  "RemainingSecurityStoryTest::test_duplicate_branch_code_is_rejected_without_overwriting_existing_branch": [
+    "ORG-003"
+  ],
+  "OrganizationStoryTest::test_salary_is_redacted_after_permission_is_removed": [
+    "RBAC-012"
+  ],
+  "EmployeeManagementTest::test_company_admin_can_rehire_terminated_employee": [
+    "EMP-011"
+  ],
+  "EmployeeManagementTest::test_employee_create_rejects_foreign_company_branch": [
+    "TEN-008"
+  ],
+  "DocumentBoundaryStoryTest::test_upload_size_boundary_is_enforced_without_orphan_rows": [
+    "DOC-005"
+  ],
+  "DocumentBoundaryStoryTest::test_forbidden_extension_is_rejected_and_original_file_bytes_are_private": [
+    "DOC-003"
+  ],
+  "DocumentBoundaryStoryTest::test_duplicate_filenames_never_overwrite_prior_private_upload": [
+    "DOC-007"
+  ],
+  "DocumentBoundaryStoryTest::test_client_filename_traversal_cannot_escape_private_company_directory": [
+    "SEC-014"
+  ],
+  "DocumentBoundaryStoryTest::test_foreign_preview_download_and_delete_preserve_file_and_metadata": [
+    "TEN-006"
+  ],
+  "DocumentManagementTest::test_image_document_returns_preview_metadata_and_response": [
+    "DOC-002"
+  ],
+  "DocumentManagementTest::test_company_admin_can_upload_list_download_and_delete_employee_document": [
+    "DOC-008",
+    "DOC-010"
+  ],
+  "AttendanceCorrectionWorkflowTest::test_company_admin_can_submit_and_approve_attendance_correction": [
+    "COR-001",
+    "COR-002"
+  ],
+  "AttendanceCorrectionWorkflowTest::test_company_admin_can_reject_attendance_correction": [
+    "COR-003"
+  ],
+  "RemainingSecurityStoryTest::test_approved_correction_cannot_be_decided_again_or_create_duplicate_attendance": [
+    "COR-002"
+  ],
+  "AdditionalWorkflowStoryTest::test_partial_attendance_never_fabricates_checkout": [
+    "ATT-008"
+  ],
+  "WorkflowBoundaryStoryTest::test_onboarding_required_task_blocks_activation_then_explicit_skip_allows_it": [
+    "ONB-005"
+  ],
+  "OnboardingWorkflowTest::test_company_admin_can_create_template_start_tasks_and_complete_onboarding": [
+    "ONB-008"
+  ],
+  "LeaveManagementTest::test_company_admin_can_create_and_approve_leave_request": [
+    "LEV-001",
+    "LEV-002"
+  ],
+  "LeaveManagementTest::test_company_admin_can_reject_leave_request_and_release_pending_balance": [
+    "LEV-003"
+  ],
+  "LeaveManagementTest::test_approval_rejects_request_that_exceeds_configured_balance": [
+    "LEV-007"
+  ],
+  "LeaveManagementTest::test_annual_leave_excludes_configured_public_holidays_from_balance_days": [
+    "LEV-010"
+  ],
+  "LeaveManagementTest::test_company_policy_can_count_public_holidays_as_annual_leave_days": [
+    "LEV-010"
+  ],
+  "CompanyPolicyStoryTest::test_cross_year_leave_charges_each_year_only_for_its_own_dates": [
+    "LEV-011"
+  ],
+  "LeaveManagementTest::test_company_admin_can_configure_employee_leave_balance": [
+    "POL-008"
+  ],
+  "WorkflowBoundaryStoryTest::test_leave_repeated_decisions_preserve_balances_history_and_calculation_items": [
+    "LEV-002"
+  ],
+  "PayrollBoundaryStoryTest::test_rerun_replaces_draft_slips_without_duplicate_items_and_excludes_drafts": [
+    "PAY-021"
+  ],
+  "PayrollBoundaryStoryTest::test_mid_run_calculation_failure_rolls_back_prior_slip_deletion_and_new_slips": [
+    "INT-001"
+  ],
+  "PayrollFoundationTest::test_company_admin_can_run_and_approve_payroll": [
+    "PAY-002",
+    "PAY-022",
+    "PAY-023"
+  ],
+  "PayrollFoundationTest::test_approved_payroll_period_cannot_be_rerun": [
+    "PAY-024"
+  ],
+  "EmployeeMenuViewsTest::test_pay_views_include_only_own_approved_statements_and_year_to_date_values": [
+    "PAY-028",
+    "ESS-005",
+    "ESS-006"
+  ],
+  "EmployeeSelfServiceTest::test_employee_self_service_is_limited_to_own_records": [
+    "ESS-001",
+    "ESS-003"
+  ],
+  "MohreWpsComplianceTest::test_company_admin_can_configure_establishment_and_wps_provider": [
+    "WPS-001",
+    "WPS-002"
+  ],
+  "WpsPayrollComplianceTest::test_wps_export_rejects_missing_employee_bank_details": [
+    "WPS-005",
+    "PAY-029"
+  ],
+  "WpsDeadlineMonitorTest::test": [
+    "WPS-013"
+  ],
+  "EmiratisationComplianceTest::test_emiratisation_is_not_applicable_when_company_is_not_marked_applicable": [
+    "EMI-001"
+  ],
+  "OrganizationScopeTest::test_company_compliance_counts_do_not_turn_into_branch_obligations": [
+    "EMI-008"
+  ],
+  "DashboardSummaryTest::test_company_admin_can_filter_dashboard_metrics_by_branch": [
+    "REP-008"
+  ],
+  "DashboardSummaryTest::test_company_admin_cannot_select_another_company_dashboard": [
+    "TEN-011"
+  ],
+  "ComplianceReportTest::test_company_admin_can_export_compliance_csvs": [
+    "REP-010"
+  ],
+  "AdditionalWorkflowStoryTest::test_csv_formula_prefix_is_escaped_in_public_holiday_export": [
+    "REP-011"
+  ],
+  "AdditionalWorkflowStoryTest::test_empty_company_dashboard_contains_zero_counts_not_fabricated_records": [
+    "REP-012"
+  ],
+  "RemainingSecurityStoryTest::test_audit_history_has_no_public_update_or_delete_action": [
+    "SEC-011"
+  ],
+  "IdentityBoundaryStoryTest::test_missing_or_malformed_login_credentials_never_authenticate": [
+    "AUTH-004"
+  ],
+  "QaIndependentCalculationTest::test_leave_overlap_is_rejected_without_another_balance_reservation": [
+    "LEV-006"
+  ],
+  "QaIndependentCalculationTest::test_sick_pay_uses_guaranteed_full_wage_for_half_pay_deduction": [
+    "PAY-007"
+  ],
+  "CompanyPolicyStoryTest::test_payroll_that_would_produce_negative_take_home_is_rejected_atomically": [
+    "PAY-016"
+  ],
+  "RoleAccessStoryTest::test_custom_read_only_role_cannot_create_edit_or_delete_employee": [
+    "RBAC-008"
+  ],
+  "RoleAccessStoryTest::test_department_scope_cannot_read_another_departments_employee": [
+    "RBAC-006"
+  ],
+  "RoleAccessStoryTest::test_permission_revocation_applies_on_the_next_fresh_authenticated_request": [
+    "RBAC-012"
+  ],
+  "SelfPayBoundaryStoryTest::test_company_timezone_controls_default_year_at_utc_year_boundary": [
+    "ORG-010"
+  ],
+  "SelfPayBoundaryStoryTest::test_pay_history_paginates_twelve_per_page_without_duplicates_or_internal_metadata": [
+    "REP-009"
+  ],
+  "PublicHolidayManagementTest::test_company_admin_can_manage_public_holidays": [
+    "ORG-013"
+  ],
+  "SickLeavePayCalculationTest::test_probation": [
+    "POL-011"
+  ],
+  "AdditionalWorkflowStoryTest::test_sick_probation_end_boundary_is_inclusive": [
+    "POL-011"
+  ],
+  "QaAuthorizationWorkflowTest::test_valid_manager_relationship_is_persisted": [
+    "ORG-006"
+  ],
+  "QaAuthorizationWorkflowTest::test_manager_reads_direct_report_and_cannot_read_unrelated_department": [
+    "RBAC-005",
+    "RBAC-006"
+  ],
+  "QaAuthorizationWorkflowTest::test_department_manager_cannot_approve_unrelated_employees_leave": [
+    "LEV-014"
+  ],
+  "QaAuthorizationWorkflowTest::test_department_manager_leave_list_excludes_unrelated_employees": [
+    "QA-SCOPE-001"
+  ],
+  "QaAuthorizationWorkflowTest::test_payroll_clerk_cannot_change_subscription": [
+    "RBAC-007"
+  ],
+  "QaAuthorizationWorkflowTest::test_forged_account_role_payload_never_grants_super_admin": [
+    "RBAC-009"
+  ],
+  "QaAuthorizationWorkflowTest::test_onboarding_employee_cannot_change_salary": [
+    "ONB-011"
+  ],
+  "QaAuthorizationWorkflowTest::test_employee_cannot_edit_own_attendance": [
+    "ATT-016"
+  ],
+  "QaAuthorizationWorkflowTest::test_employee_crud_audit_captures_actor_target_action_and_timestamp": [
+    "SEC-010"
+  ],
+  "QaAuthorizationWorkflowTest::test_unpaid_service_days_are_excluded_from_gratuity": [
+    "EOS-010"
+  ],
+  "PostgresLeaveConcurrencyTest::test_two_concurrent_approvals_debit_one_day_exactly_once": [
+    "LEV-015"
+  ],
+  "SickLeavePayCalculationTest::test_sick_leave_approval_requires_medical_document": [
+    "LEV-017"
+  ],
+  "SickLeavePayCalculationTest::test_sick_leave_during_probation_is_unpaid_by_default": [
+    "POL-011"
+  ],
+  "QaCompletionTest::test_cor_005_duplicate_pending_correction_is_rejected": [
+    "COR-005"
+  ],
+  "QaCompletionTest::test_cor_006_correction_cannot_target_a_different_record_date": [
+    "COR-006"
+  ],
+  "QaCompletionTest::test_cor_007_outside_department_manager_cannot_approve_correction": [
+    "COR-007"
+  ],
+  "QaCompletionTest::test_doc_012_persistence_failure_after_upload_leaves_no_untracked_orphan": [
+    "DOC-012"
+  ],
+  "QaCompletionTest::test_onb_007_document_is_linked_to_the_correct_onboarding_employee": [
+    "ONB-007"
+  ],
+  "QaCompletionTest::test_pol_010_unlawful_company_policy_override_is_rejected": [
+    "POL-010"
+  ],
+  "QaCompletionTest::test_pol_020_approved_unpaid_leave_is_deducted_from_payroll": [
+    "POL-020"
+  ],
+  "QaCompletionTest::test_pay_004_mid_month_termination_salary_is_prorated": [
+    "PAY-004"
+  ],
+  "QaCompletionTest::test_pay_006_paid_annual_leave_preserves_full_salary": [
+    "PAY-006"
+  ],
+  "QaCompletionTest::test_pay_013_approved_nonrecurring_bonus_is_included_only_in_its_period": [
+    "PAY-013"
+  ],
+  "QaCompletionTest::test_pay_017_valid_zero_salary_has_zero_pay_without_fabricated_items": [
+    "PAY-017"
+  ],
+  "QaCompletionTest::test_pay_030_december_payroll_dates_and_january_pay_date_round_trip": [
+    "PAY-030"
+  ],
+  "QaCompletionTest::test_wps_003_configured_due_date_is_displayed_and_explicit_override_wins": [
+    "WPS-003"
+  ],
+  "QaCompletionTest::test_wps_007_duplicate_employee_payslip_never_enters_export_twice": [
+    "WPS-007"
+  ],
+  "QaCompletionTest::test_wps_014_employee_cannot_generate_or_download_salary_exports": [
+    "WPS-014"
+  ],
+  "QaCompletionTest::test_pay_027_export_rows_and_amounts_reconcile_to_approved_slips": [
+    "PAY-027"
+  ],
+  "QaCompletionTest::test_emi_002_explicit_effective_rule_workforce_boundaries": [
+    "EMI-002"
+  ],
+  "QaCompletionTest::test_emi_003_selected_sector_inclusion_and_exclusion": [
+    "EMI-003"
+  ],
+  "QaCompletionTest::test_emi_004_skilled_denominator_and_emi_005_qualifying_flags": [
+    "EMI-004",
+    "EMI-005"
+  ],
+  "QaCompletionTest::test_emi_006_departure_recalculates_current_counts_without_altering_prior_snapshot": [
+    "EMI-006"
+  ],
+  "QaCompletionTest::test_emi_014_met_configured_target_preserves_date_and_rule_evidence": [
+    "EMI-014"
+  ],
+  "QaCompletionTest::test_eos_014_independent_manual_settlement_totals_reconcile": [
+    "EOS-014"
+  ],
+  "QaCompletionTest::test_ess_004_self_balance_matches_ledger_and_excludes_other_employees": [
+    "ESS-004"
+  ],
+  "QaCompletionTest::test_ess_008_employee_submission_appears_in_authorized_manager_pending_list": [
+    "ESS-008"
+  ],
+  "QaCompletionTest::test_rep_001_employee_summary_and_rep_002_attendance_totals_match_detail": [
+    "REP-001",
+    "REP-002"
+  ],
+  "QaCompletionTest::test_rep_003_leave_balance_list_reconciles_each_ledger_field": [
+    "REP-003"
+  ],
+  "QaCompletionTest::test_rep_004_finalized_payroll_detail_reconciles_to_items": [
+    "REP-004"
+  ],
+  "QaCompletionTest::test_rep_005_wps_summary_amount_status_reconciles_with_transfer_items": [
+    "REP-005"
+  ],
+  "QaCompletionTest::test_rep_007_attendance_date_filter_honors_inclusive_boundaries": [
+    "REP-007"
+  ],
+  "QaCompletionSecurityTest::test_sec_009_debug_disabled_error_response_hides_exception_and_secrets": [
+    "SEC-009"
+  ],
+  "QaCompletionSecurityTest::test_sec_013_revoked_or_expired_personal_access_token_cannot_authenticate": [
+    "SEC-013"
+  ],
+  "PostgresWorkflowConcurrencyTest::test_synchronized_workflow_has_no_duplicate_transition_or_silent_loss with data set \"COR-008\"": [
+    "COR-008"
+  ],
+  "PostgresWorkflowConcurrencyTest::test_synchronized_workflow_has_no_duplicate_transition_or_silent_loss with data set \"PAY-026\"": [
+    "PAY-026"
+  ],
+  "PostgresWorkflowConcurrencyTest::test_synchronized_workflow_has_no_duplicate_transition_or_silent_loss with data set \"INT-006\"": [
+    "INT-006"
+  ],
+  "QaCompletionTest::test_wps_012_invalid_proof_is_rejected_without_storage_or_verification": [
+    "WPS-012"
+  ],
+  "QaCompletionTest::test_adm_011_platform_plan_creation_has_an_actor_target_action_timestamp_audit": [
+    "ADM-011"
+  ],
+  "QaCompletionTest::test_org_011_currency_configuration_preserves_decimal_salary_and_currency": [
+    "ORG-011"
+  ]
+}

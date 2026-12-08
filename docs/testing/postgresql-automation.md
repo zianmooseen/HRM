@@ -2,6 +2,8 @@
 
 This setup uses PostgreSQL 16 on **127.0.0.1:55433**. It does not use the application's PostgreSQL service on port 5433. The `hrm-qa` Compose project has a separate volume. Credentials in this configuration are public synthetic local credentials, and the port binds only to loopback.
 
+For actual PostgreSQL tenant connections, overlapping requests under Nginx/PHP-FPM, and same-process cleanup, see the focused [TEN-001 regression](ten001-tenant-isolation.md). Its evidence distinguishes PostgreSQL tenants from the existing SQLite tenant fixtures.
+
 ## Start PostgreSQL and run backend tests
 
 ```sh

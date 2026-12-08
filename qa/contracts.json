@@ -1,0 +1,462 @@
+{
+  "screens": [
+    {
+      "id": "QA-SCREEN-001",
+      "path": "/attendance",
+      "account": "A.admin",
+      "source": "frontend/app/pages/attendance/index.vue"
+    },
+    {
+      "id": "QA-SCREEN-002",
+      "path": "/employees/7001/edit",
+      "account": "A.admin",
+      "source": "frontend/app/pages/employees/[id]/edit.vue"
+    },
+    {
+      "id": "QA-SCREEN-003",
+      "path": "/employees/7001/government",
+      "account": "A.admin",
+      "source": "frontend/app/pages/employees/[id]/government.vue"
+    },
+    {
+      "id": "QA-SCREEN-004",
+      "path": "/employees/7001",
+      "account": "A.admin",
+      "source": "frontend/app/pages/employees/[id]/index.vue"
+    },
+    {
+      "id": "QA-SCREEN-005",
+      "path": "/employees/create",
+      "account": "A.admin",
+      "source": "frontend/app/pages/employees/create.vue"
+    },
+    {
+      "id": "QA-SCREEN-006",
+      "path": "/employees",
+      "account": "A.admin",
+      "source": "frontend/app/pages/employees/index.vue"
+    },
+    {
+      "id": "QA-SCREEN-007",
+      "path": "/",
+      "account": "A.admin",
+      "source": "frontend/app/pages/index.vue"
+    },
+    {
+      "id": "QA-SCREEN-008",
+      "path": "/leave/calendar",
+      "account": "A.admin",
+      "source": "frontend/app/pages/leave/calendar.vue"
+    },
+    {
+      "id": "QA-SCREEN-009",
+      "path": "/leave",
+      "account": "A.admin",
+      "source": "frontend/app/pages/leave/index.vue"
+    },
+    {
+      "id": "QA-SCREEN-010",
+      "path": "/my/attendance",
+      "account": "A.employee",
+      "source": "frontend/app/pages/my/attendance.vue"
+    },
+    {
+      "id": "QA-SCREEN-011",
+      "path": "/my/company",
+      "account": "A.employee",
+      "source": "frontend/app/pages/my/company.vue"
+    },
+    {
+      "id": "QA-SCREEN-012",
+      "path": "/my/directory",
+      "account": "A.employee",
+      "source": "frontend/app/pages/my/directory.vue"
+    },
+    {
+      "id": "QA-SCREEN-013",
+      "path": "/my/documents",
+      "account": "A.employee",
+      "source": "frontend/app/pages/my/documents.vue"
+    },
+    {
+      "id": "QA-SCREEN-014",
+      "path": "/my/identification",
+      "account": "A.employee",
+      "source": "frontend/app/pages/my/identification.vue"
+    },
+    {
+      "id": "QA-SCREEN-015",
+      "path": "/my/leave",
+      "account": "A.employee",
+      "source": "frontend/app/pages/my/leave.vue"
+    },
+    {
+      "id": "QA-SCREEN-016",
+      "path": "/my/pay/current",
+      "account": "A.employee",
+      "source": "frontend/app/pages/my/pay/[section].vue"
+    },
+    {
+      "id": "QA-SCREEN-017",
+      "path": "/my/pay/history",
+      "account": "A.employee",
+      "source": "frontend/app/pages/my/pay/[section].vue"
+    },
+    {
+      "id": "QA-SCREEN-018",
+      "path": "/my/pay/ytd",
+      "account": "A.employee",
+      "source": "frontend/app/pages/my/pay/[section].vue"
+    },
+    {
+      "id": "QA-SCREEN-019",
+      "path": "/my/pay/direct-deposit",
+      "account": "A.employee",
+      "source": "frontend/app/pages/my/pay/[section].vue"
+    },
+    {
+      "id": "QA-SCREEN-020",
+      "path": "/my/pay/compensation",
+      "account": "A.employee",
+      "source": "frontend/app/pages/my/pay/[section].vue"
+    },
+    {
+      "id": "QA-SCREEN-021",
+      "path": "/my/personal/contact",
+      "account": "A.employee",
+      "source": "frontend/app/pages/my/personal/[section].vue"
+    },
+    {
+      "id": "QA-SCREEN-022",
+      "path": "/my/personal/key-dates",
+      "account": "A.employee",
+      "source": "frontend/app/pages/my/personal/[section].vue"
+    },
+    {
+      "id": "QA-SCREEN-023",
+      "path": "/my/personal/job",
+      "account": "A.employee",
+      "source": "frontend/app/pages/my/personal/[section].vue"
+    },
+    {
+      "id": "QA-SCREEN-024",
+      "path": "/my/profile",
+      "account": "A.employee",
+      "source": "frontend/app/pages/my/profile.vue"
+    },
+    {
+      "id": "QA-SCREEN-025",
+      "path": "/onboarding",
+      "account": "A.admin",
+      "source": "frontend/app/pages/onboarding/index.vue"
+    },
+    {
+      "id": "QA-SCREEN-026",
+      "path": "/payroll",
+      "account": "A.admin",
+      "source": "frontend/app/pages/payroll/index.vue"
+    },
+    {
+      "id": "QA-SCREEN-027",
+      "path": "/payroll/wps",
+      "account": "A.admin",
+      "source": "frontend/app/pages/payroll/wps.vue"
+    },
+    {
+      "id": "QA-SCREEN-028",
+      "path": "/platform/audit-logs",
+      "account": "platform",
+      "source": "frontend/app/pages/platform/audit-logs.vue"
+    },
+    {
+      "id": "QA-SCREEN-029",
+      "path": "/platform/billing",
+      "account": "platform",
+      "source": "frontend/app/pages/platform/billing.vue"
+    },
+    {
+      "id": "QA-SCREEN-030",
+      "path": "/platform/companies",
+      "account": "platform",
+      "source": "frontend/app/pages/platform/companies.vue"
+    },
+    {
+      "id": "QA-SCREEN-031",
+      "path": "/platform/settings",
+      "account": "platform",
+      "source": "frontend/app/pages/platform/settings.vue"
+    },
+    {
+      "id": "QA-SCREEN-032",
+      "path": "/platform/wps",
+      "account": "platform",
+      "source": "frontend/app/pages/platform/wps.vue"
+    },
+    {
+      "id": "QA-SCREEN-033",
+      "path": "/reports/compliance",
+      "account": "A.admin",
+      "source": "frontend/app/pages/reports/compliance.vue"
+    },
+    {
+      "id": "QA-SCREEN-034",
+      "path": "/settings/branches",
+      "account": "A.admin",
+      "source": "frontend/app/pages/settings/branches.vue"
+    },
+    {
+      "id": "QA-SCREEN-035",
+      "path": "/settings/company",
+      "account": "A.admin",
+      "source": "frontend/app/pages/settings/company.vue"
+    },
+    {
+      "id": "QA-SCREEN-036",
+      "path": "/settings/compliance",
+      "account": "A.admin",
+      "source": "frontend/app/pages/settings/compliance.vue"
+    },
+    {
+      "id": "QA-SCREEN-037",
+      "path": "/settings/departments",
+      "account": "A.admin",
+      "source": "frontend/app/pages/settings/departments.vue"
+    },
+    {
+      "id": "QA-SCREEN-038",
+      "path": "/settings/emiratisation",
+      "account": "A.admin",
+      "source": "frontend/app/pages/settings/emiratisation.vue"
+    },
+    {
+      "id": "QA-SCREEN-039",
+      "path": "/settings/job-titles",
+      "account": "A.admin",
+      "source": "frontend/app/pages/settings/job-titles.vue"
+    },
+    {
+      "id": "QA-SCREEN-040",
+      "path": "/settings/leave-policies",
+      "account": "A.admin",
+      "source": "frontend/app/pages/settings/leave-policies.vue"
+    },
+    {
+      "id": "QA-SCREEN-041",
+      "path": "/settings/mohre-wps",
+      "account": "A.admin",
+      "source": "frontend/app/pages/settings/mohre-wps.vue"
+    },
+    {
+      "id": "QA-SCREEN-042",
+      "path": "/settings/payroll-policies",
+      "account": "A.admin",
+      "source": "frontend/app/pages/settings/payroll-policies.vue"
+    },
+    {
+      "id": "QA-SCREEN-043",
+      "path": "/settings/public-holidays",
+      "account": "A.admin",
+      "source": "frontend/app/pages/settings/public-holidays.vue"
+    },
+    {
+      "id": "QA-SCREEN-044",
+      "path": "/temporary-workers",
+      "account": "A.admin",
+      "source": "frontend/app/pages/temporary-workers/index.vue"
+    }
+  ],
+  "api": [
+    {
+      "id": "QA-API-001",
+      "path": "/dashboard",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-002",
+      "path": "/organization-scope",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-003",
+      "path": "/company",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-004",
+      "path": "/employees",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-005",
+      "path": "/branches",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-006",
+      "path": "/departments",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-007",
+      "path": "/job-titles",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-008",
+      "path": "/onboarding-templates",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-009",
+      "path": "/onboarding-cases",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-010",
+      "path": "/documents",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-011",
+      "path": "/attendance-records",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-012",
+      "path": "/attendance-correction-requests",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-013",
+      "path": "/leave-types",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-014",
+      "path": "/leave-balances",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-015",
+      "path": "/leave-calendar?month=2026-12",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-016",
+      "path": "/leave-requests",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-017",
+      "path": "/salary-components",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-018",
+      "path": "/employee-salary-components",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-019",
+      "path": "/payroll-periods",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-020",
+      "path": "/wps-payroll-batches",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-021",
+      "path": "/mohre-establishments",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-022",
+      "path": "/wps-settings",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-023",
+      "path": "/wps-compliance",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-024",
+      "path": "/compliance/legal-rules",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-025",
+      "path": "/compliance/settings",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-026",
+      "path": "/compliance/emiratisation",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-027",
+      "path": "/compliance/reports",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-028",
+      "path": "/public-holidays",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-029",
+      "path": "/audit-logs",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-030",
+      "path": "/employee-terminations",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-031",
+      "path": "/temporary-workers",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    },
+    {
+      "id": "QA-API-032",
+      "path": "/billing/current",
+      "account": "A.admin",
+      "source": "backend/routes/api.php"
+    }
+  ]
+}

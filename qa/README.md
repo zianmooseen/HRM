@@ -94,3 +94,7 @@ Open `reports/qa/index.html` from the repository root for links to the summary, 
 ## HRM-003 compensation regression
 
 `npm run qa -- --grep HRM-003 --project chromium` runs the employee compensation UI/API regressions with independent PostgreSQL client databases. `backend/tests/Feature/EmployeeCompensationAuthorizationTest.php` covers null/zero/nested payload denials, authorized writes, branch/department restrictions, rehire, component assignment and response redaction. See `docs/defects/hrm-003.md` for root causes, commands, results and deployment considerations. No locking behavior is changed by this authorization fix.
+
+## HRM-020 payroll contention
+
+Run `php vendor/bin/phpunit -c phpunit.postgres.xml --filter='PayrollRunConcurrencyTest|PayrollRunSafetyTest|PostgresWorkflowConcurrencyTest.*PAY-026'` from `backend/`. The guarded PostgreSQL test launches two and five independent HTTP-kernel processes, holds the winner while contenders finish, and checks 200/409 responses, slip/item/audit counts, independent tenant databases and different periods. `PayrollRunSafetyTest` covers rollback, retry and stale-state validation. Rerun the related browser workflow with `npm run qa -- --grep E2E-001 --project chromium` from `qa/`. See `docs/defects/hrm-020.md`.

@@ -35,7 +35,8 @@ $result = $manager->run($client, function () use ($app, $f, $folder, $number, $m
     $arrived = false;
     $table = match ($mode) {
         'correction' => 'attendance_correction_requests',
-        'payroll', 'employee' => 'employees',
+        'payroll' => 'payroll_periods',
+        'employee' => 'employees',
         default => 'leave_requests',
     };
     DB::listen(function (QueryExecuted $query) use (&$arrived, $folder, $number, $table, $mode) {

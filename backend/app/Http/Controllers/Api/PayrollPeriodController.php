@@ -7,8 +7,8 @@ use App\Http\Requests\Payroll\StorePayrollPeriodRequest;
 use App\Http\Resources\PayrollPeriodResource;
 use App\Http\Resources\PayslipResource;
 use App\Models\EmployeeTermination;
-use App\Models\PayrollPeriod;
 use App\Models\MohreEstablishment;
+use App\Models\PayrollPeriod;
 use App\Models\WpsProvider;
 use App\Services\Audit\AuditLogger;
 use App\Services\Auth\CompanyAccess;
@@ -27,8 +27,7 @@ class PayrollPeriodController extends Controller
         private readonly AuditLogger $audit,
         private readonly PayrollRunService $payroll,
         private readonly WpsComplianceService $wpsCompliance,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -88,9 +87,9 @@ class PayrollPeriodController extends Controller
         $this->ensureOwned($payrollPeriod, $company->id);
         abort_unless($payrollPeriod->status !== 'approved', 422, 'Approved payroll periods cannot be rerun.');
 
-        $before = $payrollPeriod->toArray();
-        $count = $this->payroll->run($payrollPeriod->load('company'));
-        $this->audit->log($request, 'payroll_period.run', $payrollPeriod, $before, $payrollPeriod->fresh()->toArray());
+        $count = $this->payroll->run($payrollPeriod, function (PayrollPeriod $lockedPeriod, array $before) use ($request): void {
+            $this->audit->log($request, 'payroll_period.run', $lockedPeriod, $before, $lockedPeriod->fresh()->toArray());
+        });
 
         return $this->success('Payroll run completed.', [
             'payroll_period' => new PayrollPeriodResource($payrollPeriod->fresh()->loadCount('payslips')),
@@ -102,20 +101,24 @@ class PayrollPeriodController extends Controller
     {
         $company = $this->company($request, 'payroll.approve');
         $this->ensureOwned($payrollPeriod, $company->id);
-        abort_unless($payrollPeriod->status === 'processed', 422, 'Only processed payroll periods can be approved.');
+        $payrollPeriod->getConnection()->transaction(function () use ($request, $payrollPeriod): void {
+            $payrollPeriod = $payrollPeriod->newQuery()->whereKey($payrollPeriod->id)->lockForUpdate()->firstOrFail();
+            abort_unless($payrollPeriod->status === 'processed', 422, 'Only processed payroll periods can be approved.');
 
-        // Feature flow step 3: approval locks the payroll period and marks generated payslips approved.
-        $before = $payrollPeriod->toArray();
-        $payrollPeriod->update([
-            'status' => 'approved',
-            'approved_by' => $request->user()->id,
-            'approved_at' => now(),
-            'locked_at' => now(),
-            'locked_by' => $request->user()->id,
-        ]);
-        $payrollPeriod->payslips()->update(['status' => 'approved']);
-        $this->markIncludedTerminationsPaid($request, $payrollPeriod);
-        $this->audit->log($request, 'payroll_period.approved', $payrollPeriod, $before, $payrollPeriod->fresh()->toArray());
+            // Feature flow step 3: approval locks the payroll period and marks generated payslips approved.
+            $before = $payrollPeriod->toArray();
+            $payrollPeriod->update([
+                'status' => 'approved',
+                'approved_by' => $request->user()->id,
+                'approved_at' => now(),
+                'locked_at' => now(),
+                'locked_by' => $request->user()->id,
+            ]);
+            $payrollPeriod->payslips()->update(['status' => 'approved']);
+            $this->markIncludedTerminationsPaid($request, $payrollPeriod);
+            $this->audit->log($request, 'payroll_period.approved', $payrollPeriod, $before, $payrollPeriod->fresh()->toArray());
+
+        });
 
         return $this->success('Payroll period approved.', [
             'payroll_period' => new PayrollPeriodResource($payrollPeriod->fresh()->loadCount('payslips')),

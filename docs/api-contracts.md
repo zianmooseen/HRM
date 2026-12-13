@@ -873,3 +873,7 @@ Payroll prorates basic salary and recurring components to employed dates using t
 Unauthorized compensation submissions return the standard 403 authorization envelope before any employee/service-period creation. Clients without compensation permission must omit salary keys entirely. Existing employee update/rehire salary writes and employee API/audit salary visibility now enforce organizational scope as well as permission.
 
 Authenticated-user responses add optional `compensation_scopes`: an array of existing payroll grants containing `scope`, `company_id`, `branch_id` and `department_id`. Frontend controls use these grants; server authorization remains authoritative. Existing response envelopes and permission names are unchanged.
+
+### HRM-020: payroll generation contention
+
+`POST /payroll-periods/{id}/run` now locks and revalidates the period on the active client database before replacing payslips. An overlapping PostgreSQL generation lock returns HTTP 409 with `{"success":false,"message":"Payroll generation is already in progress. Retry after it completes."}`. Unlocked draft/processed periods still support legitimate later regeneration (200); approved/locked periods remain ineligible (422). Each successful generation records its run audit inside the same transaction. A failed run rolls back the previous slip replacement, generated items, status and audit changes. Approval also uses the period row lock.

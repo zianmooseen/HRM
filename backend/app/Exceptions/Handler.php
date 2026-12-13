@@ -58,6 +58,10 @@ class Handler extends ExceptionHandler
                 ], 404);
             }
 
+            if ($e instanceof HttpExceptionInterface && $e->getStatusCode() === 409) {
+                return response()->json(['success' => false, 'message' => $e->getMessage()], 409);
+            }
+
             if ($e instanceof HttpExceptionInterface && $e->getStatusCode() === 403) {
                 return response()->json([
                     'success' => false,

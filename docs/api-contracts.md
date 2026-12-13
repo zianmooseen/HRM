@@ -877,3 +877,7 @@ Authenticated-user responses add optional `compensation_scopes`: an array of exi
 ### HRM-020: payroll generation contention
 
 `POST /payroll-periods/{id}/run` now locks and revalidates the period on the active client database before replacing payslips. An overlapping PostgreSQL generation lock returns HTTP 409 with `{"success":false,"message":"Payroll generation is already in progress. Retry after it completes."}`. Unlocked draft/processed periods still support legitimate later regeneration (200); approved/locked periods remain ineligible (422). Each successful generation records its run audit inside the same transaction. A failed run rolls back the previous slip replacement, generated items, status and audit changes. Approval also uses the period row lock.
+
+### HRM-010: atomic leave approval and rejection
+
+`POST /leave-requests/{id}/approve` and `/reject` lock the employee, reload/lock the request on the active client database, then revalidate permissions, company/employee scope and pending status. A completed competing transition returns the existing 422 business response without changing balances, pay rows, status events or audits. Balance reservation/consumption/release, sick-pay calculation, the decision event and audit commit or roll back together. Lock order is employee, request, then ascending balance years; entitlement and reservation writers share the employee lock. Cancellation is not currently exposed as an endpoint.

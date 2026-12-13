@@ -98,3 +98,7 @@ Open `reports/qa/index.html` from the repository root for links to the summary, 
 ## HRM-020 payroll contention
 
 Run `php vendor/bin/phpunit -c phpunit.postgres.xml --filter='PayrollRunConcurrencyTest|PayrollRunSafetyTest|PostgresWorkflowConcurrencyTest.*PAY-026'` from `backend/`. The guarded PostgreSQL test launches two and five independent HTTP-kernel processes, holds the winner while contenders finish, and checks 200/409 responses, slip/item/audit counts, independent tenant databases and different periods. `PayrollRunSafetyTest` covers rollback, retry and stale-state validation. Rerun the related browser workflow with `npm run qa -- --grep E2E-001 --project chromium` from `qa/`. See `docs/defects/hrm-020.md`.
+
+## HRM-010 leave decision races
+
+From `backend/`, run `php vendor/bin/phpunit -c phpunit.postgres.xml --filter='LeaveTransitionConcurrencyTest|LeaveTransitionRollbackTest|PostgresLeaveConcurrencyTest'`. Independent PostgreSQL HTTP-kernel processes cover double approval, approval/rejection, shared entitlement and single sick-pay persistence. The rollback test fails the final audit and then retries. From `qa/`, run `npm run qa -- --grep HRM-010 --project chromium` for the supplemental PHP-FPM browser scenario. See `docs/defects/hrm-010.md` for lock order, unchanged entitlement semantics and unsupported cancellation.

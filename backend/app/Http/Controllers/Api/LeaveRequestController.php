@@ -125,12 +125,8 @@ class LeaveRequestController extends Controller
 
     public function approve(ApproveLeaveRequestRequest $request, LeaveRequest $leaveRequest): JsonResponse
     {
-        $company = $this->company($request, 'leave.approve');
-        $this->ensureOwned($leaveRequest, $company->id);
-        abort_unless($leaveRequest->employee && $this->access->canAccessEmployee($request->user(), $leaveRequest->employee, 'leave.approve'), 404, 'Leave request not found.');
-        abort_unless($leaveRequest->status === 'pending', 422, 'Only pending leave requests can be approved.');
-
-        DB::transaction(function () use ($request, $leaveRequest): void {
+        $leaveRequest->getConnection()->transaction(function () use ($request, $leaveRequest): void {
+            $leaveRequest = $this->lockedPendingRequest($request, $leaveRequest, 'leave.approve');
             // Feature flow step 2: approval moves reserved days into used days for payroll/reporting.
             $before = $leaveRequest->toArray();
             $availableDays = $this->balances->availableDaysBeforeApproval($leaveRequest);
@@ -181,12 +177,8 @@ class LeaveRequestController extends Controller
 
     public function reject(RejectLeaveRequestRequest $request, LeaveRequest $leaveRequest): JsonResponse
     {
-        $company = $this->company($request, 'leave.reject');
-        $this->ensureOwned($leaveRequest, $company->id);
-        abort_unless($leaveRequest->employee && $this->access->canAccessEmployee($request->user(), $leaveRequest->employee, 'leave.reject'), 404, 'Leave request not found.');
-        abort_unless($leaveRequest->status === 'pending', 422, 'Only pending leave requests can be rejected.');
-
-        DB::transaction(function () use ($request, $leaveRequest): void {
+        $leaveRequest->getConnection()->transaction(function () use ($request, $leaveRequest): void {
+            $leaveRequest = $this->lockedPendingRequest($request, $leaveRequest, 'leave.reject');
             // Feature flow step 3: rejection releases pending balance and stores the reason.
             $before = $leaveRequest->toArray();
             $leaveRequest->update([
@@ -204,6 +196,22 @@ class LeaveRequestController extends Controller
         return $this->success('Leave request rejected.', [
             'leave_request' => new LeaveRequestResource($leaveRequest->fresh()->load(['employee', 'leaveType', 'statusEvents'])),
         ]);
+    }
+
+    private function lockedPendingRequest(Request $request, LeaveRequest $leave, string $permission): LeaveRequest
+    {
+        // Match submission and entitlement writers: employee, request, then balance years.
+        $request->user()->load('roles.permissions');
+        $company = $this->company($request, $permission);
+        Employee::whereKey($leave->employee_id)->where('company_id', $company->id)->lockForUpdate()->firstOrFail();
+        $locked = $leave->newQuery()->whereKey($leave->id)->lockForUpdate()->firstOrFail();
+        $this->ensureOwned($locked, $company->id);
+        $request->user()->load('roles.permissions');
+        $this->access->ensurePermission($request->user(), $permission);
+        abort_unless($locked->employee && $this->access->canAccessEmployee($request->user(), $locked->employee, $permission), 404, 'Leave request not found.');
+        abort_unless($locked->status === 'pending', 422, 'Only pending leave requests can be decided.');
+
+        return $locked;
     }
 
     private function recordStatusEvent(LeaveRequest $leaveRequest, string $status, ?int $actorUserId, ?string $note = null): void

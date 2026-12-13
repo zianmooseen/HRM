@@ -23,7 +23,7 @@ class RemainingSecurityStoryTest extends StoryTestCase
     public function test_employee_salary_updates_require_salary_authority_not_just_profile_edit(): void
     {
         $this->signIn('hr_manager');
-        $response = $this->putJson('/api/employees/'.$this->employee->id, $this->employeePayload(['employee_code' => 'FIXTURE', 'status' => 'active', 'basic_salary' => 1]));
+        $response = $this->putJson('/api/employees/'.$this->employee->id, $this->employeePayload(['version' => $this->employee->fresh()->version, 'employee_code' => 'FIXTURE', 'status' => 'active', 'basic_salary' => 1]));
         $this->assertContains($response->status(), [403, 422], 'Profile-edit permission must not authorize salary changes');
         $this->assertEquals(9000, $this->employee->fresh()->basic_salary);
     }

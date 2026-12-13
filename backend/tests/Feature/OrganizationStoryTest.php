@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Company;
+use App\Models\Employee;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\StoryTestCase;
 
@@ -46,7 +47,7 @@ class OrganizationStoryTest extends StoryTestCase
         $id = $this->postJson('/api/employees', $payload)->assertCreated()->json('data.employee.id');
         $this->postJson('/api/employees', $payload)->assertUnprocessable();
         $this->getJson('/api/employees?search='.urlencode('عائشة'))->assertOk()->assertJsonCount(1, 'data.employees')->assertJsonPath('data.employees.0.id', $id);
-        $this->putJson('/api/employees/'.$id, [...$payload, 'phone' => '+971500000000'])->assertOk();
+        $this->putJson('/api/employees/'.$id, [...$payload, 'version' => Employee::findOrFail($id)->version, 'phone' => '+971500000000'])->assertOk();
         $this->assertDatabaseHas('audit_logs', ['action' => 'employee.updated', 'auditable_id' => $id]);
         $this->deleteJson('/api/employees/'.$id)->assertOk();
         $this->getJson('/api/employees/'.$id)->assertNotFound();

@@ -8,6 +8,7 @@ export interface ApiSuccess<T> {
 }
 
 export interface ApiFailure {
+  code?: string
   success: false
   message: string
   errors?: Record<string, string[]>

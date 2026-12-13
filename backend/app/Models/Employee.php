@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Exceptions\EmployeeVersionConflict;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,6 +13,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Employee extends Model
 {
     use SoftDeletes;
+
+    protected $attributes = ['version' => 1];
 
     protected $fillable = [
         'company_id',
@@ -54,6 +58,7 @@ class Employee extends Model
     ];
 
     protected $casts = [
+        'version' => 'integer',
         'is_uae_citizen' => 'boolean',
         'is_skilled_worker' => 'boolean',
         'date_of_birth' => 'date',
@@ -65,6 +70,45 @@ class Employee extends Model
         'monthly_salary' => 'decimal:2',
         'bank_iban' => 'encrypted',
     ];
+
+    protected function performUpdate(Builder $query)
+    {
+        if ($this->fireModelEvent('updating') === false) {
+            return false;
+        }
+        if ($this->usesTimestamps()) {
+            $this->updateTimestamps();
+        }
+        $expected = (int) $this->getRawOriginal('version');
+        $dirty = $this->getDirtyForUpdate();
+        // Even a no-op editor save must verify and advance the expected revision.
+        $dirty['version'] = $expected + 1;
+        $updated = $this->setKeysForSaveQuery($query)->where('version', $expected)->update($dirty);
+        if ($updated !== 1) {
+            throw new EmployeeVersionConflict;
+        }
+        $this->setAttribute('version', $expected + 1);
+        $this->syncChanges();
+        $this->fireModelEvent('updated', false);
+
+        return true;
+    }
+
+    protected function runSoftDelete()
+    {
+        $expected = (int) $this->getRawOriginal('version');
+        $time = $this->freshTimestamp();
+        $columns = [$this->getDeletedAtColumn() => $this->fromDateTime($time), 'version' => $expected + 1];
+        if ($this->usesTimestamps() && $this->getUpdatedAtColumn()) {
+            $columns[$this->getUpdatedAtColumn()] = $this->fromDateTime($time);
+        }
+        if ($this->setKeysForSaveQuery($this->newModelQuery())->where('version', $expected)->update($columns) !== 1) {
+            throw new EmployeeVersionConflict;
+        }
+        $this->forceFill($columns);
+        $this->syncOriginalAttributes(array_keys($columns));
+        $this->fireModelEvent('trashed', false);
+    }
 
     public function company(): BelongsTo
     {

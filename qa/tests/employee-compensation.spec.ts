@@ -13,7 +13,7 @@ test('HRM-003 authorized salary creation UI and existing updates', async ({ page
   const employee = (await response.json()).data.employee;
   expect(employee.basic_salary).toBe('0.00');
   expect(employee.monthly_salary).toBe('12000.00');
-  const update = await api(context, 'A.admin', '/employees/' + employee.id, 'PUT', { ...data, basic_salary: 9000 });
+  const update = await api(context, 'A.admin', '/employees/' + employee.id, 'PUT', { ...data, version: employee.version, basic_salary: 9000 });
   expect(update.status()).toBe(200);
   expect((await update.json()).data.employee.basic_salary).toBe('9000.00');
 });

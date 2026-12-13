@@ -18,7 +18,7 @@ class QaAuthorizationWorkflowTest extends StoryTestCase
     public function test_valid_manager_relationship_is_persisted(): void
     {
         $manager = Employee::create(['company_id' => $this->company->id, 'employee_code' => 'QA-MGR', 'first_name' => 'QA', 'last_name' => 'Manager', 'display_name' => 'QA Manager', 'status' => 'active']);
-        $this->putJson('/api/employees/'.$this->employee->id, $this->employeePayload(['employee_code' => $this->employee->employee_code, 'manager_employee_id' => $manager->id]))->assertOk();
+        $this->putJson('/api/employees/'.$this->employee->id, $this->employeePayload(['version' => $this->employee->fresh()->version, 'employee_code' => $this->employee->employee_code, 'manager_employee_id' => $manager->id]))->assertOk();
         $this->assertSame($manager->id, $this->employee->fresh()->manager_employee_id);
     }
 
@@ -77,7 +77,7 @@ class QaAuthorizationWorkflowTest extends StoryTestCase
     {
         $user = $this->signIn('employee', 'self');
         $this->employee->update(['user_id' => $user->id, 'status' => 'onboarding']);
-        $this->putJson('/api/employees/'.$this->employee->id, $this->employeePayload(['status' => 'onboarding', 'basic_salary' => '99000.00']))->assertForbidden();
+        $this->putJson('/api/employees/'.$this->employee->id, $this->employeePayload(['version' => $this->employee->fresh()->version, 'status' => 'onboarding', 'basic_salary' => '99000.00']))->assertForbidden();
         $this->assertSame('9000.00', $this->employee->fresh()->basic_salary);
     }
 
@@ -93,7 +93,7 @@ class QaAuthorizationWorkflowTest extends StoryTestCase
     public function test_employee_crud_audit_captures_actor_target_action_and_timestamp(): void
     {
         $id = $this->postJson('/api/employees', $this->employeePayload())->assertCreated()->json('data.employee.id');
-        $this->putJson('/api/employees/'.$id, $this->employeePayload(['phone' => 'QA phone']))->assertOk();
+        $this->putJson('/api/employees/'.$id, $this->employeePayload(['version' => Employee::findOrFail($id)->version, 'phone' => 'QA phone']))->assertOk();
         $this->deleteJson('/api/employees/'.$id)->assertOk();
         $logs = AuditLog::where('auditable_type', Employee::class)->where('auditable_id', $id)->orderBy('id')->get();
         $this->assertSame(['employee.created', 'employee.updated', 'employee.deleted'], $logs->pluck('action')->all());

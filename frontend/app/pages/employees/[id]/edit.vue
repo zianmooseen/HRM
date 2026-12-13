@@ -169,9 +169,14 @@
         WPS person ID
         <input v-model="form.wps_person_id">
       </label>
-      <p v-if="error" class="error">{{ error }}</p>
+      <p v-if="error" class="error" role="alert">{{ error }}</p>
+      <button v-if="conflict" type="button" :disabled="saving" @click="reloadLatest">Reload latest information</button>
+      <details v-if="conflictDraft">
+        <summary>Your unsaved draft</summary>
+        <textarea :value="conflictDraft" readonly aria-label="Your unsaved draft" />
+      </details>
       <div class="button-row">
-        <button type="submit" :disabled="saving">{{ saving ? 'Saving...' : 'Save employee' }}</button>
+        <button type="submit" :disabled="saving || conflict">{{ saving ? 'Saving...' : 'Save employee' }}</button>
         <button type="button" class="secondary" :disabled="saving" @click="cancel">Cancel</button>
       </div>
     </form>
@@ -188,6 +193,8 @@ const auth = useAuthStore()
 const saving = ref(false)
 const loaded = ref(false)
 const error = ref('')
+const conflict = ref(false)
+const conflictDraft = ref('')
 const branches = ref<Array<{ id: number, name: string }>>([])
 const departments = ref<Array<{ id: number, name: string }>>([])
 const jobTitles = ref<Array<{ id: number, title: string }>>([])
@@ -218,6 +225,19 @@ onMounted(async () => {
   loaded.value = true
 })
 
+async function reloadLatest() {
+  saving.value = true
+  try {
+    const response = await api.get<{ employee: any }>(`/employees/${route.params.id}`)
+    for (const key of Object.keys(form)) Reflect.deleteProperty(form, key)
+    Object.assign(form, response.data.employee)
+    conflict.value = false
+    error.value = ''
+  } catch (err) {
+    error.value = apiErrorMessage(err, 'Unable to reload employee.')
+  } finally { saving.value = false }
+}
+
 async function submit() {
   saving.value = true
   error.value = ''
@@ -232,6 +252,10 @@ async function submit() {
     await api.put(`/employees/${route.params.id}`, payload)
     await router.push(`/employees/${route.params.id}`)
   } catch (err) {
+    if (err && typeof err === 'object' && 'code' in err && err.code === 'employee_version_conflict') {
+      conflict.value = true
+      conflictDraft.value = JSON.stringify(form, null, 2)
+    }
     error.value = apiErrorMessage(err, 'Unable to save employee. ')
   } finally {
     saving.value = false

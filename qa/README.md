@@ -106,3 +106,7 @@ From `backend/`, run `php vendor/bin/phpunit -c phpunit.postgres.xml --filter='L
 ## HRM-019 attendance correction races
 
 From `backend/`, run `php vendor/bin/phpunit -c phpunit.postgres.xml --filter='CorrectionTransitionConcurrencyTest|CorrectionTransitionRollbackTest|AttendanceCorrectionWorkflowTest|PostgresWorkflowConcurrencyTest.*COR-008'`. Independent PostgreSQL workers cover approve/approve, approve/reject, legacy shared attendance records and missing-record creation. Rollback tests fail after attendance save and after decision update. From `qa/`, run `npm run qa -- --grep HRM-019 --project chromium` for the supplemental PHP-FPM browser test. See `docs/defects/hrm-019.md` for existing unique-index, deleted-entry, scope and deployment behavior.
+
+## HRM-021 employee lost updates
+
+Run `php vendor/bin/phpunit -c phpunit.postgres.xml --filter='EmployeeVersionTest|PostgresWorkflowConcurrencyTest.*INT-006'` from `backend/`. Two independent PostgreSQL HTTP-kernel workers submit the same captured version. All employee update clients must supply `version`; there is no omitted-token fallback. From `qa/`, run `npm run qa -- --grep HRM-021 --project chromium` for stale-form preservation/reload verification. Apply the tenant version migration before using the new backend. See `docs/defects/hrm-021.md`.

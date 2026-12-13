@@ -24,7 +24,7 @@ test('EMP-003 @regression duplicate employee code rejected once',async({context}
 test('EMP-007 @regression allowed contact update round trips',async({context},info)=>{
  const data=draft();await note(info,['Create unique draft','PUT phone on exact ID','Read and compare unchanged employee code plus new phone']);
  const r=await api(context,'A.admin','/employees','POST',data);expect(r.status()).toBe(201);const id=(await r.json()).data.employee.id;
- try{expect((await api(context,'A.admin','/employees/'+id,'PUT',{...data,phone:'QA-ALLOWED'})).status()).toBe(200);const e=(await (await api(context,'A.admin','/employees/'+id)).json()).data.employee;expect(e.phone).toBe('QA-ALLOWED');expect(e.employee_code).toBe(data.employee_code);}finally{await api(context,'A.admin','/employees/'+id,'DELETE');}
+ try{expect((await api(context,'A.admin','/employees/'+id,'PUT',{...data,version:(await r.json()).data.employee.version,phone:'QA-ALLOWED'})).status()).toBe(200);const e=(await (await api(context,'A.admin','/employees/'+id)).json()).data.employee;expect(e.phone).toBe('QA-ALLOWED');expect(e.employee_code).toBe(data.employee_code);}finally{await api(context,'A.admin','/employees/'+id,'DELETE');}
 });
 test('EMP-015 @regression Arabic search is scoped',async({context},info)=>{
  await note(info,['GET /api/employees?search=أحمد اختبار A','Verify exact Arabic text and company ID']);
@@ -35,8 +35,8 @@ test('ORG-007 @regression circular reporting hierarchy is rejected',async({conte
  await note(info,['Create draft employees X and Y','Set X.manager=Y','Attempt Y.manager=X','Expect 422 and unchanged Y.manager']);
  const x=draft(),y=draft();const xr=await api(context,'A.admin','/employees','POST',x),yr=await api(context,'A.admin','/employees','POST',y);
  expect(xr.status()).toBe(201);expect(yr.status()).toBe(201);const xid=(await xr.json()).data.employee.id,yid=(await yr.json()).data.employee.id;
- try{expect((await api(context,'A.admin','/employees/'+xid,'PUT',{...x,manager_employee_id:yid})).status()).toBe(200);
- const bad=await api(context,'A.admin','/employees/'+yid,'PUT',{...y,manager_employee_id:xid});expect(bad.status()).toBe(422);expect((await (await api(context,'A.admin','/employees/'+yid)).json()).data.employee.manager_employee_id).toBeNull();}
+ try{expect((await api(context,'A.admin','/employees/'+xid,'PUT',{...x,version:(await xr.json()).data.employee.version,manager_employee_id:yid})).status()).toBe(200);
+ const bad=await api(context,'A.admin','/employees/'+yid,'PUT',{...y,version:(await yr.json()).data.employee.version,manager_employee_id:xid});expect(bad.status()).toBe(422);expect((await (await api(context,'A.admin','/employees/'+yid)).json()).data.employee.manager_employee_id).toBeNull();}
  finally{await api(context,'A.admin','/employees/'+xid,'DELETE');await api(context,'A.admin','/employees/'+yid,'DELETE');}
 });
 test.describe('salary create permission',()=>{

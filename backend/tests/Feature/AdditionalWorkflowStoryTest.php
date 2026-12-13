@@ -17,7 +17,7 @@ class AdditionalWorkflowStoryTest extends StoryTestCase
 {
     public function test_authorized_salary_change_persists_and_is_audited(): void
     {
-        $this->putJson('/api/employees/'.$this->employee->id, $this->employeePayload(['employee_code' => 'FIXTURE', 'status' => 'active', 'basic_salary' => 10000]))->assertOk();
+        $this->putJson('/api/employees/'.$this->employee->id, $this->employeePayload(['version' => $this->employee->fresh()->version, 'employee_code' => 'FIXTURE', 'status' => 'active', 'basic_salary' => 10000]))->assertOk();
         $this->assertEquals(10000, $this->employee->fresh()->basic_salary);
         $this->assertDatabaseHas('audit_logs', ['action' => 'employee.updated', 'company_id' => $this->company->id, 'actor_user_id' => $this->actor->id]);
     }

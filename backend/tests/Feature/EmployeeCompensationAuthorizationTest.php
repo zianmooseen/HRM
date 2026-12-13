@@ -19,7 +19,7 @@ class EmployeeCompensationAuthorizationTest extends StoryTestCase
     {
         $id = $this->postJson('/api/employees', $this->employeePayload(['basic_salary' => 0, 'monthly_salary' => 12000]))
             ->assertCreated()->assertJsonPath('data.employee.basic_salary', '0.00')->json('data.employee.id');
-        $this->putJson('/api/employees/'.$id, $this->employeePayload(['basic_salary' => 9000, 'monthly_salary' => 13000]))->assertOk();
+        $this->putJson('/api/employees/'.$id, $this->employeePayload(['version' => Employee::findOrFail($id)->version, 'basic_salary' => 9000, 'monthly_salary' => 13000]))->assertOk();
         $this->assertDatabaseHas('employees', ['id' => $id, 'basic_salary' => 9000, 'monthly_salary' => 13000]);
     }
 
@@ -60,7 +60,7 @@ class EmployeeCompensationAuthorizationTest extends StoryTestCase
     public function test_unauthorized_update_cannot_clear_zero_or_wrap_salary(array $extra): void
     {
         $this->signIn('hr_manager');
-        $this->putJson('/api/employees/'.$this->employee->id, $this->employeePayload(['employee_code' => 'FIXTURE', ...$extra]))->assertForbidden();
+        $this->putJson('/api/employees/'.$this->employee->id, $this->employeePayload(['version' => $this->employee->fresh()->version, 'employee_code' => 'FIXTURE', ...$extra]))->assertForbidden();
         $this->assertSame('9000.00', $this->employee->fresh()->basic_salary);
     }
 
@@ -74,7 +74,7 @@ class EmployeeCompensationAuthorizationTest extends StoryTestCase
         $this->postJson('/api/employees', $this->employeePayload(['employee_code' => 'OUT', 'branch_id' => $other->id, 'basic_salary' => 9000]))->assertForbidden();
         $this->employee->update(['branch_id' => $other->id]);
         $this->getJson('/api/employees/'.$this->employee->id)->assertOk()->assertJsonMissingPath('data.employee.basic_salary');
-        $this->putJson('/api/employees/'.$this->employee->id, $this->employeePayload(['employee_code' => 'FIXTURE', 'basic_salary' => 10000]))->assertForbidden();
+        $this->putJson('/api/employees/'.$this->employee->id, $this->employeePayload(['version' => $this->employee->fresh()->version, 'employee_code' => 'FIXTURE', 'basic_salary' => 10000]))->assertForbidden();
         $this->signIn('hr_manager');
         $this->grant(['payroll.run'], 'department', ['department_id' => $department->id]);
         $this->postJson('/api/employees', $this->employeePayload(['employee_code' => 'DEPT', 'department_id' => $department->id, 'basic_salary' => 9000]))->assertCreated();

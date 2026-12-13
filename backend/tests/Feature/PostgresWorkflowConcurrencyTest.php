@@ -47,7 +47,7 @@ class PostgresWorkflowConcurrencyTest extends TestCase
                 return ['mode' => $mode, 'client_id' => $a['client_id'], 'actor_id' => $actor->id, 'correction_id' => $correction->id,
                     'period_id' => $period->id, 'employee_payload' => ['employee_code' => $employee->employee_code,
                         'first_name' => $employee->first_name, 'last_name' => $employee->last_name, 'status' => 'active',
-                        'updated_at' => $employee->updated_at->toISOString()]];
+                        'version' => $employee->version]];
             });
             file_put_contents($folder.'/fixture.json', json_encode($ids, JSON_THROW_ON_ERROR));
             chmod($folder.'/fixture.json', 0600);

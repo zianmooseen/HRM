@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Exceptions\EmployeeVersionConflict;
 use App\Http\Controllers\Api\Concerns\RespondsWithApiEnvelope;
 use App\Http\Requests\Employee\StoreEmployeeRequest;
 use App\Http\Requests\Employee\UpdateEmployeeRequest;
@@ -136,6 +137,10 @@ class EmployeeController extends Controller
         abort_unless($this->access->canAccessEmployee($request->user(), $employee, 'employees.update'), 404, 'Employee not found.');
 
         $data = $this->validated($request, $company->id);
+        if ((int) $data['version'] !== (int) $employee->version) {
+            throw new EmployeeVersionConflict;
+        }
+        unset($data['version']);
         if (($data['manager_employee_id'] ?? null) === $employee->id) {
             throw ValidationException::withMessages(['manager_employee_id' => ['Employee cannot report to themselves.']]);
         }
@@ -147,14 +152,19 @@ class EmployeeController extends Controller
             abort_unless($this->access->canAccessEmployee($request->user(), $employee, 'payroll.run')
                 && $this->access->canAccessEmployee($request->user(), $target, 'payroll.run'), 403);
         }
-        $before = $employee->toArray();
-        $employee->update([
-            ...$data,
-            'display_name' => ($data['display_name'] ?? null) ?: trim($data['first_name'].' '.$data['last_name']),
-            'updated_by' => $request->user()->id,
-        ]);
+        $employee->getConnection()->transaction(function () use ($request, $employee, $data): void {
+            $before = $employee->toArray();
+            // Force a conditional revision check even when all editable fields are unchanged.
+            $employee->version = (int) $employee->getRawOriginal('version') + 1;
+            $employee->update([
+                ...$data,
+                'display_name' => ($data['display_name'] ?? null) ?: trim($data['first_name'].' '.$data['last_name']),
+                'updated_by' => $request->user()->id,
+            ]);
 
-        $this->audit->log($request, 'employee.updated', $employee, $before, $employee->fresh()->toArray());
+            $this->audit->log($request, 'employee.updated', $employee, $before, $employee->fresh()->toArray());
+
+        });
 
         return $this->success('Employee updated.', [
             'employee' => new EmployeeResource($employee->fresh()->load(['branch', 'department', 'jobTitle', 'manager', 'governmentProfile'])),

@@ -2,9 +2,12 @@
 
 namespace App\Services\Payroll;
 
+use App\Models\CompanyComplianceSetting;
 use App\Models\Employee;
 use App\Models\LeavePayCalculationItem;
+use App\Models\LeaveRequest;
 use App\Models\PayrollPeriod;
+use Carbon\CarbonImmutable;
 
 class PayrollCalculator
 {
@@ -15,16 +18,41 @@ class PayrollCalculator
         $totalDeductions = 0.0;
         $basicSalary = (float) ($employee->basic_salary ?? 0);
 
-        if ($employee->status === 'active' && $basicSalary > 0) {
-            // Feature flow step 1: active employees receive normal recurring salary in payroll.
+        $start = CarbonImmutable::parse($period->period_start)->startOfDay();
+        $end = CarbonImmutable::parse($period->period_end)->startOfDay();
+        $employmentStart = $employee->hire_date ? CarbonImmutable::parse($employee->hire_date)->max($start) : $start;
+        $terminationDate = $employee->terminations()->where('status', '!=', 'cancelled')->whereDate('termination_date', '>=', $employmentStart)->min('last_working_date');
+        $employmentEnd = $terminationDate ? CarbonImmutable::parse($terminationDate)->min($end) : $end;
+        if ($employee->status === 'terminated' && ! $terminationDate && $employee->contract_end_date) {
+            $employmentEnd = CarbonImmutable::parse($employee->contract_end_date)->min($end);
+        }
+        $policy = CompanyComplianceSetting::where('company_id', $employee->company_id)->value('payroll_day_divisor') ?: 'calendar_30';
+        $fraction = 0.0;
+        if ($employmentStart->lte($employmentEnd) && in_array($employee->status, ['active', 'on_leave', 'terminated'], true)) {
+            $month = $start->startOfMonth();
+            while ($month->lte($end)) {
+                $windowStart = $employmentStart->max($month);
+                $windowEnd = $employmentEnd->min($month->endOfMonth()->startOfDay());
+                if ($windowStart->lte($windowEnd)) {
+                    $divisor = $this->dayDivisor($month, $policy);
+                    $days = $this->paidDays($windowStart, $windowEnd, $policy);
+                    $fraction += $windowStart->equalTo($month) && $windowEnd->equalTo($month->endOfMonth()->startOfDay())
+                        ? 1.0 : min(1.0, $days / $divisor);
+                }
+                $month = $month->addMonth();
+            }
+        }
+
+        if ($fraction > 0 && $basicSalary > 0) {
+            // Feature flow step 1: salary follows the employed window, including the final partial month.
             $items[] = [
                 'salary_component_id' => null,
                 'label' => 'Basic Salary',
                 'type' => 'earning',
-                'amount' => $basicSalary,
+                'amount' => round($basicSalary * $fraction, 2),
                 'metadata_json' => ['source' => 'employees.basic_salary'],
             ];
-            $grossPay += $basicSalary;
+            $grossPay += round($basicSalary * $fraction, 2);
         }
 
         $employee->salaryComponents()
@@ -33,15 +61,19 @@ class PayrollCalculator
             ->whereDate('effective_from', '<=', $period->period_end)
             ->where(fn ($query) => $query->whereNull('effective_to')->orWhereDate('effective_to', '>=', $period->period_start))
             ->get()
-            ->each(function ($assignment) use (&$items, &$grossPay, &$totalDeductions): void {
+            ->each(function ($assignment) use (&$items, &$grossPay, &$totalDeductions, $fraction, $start, $end): void {
                 $component = $assignment->salaryComponent;
 
-                if (! $component || $component->status !== 'active' || ! $component->is_recurring) {
+                if (! $component || $component->status !== 'active' || $fraction <= 0) {
+                    return;
+                }
+
+                if (! $component->is_recurring && ! CarbonImmutable::parse($assignment->effective_from)->betweenIncluded($start, $end)) {
                     return;
                 }
 
                 $type = $component->type === 'deduction' ? 'deduction' : 'earning';
-                $amount = (float) $assignment->amount;
+                $amount = round((float) $assignment->amount * ($component->is_recurring ? $fraction : 1), 2);
 
                 $items[] = [
                     'salary_component_id' => $component->id,
@@ -61,6 +93,26 @@ class PayrollCalculator
                     $grossPay += $amount;
                 }
             });
+
+        // Unpaid leave is deducted only for employed dates in this payroll period.
+        $unpaidLeaves = LeaveRequest::where('company_id', $employee->company_id)->where('employee_id', $employee->id)
+            ->where('status', 'approved')->whereHas('leaveType', fn ($query) => $query->where('paid_type', 'unpaid'))
+            ->whereDate('start_date', '<=', $employmentEnd)->whereDate('end_date', '>=', $employmentStart)->get();
+        foreach ($unpaidLeaves as $leave) {
+            $date = CarbonImmutable::parse($leave->start_date)->max($employmentStart);
+            $last = CarbonImmutable::parse($leave->end_date)->min($employmentEnd);
+            $amount = 0.0;
+            while ($date->lte($last)) {
+                if ($policy !== 'working_days' || ! $date->isWeekend()) {
+                    $amount += (float) ($employee->monthly_salary ?? $basicSalary) / $this->dayDivisor($date, $policy);
+                }
+                $date = $date->addDay();
+            }
+            $amount = round($amount, 2);
+            $items[] = ['salary_component_id' => null, 'label' => 'Unpaid leave deduction', 'type' => 'deduction',
+                'amount' => $amount, 'metadata_json' => ['source' => 'leave_requests', 'leave_request_id' => $leave->id, 'payroll_day_divisor' => $policy]];
+            $totalDeductions += $amount;
+        }
 
         $leaveItems = LeavePayCalculationItem::query()
             ->where('company_id', $employee->company_id)
@@ -138,8 +190,34 @@ class PayrollCalculator
                 'employee_id' => $employee->id,
                 'period_start' => $period->period_start->toDateString(),
                 'period_end' => $period->period_end->toDateString(),
+                'payroll_day_divisor' => $policy,
+                'employment_start' => $employmentStart->toDateString(),
+                'employment_end' => $employmentEnd->toDateString(),
+                'salary_fraction' => $fraction,
                 'items' => $items,
             ],
         ];
+    }
+
+    private function dayDivisor(CarbonImmutable $date, string $policy): int
+    {
+        return match ($policy) {
+            'actual_calendar_days' => $date->daysInMonth,
+            'working_days' => $this->paidDays($date->startOfMonth(), $date->endOfMonth()->startOfDay(), $policy),
+            default => 30,
+        };
+    }
+
+    private function paidDays(CarbonImmutable $start, CarbonImmutable $end, string $policy): int
+    {
+        $days = 0;
+        while ($start->lte($end)) {
+            if ($policy !== 'working_days' || ! $start->isWeekend()) {
+                $days++;
+            }
+            $start = $start->addDay();
+        }
+
+        return $days;
     }
 }

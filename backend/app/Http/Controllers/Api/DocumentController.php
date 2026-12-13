@@ -12,6 +12,7 @@ use App\Services\Auth\CompanyAccess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -58,23 +59,32 @@ class DocumentController extends Controller
             $disk
         );
 
-        // Feature flow step 1: uploaded files are private by default and referenced through a document row.
-        $document = Document::query()->create([
-            'company_id' => $company->id,
-            'employee_id' => $employee->id,
-            'document_type' => $data['document_type'],
-            'title' => ($data['title'] ?? null) ?: (string) str($data['document_type'])->replace('_', ' ')->title(),
-            'original_file_name' => $file->getClientOriginalName(),
-            'disk' => $disk,
-            'path' => $path,
-            'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
-            'size_bytes' => $file->getSize() ?: 0,
-            'issue_date' => $data['issue_date'] ?? null,
-            'expiry_date' => $data['expiry_date'] ?? null,
-            'uploaded_by' => $request->user()->id,
-        ]);
+        try {
+            $document = DB::transaction(function () use ($request, $company, $employee, $data, $file, $disk, $path) {
+                // Feature flow step 1: uploaded files are private by default and referenced through a document row.
+                $document = Document::query()->create([
+                    'company_id' => $company->id,
+                    'employee_id' => $employee->id,
+                    'document_type' => $data['document_type'],
+                    'title' => ($data['title'] ?? null) ?: (string) str($data['document_type'])->replace('_', ' ')->title(),
+                    'original_file_name' => $file->getClientOriginalName(),
+                    'disk' => $disk,
+                    'path' => $path,
+                    'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
+                    'size_bytes' => $file->getSize() ?: 0,
+                    'issue_date' => $data['issue_date'] ?? null,
+                    'expiry_date' => $data['expiry_date'] ?? null,
+                    'uploaded_by' => $request->user()->id,
+                ]);
 
-        $this->audit->log($request, 'document.uploaded', $document, null, $document->toArray());
+                $this->audit->log($request, 'document.uploaded', $document, null, $document->toArray());
+
+                return $document;
+            });
+        } catch (\Throwable $exception) {
+            Storage::disk($disk)->delete($path);
+            throw $exception;
+        }
 
         return $this->success('Document uploaded.', [
             'document' => new DocumentResource($document),

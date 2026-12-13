@@ -14,15 +14,14 @@ use App\Services\Audit\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class PlatformBillingController extends Controller
 {
     use RespondsWithApiEnvelope;
 
-    public function __construct(private readonly AuditLogger $audit)
-    {
-    }
+    public function __construct(private readonly AuditLogger $audit) {}
 
     public function plans(Request $request): JsonResponse
     {
@@ -50,10 +49,15 @@ class PlatformBillingController extends Controller
             'status' => ['required', 'in:active,inactive'],
         ]);
 
-        $plan = SubscriptionPlan::query()->create([
-            ...$data,
-            'features_json' => $data['features'] ?? [],
-        ]);
+        $plan = DB::transaction(function () use ($request, $data) {
+            $plan = SubscriptionPlan::query()->create([
+                ...$data,
+                'features_json' => $data['features'] ?? [],
+            ]);
+            $this->audit->log($request, 'subscription_plan.created', $plan, null, $plan->toArray());
+
+            return $plan;
+        });
 
         return $this->success('Subscription plan created.', [
             'subscription_plan' => new SubscriptionPlanResource($plan),

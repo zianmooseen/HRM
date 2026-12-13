@@ -856,3 +856,12 @@ New authenticated read endpoints:
 YTD sums approved statements by their scheduled `pay_date` in the requested year through today in the company time zone. It is a payroll summary, not evidence of bank payment. Without a year, the backend uses the current company-local year. Current compensation is the recorded basic/monthly salary; no benefits-based total compensation estimate is fabricated.
 
 The directory is intentionally a limited colleague contact view; employees do not gain the `employees.view`, salary-view or payroll administration permissions. Existing generic profile responses still hide salary unless authorized. Identification Documents reuses the authorized document workflow, filtered to passports, visas, labour cards and Emirates IDs. Document lists require a linked profile for employee-only accounts, and the personal document UI always requests the signed-in employee's records.
+
+
+### Deployment regression fixes (December 2026)
+
+Leave listing, detail, approval and rejection enforce the assigned role's company, branch, department or self scope for the specific permission. Overlapping pending or approved leave returns 422 before a second balance reservation. Rejected requests do not block resubmission. Attendance corrections reject duplicate pending requests for the same employee/date and reject a linked attendance record with a different date.
+
+Document upload rolls back metadata/audit writes and deletes the uploaded object if persistence fails. Subscription-plan creation records an audit event in the same database transaction.
+
+Payroll prorates basic salary and recurring components to employed dates using the configured day divisor; a complete calendar month receives a complete monthly salary. Approved unpaid leave is deducted for dates within the employment/payroll window. Nonrecurring assignments are included only in the period containing their effective start date. Sick leave uses recorded monthly wage, falling back to basic salary when monthly wage is absent.

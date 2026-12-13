@@ -5,6 +5,7 @@ namespace App\Services\Auth;
 use App\Models\Company;
 use App\Models\Employee;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 
 class CompanyAccess
 {
@@ -61,6 +62,34 @@ class CompanyAccess
                 'self' => (int) $employee->user_id === (int) $user->id,
                 default => false,
             };
+        });
+    }
+
+    public function scopeEmployees(Builder $query, User $user, string $permission): void
+    {
+        $user->loadMissing('roles.permissions');
+        $query->where(function ($scopes) use ($user, $permission): void {
+            $scopes->whereRaw('1 = 0');
+            foreach ($user->roles as $role) {
+                if (! $role->permissions->contains('slug', $permission)) {
+                    continue;
+                }
+                $scopes->orWhere(function ($scope) use ($role, $user): void {
+                    if ($role->slug === 'super_admin' && $role->pivot->scope === 'global') {
+                        $scope->whereRaw('1 = 1');
+
+                        return;
+                    }
+                    $scope->where('employees.company_id', $role->pivot->company_id);
+                    match ($role->pivot->scope) {
+                        'company' => null,
+                        'branch' => $scope->where('employees.branch_id', $role->pivot->branch_id)->whereNotNull('employees.branch_id'),
+                        'department' => $scope->where('employees.department_id', $role->pivot->department_id)->whereNotNull('employees.department_id'),
+                        'self' => $scope->where('employees.user_id', $user->id),
+                        default => $scope->whereRaw('1 = 0'),
+                    };
+                });
+            }
         });
     }
 

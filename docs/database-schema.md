@@ -92,3 +92,7 @@ The central database includes `client_login_identifiers` (client ID, local user 
 Each client receives the HRM schema from `backend/database/migrations/client`, including local users and access-control tables. Platform identity, directory, provisioning, billing, audit and WPS provider catalog tables are installed separately from `backend/database/migrations/platform`. Client databases contain no subscription or invoice tables; billing models explicitly use the central connection. `tenant_identity` stores the immutable owning client UUID and initialization timestamp. `users.platform_user_id` is a nullable unique reference to a platform support actor; it intentionally has no cross-database foreign key and is not mass-assignable. Client company IDs mirror the central directory's globally unique company IDs. The platform directory and billing are not part of a client's rollback boundary.
 
 See [client database operations](client-databases.md) for provisioning, schema updates, backup boundaries and restore steps.
+
+### Emiratisation target correction
+
+`emiratisation_rules.cumulative_target_percent` is nullable and distinct from annual/semiannual growth. The 2026 UAE large-establishment default is 10%; explicitly configured legacy fixtures without a cumulative target retain their growth-based calculation. Client migration `2026_12_13_000000_add_emiratisation_cumulative_target` updates matching defaults and preserves historical snapshots and custom contribution rates.

@@ -34,21 +34,21 @@ class EmiratisationComplianceTest extends TestCase
             ->assertJsonPath('data.snapshot.total_active_workers', 100)
             ->assertJsonPath('data.snapshot.total_skilled_workers', 100)
             ->assertJsonPath('data.snapshot.total_skilled_uae_citizens', 1)
-            ->assertJsonPath('data.snapshot.required_uae_citizens', 2)
-            ->assertJsonPath('data.snapshot.missing_uae_citizens', 1)
-            ->assertJsonPath('data.snapshot.estimated_contribution_amount', 96000)
+            ->assertJsonPath('data.snapshot.required_uae_citizens', 10)
+            ->assertJsonPath('data.snapshot.missing_uae_citizens', 9)
+            ->assertJsonPath('data.snapshot.estimated_contribution_amount', 1080000)
             ->assertJsonPath('data.snapshot.compliance_status', 'non_compliant');
 
         $this->postJson('/api/compliance/emiratisation/snapshot')
             ->assertCreated()
-            ->assertJsonPath('data.snapshot.required_uae_citizens', 2)
-            ->assertJsonPath('data.snapshot.missing_uae_citizens', 1);
+            ->assertJsonPath('data.snapshot.required_uae_citizens', 10)
+            ->assertJsonPath('data.snapshot.missing_uae_citizens', 9);
 
         $this->assertDatabaseHas('emiratisation_snapshots', [
             'company_id' => $company->id,
             'total_active_workers' => 100,
-            'required_uae_citizens' => 2,
-            'missing_uae_citizens' => 1,
+            'required_uae_citizens' => 10,
+            'missing_uae_citizens' => 9,
             'compliance_status' => 'non_compliant',
         ]);
         $this->assertDatabaseHas('audit_logs', [

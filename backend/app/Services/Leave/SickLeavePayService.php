@@ -23,10 +23,10 @@ class SickLeavePayService
         abort_unless($leaveRequest->leaveType?->code === 'sick_leave', 422, 'Only sick leave requests can use sick leave pay calculation.');
 
         $employee = $leaveRequest->employee;
-        $basicSalary = (float) ($employee->basic_salary ?? 0);
+        $monthlyWage = (float) ($employee->monthly_salary ?? $employee->basic_salary ?? 0);
 
-        if ($basicSalary <= 0) {
-            throw ValidationException::withMessages(['employee_id' => ['Employee basic salary is required for sick leave pay calculation.']]);
+        if ($monthlyWage <= 0) {
+            throw ValidationException::withMessages(['employee_id' => ['Employee monthly wage is required for sick leave pay calculation.']]);
         }
 
         $ruleValues = $this->rules->values($leaveRequest->start_date->toDateString());
@@ -40,7 +40,7 @@ class SickLeavePayService
             'medical_document_required' => $ruleValues['sick_leave.medical_report_required'] ?? true,
             'notification_days' => $ruleValues['sick_leave.notification_days'] ?? 3,
             'paid_sick_leave_during_probation' => false,
-            'calculation_basis' => 'basic_salary_'.$divisorPolicy,
+            'calculation_basis' => 'full_wage_'.$divisorPolicy,
         ];
 
         // Feature flow step 1: prior approved sick leave in the same year consumes the UAE pay tiers.
@@ -56,7 +56,7 @@ class SickLeavePayService
         $result = $this->calculator->calculate([
             'requested_days' => (float) $leaveRequest->working_days,
             'previously_used_days' => (float) $previouslyUsedDays,
-            'daily_wage' => $basicSalary / $dailyWageDivisor,
+            'daily_wage' => $monthlyWage / $dailyWageDivisor,
             'is_in_probation' => $employee->probation_end_date && $employee->probation_end_date->gte($leaveRequest->start_date),
             'has_medical_document' => (bool) $leaveRequest->medical_certificate_document_id,
         ], $rules);

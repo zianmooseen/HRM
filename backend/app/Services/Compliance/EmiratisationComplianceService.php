@@ -27,7 +27,7 @@ class EmiratisationComplianceService
 
         // Feature flow step 1: large companies are measured against skilled-worker growth obligations.
         if ($category === 'large_50_plus') {
-            $growthPercent = (float) ($rule['annual_growth_percent'] ?? 2);
+            $growthPercent = (float) ($rule['cumulative_target_percent'] ?? $rule['annual_growth_percent'] ?? 2);
             $required = (int) ceil($totalSkilledWorkers * ($growthPercent / 100));
 
             return $this->result($employeeCounts, $required, $totalSkilledCitizens, $rule);

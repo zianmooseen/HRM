@@ -14,6 +14,7 @@ class EmiratisationRule extends Model
         'max_employee_count',
         'sector_codes_json',
         'annual_growth_percent',
+        'cumulative_target_percent',
         'semi_annual_growth_percent',
         'required_uae_citizens',
         'contribution_amount_per_missing_citizen',
@@ -26,6 +27,7 @@ class EmiratisationRule extends Model
     protected $casts = [
         'sector_codes_json' => 'array',
         'annual_growth_percent' => 'decimal:2',
+        'cumulative_target_percent' => 'decimal:2',
         'semi_annual_growth_percent' => 'decimal:2',
         'contribution_amount_per_missing_citizen' => 'decimal:2',
         'effective_from' => 'date',

@@ -14,15 +14,14 @@ use App\Services\Auth\CompanyAccess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class AttendanceCorrectionRequestController extends Controller
 {
     use RespondsWithApiEnvelope;
 
-    public function __construct(private readonly CompanyAccess $access, private readonly AuditLogger $audit)
-    {
-    }
+    public function __construct(private readonly CompanyAccess $access, private readonly AuditLogger $audit) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -31,6 +30,7 @@ class AttendanceCorrectionRequestController extends Controller
 
         $corrections = AttendanceCorrectionRequest::query()
             ->with(['employee', 'attendanceRecord'])
+            ->whereHas('employee', fn ($query) => $this->access->scopeEmployees($query, $request->user(), 'attendance.view'))
             ->where('company_id', $company->id)
             ->when($selfEmployeeId, fn ($query, $employeeId) => $query->where('employee_id', $employeeId))
             ->when($request->query('employee_id') && ! $selfEmployeeId, fn ($query, $employeeId) => $query->where('employee_id', $employeeId))
@@ -66,25 +66,36 @@ class AttendanceCorrectionRequestController extends Controller
             abort_unless((int) $selfEmployeeId === (int) $employee->id, 403, 'You are not authorized to perform this action.');
         }
 
-        $attendanceRecord = $this->attendanceRecordForRequest($company->id, $employee->id, $data);
+        abort_unless($this->access->canAccessEmployee($request->user(), $employee, 'attendance.view'), 403);
 
-        // Feature flow step 1: corrections start as pending requests and do not mutate attendance until approval.
-        $correction = AttendanceCorrectionRequest::query()->create([
-            'company_id' => $company->id,
-            'employee_id' => $employee->id,
-            'attendance_record_id' => $attendanceRecord?->id,
-            'date' => $data['date'],
-            'correction_type' => $data['correction_type'],
-            'requested_check_in' => $data['requested_check_in'] ?? null,
-            'requested_check_out' => $data['requested_check_out'] ?? null,
-            'requested_break_minutes' => $data['requested_break_minutes'] ?? 0,
-            'requested_status' => $data['requested_status'],
-            'reason' => $data['reason'],
-            'status' => 'pending',
-            'requested_by' => $request->user()->id,
-        ]);
+        $correction = DB::transaction(function () use ($request, $company, $employee, $data) {
+            Employee::whereKey($employee->id)->lockForUpdate()->firstOrFail();
+            if (AttendanceCorrectionRequest::where('company_id', $company->id)->where('employee_id', $employee->id)
+                ->whereDate('date', $data['date'])->where('status', 'pending')->exists()) {
+                throw ValidationException::withMessages(['date' => ['A pending correction already exists for this employee and date.']]);
+            }
+            $attendanceRecord = $this->attendanceRecordForRequest($company->id, $employee->id, $data);
 
-        $this->audit->log($request, 'attendance_correction.submitted', $correction, null, $correction->toArray());
+            // Feature flow step 1: corrections start as pending requests and do not mutate attendance until approval.
+            $correction = AttendanceCorrectionRequest::query()->create([
+                'company_id' => $company->id,
+                'employee_id' => $employee->id,
+                'attendance_record_id' => $attendanceRecord?->id,
+                'date' => $data['date'],
+                'correction_type' => $data['correction_type'],
+                'requested_check_in' => $data['requested_check_in'] ?? null,
+                'requested_check_out' => $data['requested_check_out'] ?? null,
+                'requested_break_minutes' => $data['requested_break_minutes'] ?? 0,
+                'requested_status' => $data['requested_status'],
+                'reason' => $data['reason'],
+                'status' => 'pending',
+                'requested_by' => $request->user()->id,
+            ]);
+
+            $this->audit->log($request, 'attendance_correction.submitted', $correction, null, $correction->toArray());
+
+            return $correction;
+        });
 
         return $this->success('Attendance correction request submitted.', [
             'attendance_correction_request' => new AttendanceCorrectionRequestResource($correction->load(['employee', 'attendanceRecord'])),
@@ -95,6 +106,7 @@ class AttendanceCorrectionRequestController extends Controller
     {
         $company = $this->company($request, 'attendance.approve');
         $this->ensureOwned($correction, $company->id);
+        abort_unless($correction->employee && $this->access->canAccessEmployee($request->user(), $correction->employee, 'attendance.approve'), 404);
 
         abort_unless($correction->status === 'pending', 422, 'Only pending correction requests can be approved.');
 
@@ -119,6 +131,7 @@ class AttendanceCorrectionRequestController extends Controller
     {
         $company = $this->company($request, 'attendance.approve');
         $this->ensureOwned($correction, $company->id);
+        abort_unless($correction->employee && $this->access->canAccessEmployee($request->user(), $correction->employee, 'attendance.approve'), 404);
 
         abort_unless($correction->status === 'pending', 422, 'Only pending correction requests can be rejected.');
 
@@ -184,6 +197,7 @@ class AttendanceCorrectionRequestController extends Controller
         if ($data['attendance_record_id'] ?? null) {
             $record = AttendanceRecord::query()
                 ->whereKey($data['attendance_record_id'])
+                ->whereDate('date', $data['date'])
                 ->where('company_id', $companyId)
                 ->where('employee_id', $employeeId)
                 ->first();

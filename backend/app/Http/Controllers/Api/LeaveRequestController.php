@@ -43,6 +43,7 @@ class LeaveRequestController extends Controller
 
         $leaveRequests = $company->leaveRequests()
             ->with(['employee', 'leaveType', 'statusEvents'])
+            ->whereHas('employee', fn ($query) => $this->access->scopeEmployees($query, $request->user(), 'leave.view'))
             ->when($selfEmployeeId, fn ($query, $employeeId) => $query->where('employee_id', $employeeId))
             ->when($request->query('employee_id'), fn ($query, $employeeId) => $query->where('employee_id', $employeeId))
             ->when($request->query('status'), fn ($query, $status) => $query->where('status', $status))
@@ -62,11 +63,19 @@ class LeaveRequestController extends Controller
         $this->ensureSelfEmployee($request, (int) $data['employee_id']);
         $employee = $this->ensureEmployeeOwned((int) $data['employee_id'], $company->id);
         $this->ensureLeaveAllowedForEmployee($employee, $data['start_date'], $data['end_date']);
+        abort_unless($this->access->canAccessEmployee($request->user(), $employee, 'leave.create'), 403);
         $leaveType = $this->ensureLeaveTypeVisible((int) $data['leave_type_id'], $company->id);
         $this->ensureMedicalCertificateOwned($data, $company->id);
         $days = $this->dayCalculator->calculate($data['start_date'], $data['end_date'], $company, $employee, $leaveType);
 
         $leaveRequest = DB::transaction(function () use ($request, $company, $data, $days): LeaveRequest {
+            // Serialize requests for the employee before reserving any balance.
+            Employee::whereKey($data['employee_id'])->lockForUpdate()->firstOrFail();
+            if (LeaveRequest::where('company_id', $company->id)->where('employee_id', $data['employee_id'])
+                ->whereIn('status', ['pending', 'approved'])->whereDate('start_date', '<=', $data['end_date'])
+                ->whereDate('end_date', '>=', $data['start_date'])->exists()) {
+                throw ValidationException::withMessages(['start_date' => ['Leave overlaps an existing pending or approved request.']]);
+            }
             // Feature flow step 1: submitted leave starts as pending and immediately reserves balance days.
             $leaveRequest = $company->leaveRequests()->create([
                 ...$data,
@@ -93,6 +102,7 @@ class LeaveRequestController extends Controller
         $data = $request->validated();
         $this->ensureSelfEmployee($request, (int) $data['employee_id']);
         $employee = $this->ensureEmployeeOwned((int) $data['employee_id'], $company->id);
+        abort_unless($this->access->canAccessEmployee($request->user(), $employee, 'leave.view'), 404);
         $this->ensureLeaveAllowedForEmployee($employee, $data['start_date'], $data['end_date']);
         $leaveType = $this->ensureLeaveTypeVisible((int) $data['leave_type_id'], $company->id);
 
@@ -106,6 +116,7 @@ class LeaveRequestController extends Controller
         $company = $this->company($request, 'leave.view');
         $this->ensureOwned($leaveRequest, $company->id);
         $this->ensureSelfEmployee($request, $leaveRequest->employee_id);
+        abort_unless($leaveRequest->employee && $this->access->canAccessEmployee($request->user(), $leaveRequest->employee, 'leave.view'), 404, 'Leave request not found.');
 
         return $this->success('Leave request retrieved.', [
             'leave_request' => new LeaveRequestResource($leaveRequest->load(['employee', 'leaveType', 'payCalculationItems', 'statusEvents'])),
@@ -116,6 +127,7 @@ class LeaveRequestController extends Controller
     {
         $company = $this->company($request, 'leave.approve');
         $this->ensureOwned($leaveRequest, $company->id);
+        abort_unless($leaveRequest->employee && $this->access->canAccessEmployee($request->user(), $leaveRequest->employee, 'leave.approve'), 404, 'Leave request not found.');
         abort_unless($leaveRequest->status === 'pending', 422, 'Only pending leave requests can be approved.');
 
         DB::transaction(function () use ($request, $leaveRequest): void {
@@ -159,6 +171,7 @@ class LeaveRequestController extends Controller
         $company = $this->company($request, 'leave.view');
         $this->ensureOwned($leaveRequest, $company->id);
         $this->ensureSelfEmployee($request, $leaveRequest->employee_id);
+        abort_unless($leaveRequest->employee && $this->access->canAccessEmployee($request->user(), $leaveRequest->employee, 'leave.view'), 404, 'Leave request not found.');
 
         return $this->success('Sick leave pay calculated.', [
             'calculation' => $this->sickLeavePay->calculate($leaveRequest),
@@ -170,6 +183,7 @@ class LeaveRequestController extends Controller
     {
         $company = $this->company($request, 'leave.reject');
         $this->ensureOwned($leaveRequest, $company->id);
+        abort_unless($leaveRequest->employee && $this->access->canAccessEmployee($request->user(), $leaveRequest->employee, 'leave.reject'), 404, 'Leave request not found.');
         abort_unless($leaveRequest->status === 'pending', 422, 'Only pending leave requests can be rejected.');
 
         DB::transaction(function () use ($request, $leaveRequest): void {

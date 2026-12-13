@@ -201,9 +201,10 @@ class PayrollFoundationTest extends TestCase
             'company_id' => $company->id,
             'payroll_period_id' => $periodId,
             'employee_id' => $employee->id,
-            'gross_pay' => 9250,
+            // Includes 20 employed days at AED 300, plus AED 9,250 settlement earnings.
+            'gross_pay' => 15250,
             'total_deductions' => 750,
-            'net_pay' => 8500,
+            'net_pay' => 14500,
         ]);
         $this->assertDatabaseHas('payslip_items', [
             'label' => 'End-of-service gratuity',

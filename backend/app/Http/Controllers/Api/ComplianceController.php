@@ -239,6 +239,7 @@ class ComplianceController extends Controller
             'max_employee_count' => $rule->max_employee_count,
             'sector_codes_json' => $rule->sector_codes_json,
             'annual_growth_percent' => $rule->annual_growth_percent,
+            'cumulative_target_percent' => $rule->cumulative_target_percent,
             'semi_annual_growth_percent' => $rule->semi_annual_growth_percent,
             'required_uae_citizens' => $rule->required_uae_citizens,
             'contribution_amount_per_missing_citizen' => $rule->contribution_amount_per_missing_citizen,

@@ -5,9 +5,9 @@ namespace Tests\Feature;
 use App\Models\Company;
 use App\Models\CompanyComplianceSetting;
 use App\Models\Employee;
-use App\Models\LegalRuleSet;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
+use App\Models\LegalRuleSet;
 use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\LeaveTypeSeeder;
@@ -189,7 +189,7 @@ class SickLeavePayCalculationTest extends TestCase
         $this->postJson("/api/leave-requests/{$request->id}/approve")
             ->assertOk()
             ->assertJsonPath('data.leave_request.pay_calculation_items.0.daily_wage', '321.43')
-            ->assertJsonPath('data.leave_request.pay_calculation_items.0.calculation_basis', 'basic_salary_actual_calendar_days');
+            ->assertJsonPath('data.leave_request.pay_calculation_items.0.calculation_basis', 'full_wage_actual_calendar_days');
     }
 
     private function companyAdmin(): array

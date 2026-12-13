@@ -881,3 +881,7 @@ Authenticated-user responses add optional `compensation_scopes`: an array of exi
 ### HRM-010: atomic leave approval and rejection
 
 `POST /leave-requests/{id}/approve` and `/reject` lock the employee, reload/lock the request on the active client database, then revalidate permissions, company/employee scope and pending status. A completed competing transition returns the existing 422 business response without changing balances, pay rows, status events or audits. Balance reservation/consumption/release, sick-pay calculation, the decision event and audit commit or roll back together. Lock order is employee, request, then ascending balance years; entitlement and reservation writers share the employee lock. Cancellation is not currently exposed as an endpoint.
+
+### HRM-019: atomic attendance correction decisions
+
+Approval/rejection of `/attendance-correction-requests/{id}` now re-fetches and locks the correction on its tenant connection, with company/permission/employee-scope and pending-state validation. Lock order is employee, correction, attendance. Attendance mutation/creation, correction decision and their audits commit or roll back together. A repeated/competing decision on the same correction returns the existing 422 business response. Linked attendance company, employee and date are revalidated at approval; deleted logical entries return 422 without recreation or resurrection. The original duplicate-submission and date checks remain. Employee-filtered lists now use the requested employee ID rather than its boolean truth value.

@@ -102,3 +102,7 @@ Run `php vendor/bin/phpunit -c phpunit.postgres.xml --filter='PayrollRunConcurre
 ## HRM-010 leave decision races
 
 From `backend/`, run `php vendor/bin/phpunit -c phpunit.postgres.xml --filter='LeaveTransitionConcurrencyTest|LeaveTransitionRollbackTest|PostgresLeaveConcurrencyTest'`. Independent PostgreSQL HTTP-kernel processes cover double approval, approval/rejection, shared entitlement and single sick-pay persistence. The rollback test fails the final audit and then retries. From `qa/`, run `npm run qa -- --grep HRM-010 --project chromium` for the supplemental PHP-FPM browser scenario. See `docs/defects/hrm-010.md` for lock order, unchanged entitlement semantics and unsupported cancellation.
+
+## HRM-019 attendance correction races
+
+From `backend/`, run `php vendor/bin/phpunit -c phpunit.postgres.xml --filter='CorrectionTransitionConcurrencyTest|CorrectionTransitionRollbackTest|AttendanceCorrectionWorkflowTest|PostgresWorkflowConcurrencyTest.*COR-008'`. Independent PostgreSQL workers cover approve/approve, approve/reject, legacy shared attendance records and missing-record creation. Rollback tests fail after attendance save and after decision update. From `qa/`, run `npm run qa -- --grep HRM-019 --project chromium` for the supplemental PHP-FPM browser test. See `docs/defects/hrm-019.md` for existing unique-index, deleted-entry, scope and deployment behavior.

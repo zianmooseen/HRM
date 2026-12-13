@@ -33,7 +33,7 @@ class AttendanceCorrectionRequestController extends Controller
             ->whereHas('employee', fn ($query) => $this->access->scopeEmployees($query, $request->user(), 'attendance.view'))
             ->where('company_id', $company->id)
             ->when($selfEmployeeId, fn ($query, $employeeId) => $query->where('employee_id', $employeeId))
-            ->when($request->query('employee_id') && ! $selfEmployeeId, fn ($query, $employeeId) => $query->where('employee_id', $employeeId))
+            ->when($request->query('employee_id') && ! $selfEmployeeId, fn ($query) => $query->where('employee_id', $request->query('employee_id')))
             ->when($request->query('status'), fn ($query, $status) => $query->where('status', $status))
             ->orderByDesc('created_at')
             ->orderByDesc('id')
@@ -104,23 +104,21 @@ class AttendanceCorrectionRequestController extends Controller
 
     public function approve(Request $request, AttendanceCorrectionRequest $correction): JsonResponse
     {
-        $company = $this->company($request, 'attendance.approve');
-        $this->ensureOwned($correction, $company->id);
-        abort_unless($correction->employee && $this->access->canAccessEmployee($request->user(), $correction->employee, 'attendance.approve'), 404);
+        $correction->getConnection()->transaction(function () use ($request, $correction): void {
+            $correction = $this->lockedPendingCorrection($request, $correction);
+            $beforeCorrection = $correction->toArray();
+            $record = $this->applyCorrection($request, $correction);
 
-        abort_unless($correction->status === 'pending', 422, 'Only pending correction requests can be approved.');
+            $correction->update([
+                'attendance_record_id' => $record->id,
+                'status' => 'approved',
+                'approved_by' => $request->user()->id,
+                'approved_at' => now(),
+            ]);
 
-        $beforeCorrection = $correction->toArray();
-        $record = $this->applyCorrection($request, $correction);
+            $this->audit->log($request, 'attendance_correction.approved', $correction, $beforeCorrection, $correction->fresh()->toArray());
 
-        $correction->update([
-            'attendance_record_id' => $record->id,
-            'status' => 'approved',
-            'approved_by' => $request->user()->id,
-            'approved_at' => now(),
-        ]);
-
-        $this->audit->log($request, 'attendance_correction.approved', $correction, $beforeCorrection, $correction->fresh()->toArray());
+        });
 
         return $this->success('Attendance correction request approved.', [
             'attendance_correction_request' => new AttendanceCorrectionRequestResource($correction->fresh()->load(['employee', 'attendanceRecord'])),
@@ -129,39 +127,48 @@ class AttendanceCorrectionRequestController extends Controller
 
     public function reject(RejectAttendanceCorrectionRequest $request, AttendanceCorrectionRequest $correction): JsonResponse
     {
-        $company = $this->company($request, 'attendance.approve');
-        $this->ensureOwned($correction, $company->id);
-        abort_unless($correction->employee && $this->access->canAccessEmployee($request->user(), $correction->employee, 'attendance.approve'), 404);
+        $correction->getConnection()->transaction(function () use ($request, $correction): void {
+            $correction = $this->lockedPendingCorrection($request, $correction);
+            $before = $correction->toArray();
+            $correction->update([
+                'status' => 'rejected',
+                'rejected_by' => $request->user()->id,
+                'rejected_at' => now(),
+                'rejection_reason' => $request->validated('rejection_reason'),
+            ]);
 
-        abort_unless($correction->status === 'pending', 422, 'Only pending correction requests can be rejected.');
+            $this->audit->log($request, 'attendance_correction.rejected', $correction, $before, $correction->fresh()->toArray());
 
-        $before = $correction->toArray();
-        $correction->update([
-            'status' => 'rejected',
-            'rejected_by' => $request->user()->id,
-            'rejected_at' => now(),
-            'rejection_reason' => $request->validated('rejection_reason'),
-        ]);
-
-        $this->audit->log($request, 'attendance_correction.rejected', $correction, $before, $correction->fresh()->toArray());
+        });
 
         return $this->success('Attendance correction request rejected.', [
             'attendance_correction_request' => new AttendanceCorrectionRequestResource($correction->fresh()->load(['employee', 'attendanceRecord'])),
         ]);
     }
 
+    private function lockedPendingCorrection(Request $request, AttendanceCorrectionRequest $correction): AttendanceCorrectionRequest
+    {
+        $request->user()->load('roles.permissions');
+        $company = $this->company($request, 'attendance.approve');
+        // Same order as submissions: employee, correction, then attendance.
+        Employee::whereKey($correction->employee_id)->where('company_id', $company->id)->lockForUpdate()->firstOrFail();
+        $locked = $correction->newQuery()->whereKey($correction->id)->lockForUpdate()->firstOrFail();
+        $this->ensureOwned($locked, $company->id);
+        $request->user()->load('roles.permissions');
+        $this->access->ensurePermission($request->user(), 'attendance.approve');
+        abort_unless($locked->employee && $this->access->canAccessEmployee($request->user(), $locked->employee, 'attendance.approve'), 404);
+        abort_unless($locked->status === 'pending', 422, 'Only pending correction requests can be decided.');
+
+        return $locked;
+    }
+
     private function applyCorrection(Request $request, AttendanceCorrectionRequest $correction): AttendanceRecord
     {
-        $record = $correction->attendanceRecord;
+        $record = $this->attendanceRecordForRequest($correction->company_id, $correction->employee_id, [
+            'attendance_record_id' => $correction->attendance_record_id,
+            'date' => $correction->date->toDateString(),
+        ], true);
         $action = 'attendance.updated';
-
-        if (! $record) {
-            $record = AttendanceRecord::query()
-                ->where('company_id', $correction->company_id)
-                ->where('employee_id', $correction->employee_id)
-                ->whereDate('date', $correction->date)
-                ->first();
-        }
 
         $before = $record?->toArray();
 
@@ -192,7 +199,7 @@ class AttendanceCorrectionRequestController extends Controller
         return $record;
     }
 
-    private function attendanceRecordForRequest(int $companyId, int $employeeId, array $data): ?AttendanceRecord
+    private function attendanceRecordForRequest(int $companyId, int $employeeId, array $data, bool $lock = false): ?AttendanceRecord
     {
         if ($data['attendance_record_id'] ?? null) {
             $record = AttendanceRecord::query()
@@ -200,18 +207,23 @@ class AttendanceCorrectionRequestController extends Controller
                 ->whereDate('date', $data['date'])
                 ->where('company_id', $companyId)
                 ->where('employee_id', $employeeId)
+                ->when($lock, fn ($query) => $query->withTrashed()->lockForUpdate())
                 ->first();
 
-            abort_unless($record, 422, 'Selected attendance record is invalid.');
+            abort_unless($record && ! $record->trashed(), 422, 'Selected attendance record is invalid or deleted.');
 
             return $record;
         }
 
-        return AttendanceRecord::query()
+        $record = AttendanceRecord::query()
             ->where('company_id', $companyId)
             ->where('employee_id', $employeeId)
             ->whereDate('date', $data['date'])
+            ->when($lock, fn ($query) => $query->withTrashed()->lockForUpdate())
             ->first();
+        abort_if($record && $record->trashed(), 422, 'Attendance for this employee and date was deleted; review before correcting.');
+
+        return $record;
     }
 
     private function company(Request $request, string $permission)

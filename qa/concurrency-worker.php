@@ -59,7 +59,7 @@ $result = $manager->run($client, function () use ($app, $f, $folder, $number, $m
         }
     });
     $url = match ($mode) {
-        'correction' => '/api/attendance-correction-requests/'.$f['correction_id'].'/approve',
+        'correction' => '/api/attendance-correction-requests/'.($f['correction_ids'][$number] ?? $f['correction_id']).'/'.($f['decisions'][$number] ?? 'approve'),
         'payroll' => '/api/payroll-periods/'.$f['period_id'].'/run',
         'employee' => '/api/employees/7001',
         default => '/api/leave-requests/'.($f['leave_ids'][$number] ?? $f['leave_id']).'/'.($f['decisions'][$number] ?? 'approve'),

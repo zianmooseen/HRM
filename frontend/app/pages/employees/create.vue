@@ -132,11 +132,11 @@
           <option value="active">Active</option>
         </select>
       </label>
-      <label>
+      <label v-if="auth.canManageCompensation(form)">
         Basic salary
         <input v-model.number="form.basic_salary" type="number" min="0">
       </label>
-      <label>
+      <label v-if="auth.canManageCompensation(form)">
         Monthly package estimate
         <input v-model.number="form.monthly_salary" type="number" min="0">
       </label>
@@ -178,6 +178,7 @@
 definePageMeta({ middleware: ['auth'] })
 
 const api = useApiClient()
+const auth = useAuthStore()
 const router = useRouter()
 const saving = ref(false)
 const error = ref('')
@@ -247,7 +248,12 @@ async function submit() {
   normalizeIban()
 
   try {
-    const response = await api.post<{ employee: { id: number } }>('/employees', form)
+    const payload: Partial<typeof form> = { ...form }
+    if (!auth.canManageCompensation(form)) {
+      delete payload.basic_salary
+      delete payload.monthly_salary
+    }
+    const response = await api.post<{ employee: { id: number } }>('/employees', payload)
     await router.push(`/employees/${response.data.employee.id}`)
   } catch (err) {
     error.value = apiErrorMessage(err, 'Unable to create employee. Check required fields and unique employee code.')

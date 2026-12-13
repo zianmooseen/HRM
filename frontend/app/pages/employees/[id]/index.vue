@@ -145,7 +145,7 @@
             Contract type
             <input v-model="rehireForm.contract_type">
           </label>
-          <label>
+          <label v-if="employee && auth.canManageCompensation(employee)">
             Basic salary
             <input v-model.number="rehireForm.basic_salary" type="number" min="0">
           </label>
@@ -698,7 +698,7 @@ async function rehireEmployee() {
       end_date: rehireForm.end_date || null,
       employment_type: rehireForm.employment_type || null,
       contract_type: rehireForm.contract_type || null,
-      basic_salary: rehireForm.basic_salary || null,
+      ...(auth.canManageCompensation(employee.value || {}) ? { basic_salary: rehireForm.basic_salary } : {}),
       change_reason: rehireForm.change_reason || null,
     })
     employee.value = response.data.employee

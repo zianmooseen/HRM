@@ -136,11 +136,11 @@
           <option value="archived">Archived</option>
         </select>
       </label>
-      <label v-if="auth.hasPermission('payroll.run')">
+      <label v-if="auth.canManageCompensation(form)">
         Basic salary
         <input v-model.number="form.basic_salary" type="number" min="0">
       </label>
-      <label v-if="auth.hasPermission('payroll.run')">
+      <label v-if="auth.canManageCompensation(form)">
         Monthly package estimate
         <input v-model.number="form.monthly_salary" type="number" min="0">
       </label>
@@ -225,7 +225,7 @@ async function submit() {
 
   try {
     const payload = { ...form }
-    if (!auth.hasPermission('payroll.run')) {
+    if (!auth.canManageCompensation(form)) {
       delete payload.basic_salary
       delete payload.monthly_salary
     }

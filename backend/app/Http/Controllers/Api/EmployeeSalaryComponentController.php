@@ -18,9 +18,7 @@ class EmployeeSalaryComponentController extends Controller
 {
     use RespondsWithApiEnvelope;
 
-    public function __construct(private readonly CompanyAccess $access, private readonly AuditLogger $audit)
-    {
-    }
+    public function __construct(private readonly CompanyAccess $access, private readonly AuditLogger $audit) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -28,6 +26,7 @@ class EmployeeSalaryComponentController extends Controller
 
         $assignments = $company->employeeSalaryComponents()
             ->with(['employee', 'salaryComponent'])
+            ->whereHas('employee', fn ($query) => $this->access->scopeEmployees($query, $request->user(), 'payroll.view'))
             ->when($request->query('employee_id'), fn ($query, $employeeId) => $query->where('employee_id', $employeeId))
             ->orderByDesc('effective_from')
             ->get();
@@ -41,7 +40,7 @@ class EmployeeSalaryComponentController extends Controller
     {
         $company = $this->company($request, 'payroll.run');
         $data = $request->validated();
-        $this->ensureEmployeeOwned((int) $data['employee_id'], $company->id);
+        $this->ensureEmployeeOwned((int) $data['employee_id'], $company->id, $request);
         $this->ensureComponentOwned((int) $data['salary_component_id'], $company->id);
 
         // Feature flow step 1: salary assignments are explicit rows so payroll can replay historical settings.
@@ -61,8 +60,9 @@ class EmployeeSalaryComponentController extends Controller
     {
         $company = $this->company($request, 'payroll.run');
         $this->ensureOwned($employeeSalaryComponent, $company->id);
+        $this->ensureEmployeeOwned($employeeSalaryComponent->employee_id, $company->id, $request);
         $data = $request->validated();
-        $this->ensureEmployeeOwned((int) $data['employee_id'], $company->id);
+        $this->ensureEmployeeOwned((int) $data['employee_id'], $company->id, $request);
         $this->ensureComponentOwned((int) $data['salary_component_id'], $company->id);
 
         $before = $employeeSalaryComponent->toArray();
@@ -87,9 +87,11 @@ class EmployeeSalaryComponentController extends Controller
         abort_unless($assignment->company_id === $companyId, 403, 'You are not authorized to perform this action.');
     }
 
-    private function ensureEmployeeOwned(int $employeeId, int $companyId): void
+    private function ensureEmployeeOwned(int $employeeId, int $companyId, Request $request): void
     {
-        abort_unless(Employee::query()->whereKey($employeeId)->where('company_id', $companyId)->exists(), 422, 'Selected employee is invalid.');
+        $employee = Employee::query()->whereKey($employeeId)->where('company_id', $companyId)->first();
+        abort_unless($employee, 422, 'Selected employee is invalid.');
+        abort_unless($this->access->canAccessEmployee($request->user(), $employee, 'payroll.run'), 403);
     }
 
     private function ensureComponentOwned(int $componentId, int $companyId): void

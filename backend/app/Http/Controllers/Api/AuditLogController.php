@@ -89,9 +89,24 @@ class AuditLogController extends Controller
             'snapshots_visible' => $canViewSnapshots,
             'reference_labels' => $canViewSnapshots ? app(AuditReferenceLabels::class)->forLog($log, $user) : [],
             'employees' => $canViewSnapshots ? $this->employeeContext($log) : [],
-            'before' => $canViewSnapshots ? $log->before_json : null,
-            'after' => $canViewSnapshots ? $log->after_json : null,
+            'before' => $canViewSnapshots ? $this->employeeSnapshot($log, $log->before_json, $user) : null,
+            'after' => $canViewSnapshots ? $this->employeeSnapshot($log, $log->after_json, $user) : null,
         ];
+    }
+
+    private function employeeSnapshot(AuditLog $log, ?array $snapshot, $user): ?array
+    {
+        if ($snapshot === null || $log->auditable_type !== Employee::class) {
+            return $snapshot;
+        }
+        $employee = new Employee([...$snapshot, 'company_id' => $log->company_id]);
+        if (! $this->access->canAccessEmployee($user, $employee, 'employees.view_salary')) {
+            foreach (['basic_salary', 'monthly_salary', 'bank_name', 'bank_iban', 'bank_routing_code', 'wps_person_id'] as $field) {
+                unset($snapshot[$field]);
+            }
+        }
+
+        return $snapshot;
     }
 
     private function employeeContext(AuditLog $log): array

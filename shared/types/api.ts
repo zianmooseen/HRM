@@ -15,7 +15,15 @@ export interface ApiFailure {
 
 export type ApiResponse<T> = ApiSuccess<T> | ApiFailure
 
+export interface CompensationScope {
+  company_id: number | null
+  branch_id: number | null
+  department_id: number | null
+  scope: string
+}
+
 export interface AuthUser {
+  compensation_scopes?: CompensationScope[]
   id: number
   client_id?: number | null
   name: string

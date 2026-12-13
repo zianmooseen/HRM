@@ -21,9 +21,7 @@ class EmployeeServicePeriodController extends Controller
 {
     use RespondsWithApiEnvelope;
 
-    public function __construct(private readonly CompanyAccess $access, private readonly AuditLogger $audit)
-    {
-    }
+    public function __construct(private readonly CompanyAccess $access, private readonly AuditLogger $audit) {}
 
     public function index(Request $request, Employee $employee): JsonResponse
     {
@@ -79,6 +77,10 @@ class EmployeeServicePeriodController extends Controller
     {
         $company = $this->company($request, 'employees.update');
         $this->ensureOwned($employee, $company->id);
+        abort_unless($this->access->canAccessEmployee($request->user(), $employee, 'employees.update'), 404);
+        if ($request->submitsCompensation()) {
+            abort_unless($this->access->canAccessEmployee($request->user(), $employee, 'payroll.run'), 403);
+        }
         $data = $request->validated();
 
         if ($employee->servicePeriods()->where('status', 'active')->exists()) {

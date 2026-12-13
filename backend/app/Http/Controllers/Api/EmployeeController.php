@@ -82,6 +82,12 @@ class EmployeeController extends Controller
         $company = $this->company($request, 'employees.create');
         $data = $this->validated($request, $company->id);
 
+        $target = new Employee([...$data, 'company_id' => $company->id]);
+        abort_unless($this->access->canAccessEmployee($request->user(), $target, 'employees.create'), 403);
+        if ($request->submitsCompensation()) {
+            abort_unless($this->access->canAccessEmployee($request->user(), $target, 'payroll.run'), 403);
+        }
+
         $this->ensureUniqueEmployeeCode($company->id, $data['employee_code']);
 
         $employee = $company->employees()->create([
@@ -135,10 +141,11 @@ class EmployeeController extends Controller
         }
         $this->ensureUniqueEmployeeCode($company->id, $data['employee_code'], $employee->id);
 
-        foreach (['basic_salary', 'monthly_salary'] as $field) {
-            if (array_key_exists($field, $data) && (float) $data[$field] !== (float) $employee->{$field}) {
-                $this->access->ensurePermission($request->user(), 'payroll.run');
-            }
+        $target = (clone $employee)->fill($data);
+        abort_unless($this->access->canAccessEmployee($request->user(), $target, 'employees.update'), 403);
+        if ($request->submitsCompensation()) {
+            abort_unless($this->access->canAccessEmployee($request->user(), $employee, 'payroll.run')
+                && $this->access->canAccessEmployee($request->user(), $target, 'payroll.run'), 403);
         }
         $before = $employee->toArray();
         $employee->update([
@@ -177,6 +184,10 @@ class EmployeeController extends Controller
 
     private function validated(StoreEmployeeRequest $request, int $companyId): array
     {
+        if ($request->submitsCompensation() && $request->exists('company_id')) {
+            $submittedCompany = $request->input('company_id');
+            abort_unless(is_scalar($submittedCompany) && (string) $submittedCompany === (string) $companyId, 422, 'Company must match the selected company.');
+        }
         $data = $request->validated();
 
         foreach ([

@@ -2,19 +2,21 @@
 
 namespace App\Http\Requests\Employee;
 
+use App\Http\Requests\Concerns\AuthorizesEmployeeCompensation;
 use App\Rules\UaeIban;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreEmployeeRequest extends FormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
+    use AuthorizesEmployeeCompensation;
 
     public function rules(): array
     {
         return [
+            'salary' => ['missing'],
+            'compensation' => ['missing'],
+            'salary_components' => ['missing'],
+            'employee_salary_components' => ['missing'],
             'branch_id' => ['nullable', 'integer'],
             'department_id' => ['nullable', 'integer'],
             'job_title_id' => ['nullable', 'integer'],
@@ -46,7 +48,7 @@ class StoreEmployeeRequest extends FormRequest
             'basic_salary' => ['nullable', 'numeric', 'min:0'],
             'monthly_salary' => ['nullable', 'numeric', 'min:0'],
             'bank_name' => ['nullable', 'string', 'max:255'],
-            'bank_iban' => ['nullable', 'string', 'max:34', new UaeIban()],
+            'bank_iban' => ['nullable', 'string', 'max:34', new UaeIban],
             'bank_routing_code' => ['nullable', 'string', 'max:50'],
             'wps_person_id' => ['nullable', 'string', 'max:100'],
         ];

@@ -865,3 +865,11 @@ Leave listing, detail, approval and rejection enforce the assigned role's compan
 Document upload rolls back metadata/audit writes and deletes the uploaded object if persistence fails. Subscription-plan creation records an audit event in the same database transaction.
 
 Payroll prorates basic salary and recurring components to employed dates using the configured day divisor; a complete calendar month receives a complete monthly salary. Approved unpaid leave is deducted for dates within the employment/payroll window. Nonrecurring assignments are included only in the period containing their effective start date. Sick leave uses recorded monthly wage, falling back to basic salary when monthly wage is absent.
+
+### HRM-003: employee compensation writes
+
+`POST /employees`, `PUT /employees/{employee}`, and rehire require existing `payroll.run` whenever a salary key is explicitly supplied, including null, zero or malformed/nested submissions. The permission must cover the employee's company, branch or department; create/update permissions are independently enforced. The accepted employee salary fields remain `basic_salary` and `monthly_salary`; rehire accepts `basic_salary`. Unsupported `salary`, `compensation`, `salary_components` and `employee_salary_components` containers/aliases are rejected. Salary-component assignment continues through its dedicated authorized endpoint.
+
+Unauthorized compensation submissions return the standard 403 authorization envelope before any employee/service-period creation. Clients without compensation permission must omit salary keys entirely. Existing employee update/rehire salary writes and employee API/audit salary visibility now enforce organizational scope as well as permission.
+
+Authenticated-user responses add optional `compensation_scopes`: an array of existing payroll grants containing `scope`, `company_id`, `branch_id` and `department_id`. Frontend controls use these grants; server authorization remains authoritative. Existing response envelopes and permission names are unchanged.

@@ -2,18 +2,20 @@
 
 namespace App\Http\Requests\Employee;
 
+use App\Http\Requests\Concerns\AuthorizesEmployeeCompensation;
 use Illuminate\Foundation\Http\FormRequest;
 
 class RehireEmployeeRequest extends FormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
+    use AuthorizesEmployeeCompensation;
 
     public function rules(): array
     {
         return [
+            'salary' => ['missing'],
+            'compensation' => ['missing'],
+            'salary_components' => ['missing'],
+            'employee_salary_components' => ['missing'],
             'start_date' => ['required', 'date'],
             'end_date' => ['nullable', 'date', 'after:start_date'],
             'employment_type' => ['nullable', 'string', 'max:100'],

@@ -45,9 +45,22 @@ export const useAuthStore = defineStore('auth', () => {
     return Boolean(user.value?.permissions.includes(permission as never))
   }
 
+  function canManageCompensation(employee: { company_id?: number | null, branch_id?: number | null, department_id?: number | null }) {
+    if (!hasPermission('payroll.run')) return false
+    const companyId = employee.company_id ?? useOrganizationScopeStore().companyId
+    return Boolean(user.value?.compensation_scopes?.some((grant) => {
+      if (grant.scope === 'global') return true
+      if (companyId && Number(grant.company_id) !== Number(companyId)) return false
+      if (grant.scope === 'company') return true
+      if (grant.scope === 'branch') return Boolean(grant.branch_id && Number(grant.branch_id) === Number(employee.branch_id))
+      if (grant.scope === 'department') return Boolean(grant.department_id && Number(grant.department_id) === Number(employee.department_id))
+      return false
+    }))
+  }
+
   function hasRole(role: string) {
     return Boolean(user.value?.roles.includes(role as never))
   }
 
-  return { user, loaded, fetchCurrentUser, login, logout, hasPermission, hasRole }
+  return { user, loaded, fetchCurrentUser, login, logout, hasPermission, canManageCompensation, hasRole }
 })

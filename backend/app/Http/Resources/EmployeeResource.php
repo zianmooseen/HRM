@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\Auth\CompanyAccess;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -9,7 +10,9 @@ class EmployeeResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $canViewSalary = $request->user()?->hasPermission('employees.view_salary') ?? false;
+        $user = $request->user();
+        $user?->loadMissing('roles.permissions');
+        $canViewSalary = $user && app(CompanyAccess::class)->canAccessEmployee($user, $this->resource, 'employees.view_salary');
         $canViewGovernmentIdentifiers = $request->user()?->hasPermission('mohre_establishments.view') ?? false;
         $governmentProfile = $this->relationLoaded('governmentProfile') ? $this->governmentProfile : null;
         $contractDaysRemaining = $this->contract_end_date

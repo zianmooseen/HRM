@@ -1,10 +1,10 @@
 # Current defect status
 
-Updated: 2026-12-24. Current review baseline: `6602c78`. HRM-012 is verified and included in this change set.
+Updated: 2026-12-24. Current review baseline: `adad98a`. HRM-013 is verified and included in this change set.
 
 This is the maintained status tracker. `HRM-NNN` corresponds to `QA-DEF-NNN` in the [original QA evidence](../../reports/qa/defects.md). Historical failure reports are evidence from their original run, not the current open-defect list. Planned candidates must be reproduced on the current checkout before edits.
 
-Current totals: **20 fixed findings** (10 verified fixes, 10 backend-verified fixes), **0 in progress**, **0 partial**, **1 planned**. HRM-001, HRM-004 and HRM-011 were committed/pushed as `6602c78`; HRM-012 is included in this change set. Production deployment verification remains pending.
+Current totals: **21 fixed findings** (11 verified fixes, 10 backend-verified fixes), **0 in progress**, **0 partial**, **0 planned**. No open findings remain in this register under the stated verification scopes. HRM-012 was committed/pushed as `adad98a`; HRM-013 is included in this change set. Production deployment verification remains pending; backend-only findings do not imply complete browser/concurrency certification.
 
 ## Status rules
 
@@ -29,8 +29,8 @@ Current totals: **20 fixed findings** (10 verified fixes, 10 backend-verified fi
 | HRM-009 | Leave organizational-scope bypass | **Backend verified** | `b0efe8a`; `QaAuthorizationWorkflowTest`, `DeploymentRegressionTest`; transition scope also covered by HRM-010. |
 | HRM-010 | Concurrent leave decisions double-modify balances | **Verified fix** | `3e69de4`; [report](hrm-010.md). |
 | HRM-011 | Platform plan audit persistence and history visibility | **Verified fix** | Persistence: `b0efe8a`; visibility: `6602c78`, [report](hrm-011.md). 40 affected Laravel tests, 18 PostgreSQL checks and 3 Chromium cases passed. Deployment verification pending. |
-| HRM-012 | Mobile payroll document overflow | **Verified fix** | Included in this change set; [report](hrm-012.md). Reproduced before edits; all 9 Chromium cases, 29 frontend checks and 13 affected Laravel tests passed. Document fits loading/loaded widths from 320px through desktop; local table scrolling and form access verified. |
-| HRM-013 | Employee server errors lack field accessibility links | **Planned — next** | Reproduce duplicate-code error; add field associations and regression assertions. |
+| HRM-012 | Mobile payroll document overflow | **Verified fix** | `adad98a`; [report](hrm-012.md). Reproduced before edits; all 9 Chromium cases, 29 frontend checks and 13 affected Laravel tests passed. Document fits loading/loaded widths from 320px through desktop; local table scrolling and form access verified. |
+| HRM-013 | Employee server errors lack field accessibility links | **Verified fix** | Included in this change set; [report](hrm-013.md). Original duplicate-code regression failed before edits. Final run: 12 Chromium cases, 35 frontend checks, 44 affected Laravel tests passed; lint/build passed. Create/edit messages, focus, hint/draft preservation and version conflicts verified. |
 | HRM-014 | Duplicate pending attendance correction submission | **Backend verified** | `b0efe8a`; `QaCompletionTest`; preserved by HRM-019. Concurrent approvals are a separate defect. |
 | HRM-015 | Correction linked to attendance on a different date | **Backend verified** | `b0efe8a`; `QaCompletionTest`; preserved by HRM-019. |
 | HRM-016 | Orphaned document bytes after metadata failure | **Backend verified** | `b0efe8a`; `QaCompletionTest` controlled persistence failure. |
@@ -40,7 +40,7 @@ Current totals: **20 fixed findings** (10 verified fixes, 10 backend-verified fi
 | HRM-020 | Concurrent payroll generation | **Verified fix** | `6a14fb9`; [report](hrm-020.md). |
 | HRM-021 | Employee lost updates | **Verified fix** | `c48f620`; [report](hrm-021.md); original PostgreSQL employee-edit race also passed during HRM-002 verification. |
 
-Most recent broad run: **633 Laravel tests passed, 29 environment-gated skips**, recorded in [HRM-011](hrm-011.md). The new platform-audit integration check was separately executed successfully on PostgreSQL. HRM-001/004 have their separate passing PostgreSQL evidence. HRM-012 subsequently passed 13 affected payroll Laravel tests (97 assertions); the full backend suite was not repeated for its template/CSS-only change. This tracker does not turn skipped or unexecuted checks into passes.
+Most recent broad run: **633 Laravel tests passed, 29 environment-gated skips**, recorded in [HRM-011](hrm-011.md). The new platform-audit integration check was separately executed successfully on PostgreSQL. HRM-001/004 have their separate passing PostgreSQL evidence. HRM-012 subsequently passed 13 affected payroll Laravel tests (97 assertions), and HRM-013 passed 44 affected employee Laravel tests (197 assertions). The full backend suite was not repeated for these frontend-only changes. This tracker does not turn skipped or unexecuted checks into passes.
 
 ## Change log
 
@@ -52,3 +52,6 @@ Most recent broad run: **633 Laravel tests passed, 29 environment-gated skips**,
 - 2026-12-24: Packaged HRM-001, HRM-004 and HRM-011 with tests, reports and this tracker in the commit titled `Fix HRM-001, HRM-004 and HRM-011 regressions`. Production deployment remains unverified.
 - 2026-12-24: Verified HRM-012 locally against `6602c78`: original mobile navigation and deterministic loading/loaded tests failed before edits, then all 9 Chromium checks passed after scoped payroll grid/table containment. Frontend checks, lint/build and affected payroll tests also passed. Changes remain uncommitted. Next: HRM-013.
 - 2026-12-24: Packaged HRM-012 with its regression tests and report in the commit titled `Fix HRM-012 mobile payroll overflow`. Next: HRM-013.
+- 2026-12-24: Pushed HRM-012 as `adad98a`. Reproduced HRM-013 with the unchanged original `UI-009` case before editing application code; implementing create/edit field-level error associations and focus. One finding remains in progress.
+- 2026-12-24: Verified HRM-013 locally: final 12-case Chromium run passed with no retries/skips after correcting readiness in two new tests; 35 frontend checks, 44 affected Laravel tests, lint and build also passed. All 21 tracked findings now have fix evidence within their recorded scope. HRM-013 remains uncommitted; deployment and broader coverage remain separate checks.
+- 2026-12-24: Packaged HRM-013 with its regression tests and report in the commit titled `Fix HRM-013 employee validation accessibility`. No open findings remain in this register under its documented verification scopes; production deployment remains unverified.

@@ -141,9 +141,6 @@ class EmployeeController extends Controller
             throw new EmployeeVersionConflict;
         }
         unset($data['version']);
-        if (($data['manager_employee_id'] ?? null) === $employee->id) {
-            throw ValidationException::withMessages(['manager_employee_id' => ['Employee cannot report to themselves.']]);
-        }
         $this->ensureUniqueEmployeeCode($company->id, $data['employee_code'], $employee->id);
 
         $target = (clone $employee)->fill($data);
@@ -204,10 +201,16 @@ class EmployeeController extends Controller
             'branch_id' => Branch::class,
             'department_id' => Department::class,
             'job_title_id' => JobTitle::class,
-            'manager_employee_id' => Employee::class,
         ] as $field => $model) {
             if ($data[$field] ?? null) {
                 abort_unless($model::query()->whereKey($data[$field])->where('company_id', $companyId)->exists(), 422, "Selected {$field} is invalid.");
+            }
+        }
+
+        if ($data['manager_employee_id'] ?? null) {
+            $manager = Employee::whereKey($data['manager_employee_id'])->where('company_id', $companyId)->first();
+            if (! $manager || ! $this->access->canAccessEmployee($request->user(), $manager, 'employees.view')) {
+                throw ValidationException::withMessages(['manager_employee_id' => ['Select a manager in the same company and your authorized organizational scope.']]);
             }
         }
 

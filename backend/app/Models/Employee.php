@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Exceptions\EmployeeVersionConflict;
+use App\Services\Employees\ReportingHierarchy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -70,6 +71,19 @@ class Employee extends Model
         'monthly_salary' => 'decimal:2',
         'bank_iban' => 'encrypted',
     ];
+
+    public function save(array $options = [])
+    {
+        if ($this->isDirty('manager_employee_id') || $this->isDirty('company_id')) {
+            return $this->getConnection()->transaction(function () use ($options) {
+                app(ReportingHierarchy::class)->validateForSave($this);
+
+                return parent::save($options);
+            });
+        }
+
+        return parent::save($options);
+    }
 
     protected function performUpdate(Builder $query)
     {

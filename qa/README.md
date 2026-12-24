@@ -110,3 +110,7 @@ From `backend/`, run `php vendor/bin/phpunit -c phpunit.postgres.xml --filter='C
 ## HRM-021 employee lost updates
 
 Run `php vendor/bin/phpunit -c phpunit.postgres.xml --filter='EmployeeVersionTest|PostgresWorkflowConcurrencyTest.*INT-006'` from `backend/`. Two independent PostgreSQL HTTP-kernel workers submit the same captured version. All employee update clients must supply `version`; there is no omitted-token fallback. From `qa/`, run `npm run qa -- --grep HRM-021 --project chromium` for stale-form preservation/reload verification. Apply the tenant version migration before using the new backend. See `docs/defects/hrm-021.md`.
+
+## HRM-002 reporting hierarchy cycles
+
+From `backend/`, run `php vendor/bin/phpunit -c phpunit.postgres.xml --filter='ReportingHierarchyTest|ReportingHierarchyConcurrencyTest'`. Independent HTTP-kernel workers assign A→B and B→A with different employee versions, proving the company graph lock rather than same-row optimistic locking. Tests also cover a 71-node valid chain, corrupted ancestry, foreign tenant IDs, organizational scope and the read-only diagnostic. From `qa/`, run `npm run qa -- --grep HRM-002 --project chromium` to verify dropdown filtering and direct API denial. See `docs/defects/hrm-002.md`.

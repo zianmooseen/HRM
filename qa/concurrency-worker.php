@@ -61,10 +61,10 @@ $result = $manager->run($client, function () use ($app, $f, $folder, $number, $m
     $url = match ($mode) {
         'correction' => '/api/attendance-correction-requests/'.($f['correction_ids'][$number] ?? $f['correction_id']).'/'.($f['decisions'][$number] ?? 'approve'),
         'payroll' => '/api/payroll-periods/'.$f['period_id'].'/run',
-        'employee' => '/api/employees/7001',
+        'employee' => '/api/employees/'.($f['employee_ids'][$number] ?? 7001),
         default => '/api/leave-requests/'.($f['leave_ids'][$number] ?? $f['leave_id']).'/'.($f['decisions'][$number] ?? 'approve'),
     };
-    $payload = $mode === 'employee' ? [...$f['employee_payload'], 'phone' => 'QA-RACE-'.$number] : ['rejection_reason' => 'Concurrent QA decision'];
+    $payload = $mode === 'employee' ? [...($f['employee_payloads'][$number] ?? $f['employee_payload']), 'phone' => 'QA-RACE-'.$number] : ['rejection_reason' => 'Concurrent QA decision'];
     $request = Request::create($url, $mode === 'employee' ? 'PUT' : 'POST', [], [], [], ['CONTENT_TYPE' => 'application/json'], json_encode($payload, JSON_THROW_ON_ERROR));
     $request->headers->set('Accept', 'application/json');
     $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);

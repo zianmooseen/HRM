@@ -119,7 +119,7 @@
         Manager
         <select v-model="form.manager_employee_id">
           <option :value="null">No manager</option>
-          <option v-for="employee in managers" :key="employee.id" :value="employee.id">
+          <option v-for="employee in managerCandidates" :key="employee.id" :value="employee.id">
             {{ employee.display_name }}
           </option>
         </select>
@@ -184,6 +184,7 @@
 </template>
 
 <script setup lang="ts">
+import { validReportingCandidates, type ReportingCandidate } from '~/utils/reporting-hierarchy'
 definePageMeta({ middleware: ['auth'] })
 
 const route = useRoute()
@@ -198,7 +199,8 @@ const conflictDraft = ref('')
 const branches = ref<Array<{ id: number, name: string }>>([])
 const departments = ref<Array<{ id: number, name: string }>>([])
 const jobTitles = ref<Array<{ id: number, title: string }>>([])
-const managers = ref<Array<{ id: number, display_name: string }>>([])
+const managers = ref<ReportingCandidate[]>([])
+const managerCandidates = computed(() => validReportingCandidates(managers.value, Number(route.params.id)))
 const form = reactive<any>({})
 
 function cancel() {
@@ -215,13 +217,13 @@ onMounted(async () => {
     api.get<{ branches: Array<{ id: number, name: string }> }>('/branches'),
     api.get<{ departments: Array<{ id: number, name: string }> }>('/departments'),
     api.get<{ job_titles: Array<{ id: number, title: string }> }>('/job-titles'),
-    api.get<{ employees: Array<{ id: number, display_name: string }> }>('/employees'),
+    api.get<{ employees: ReportingCandidate[] }>('/employees'),
   ])
   Object.assign(form, employeeResponse.data.employee)
   branches.value = branchResponse.data.branches
   departments.value = departmentResponse.data.departments
   jobTitles.value = jobTitleResponse.data.job_titles
-  managers.value = employeeListResponse.data.employees.filter((employee) => employee.id !== Number(route.params.id))
+  managers.value = employeeListResponse.data.employees
   loaded.value = true
 })
 

@@ -31,6 +31,7 @@
         </div>
       </form>
     </ActionFormPanel>
+    <p v-if="error && !forms.department" class="error" role="alert">{{ error }}</p>
     <table>
       <thead>
         <tr><th>Name</th><th>Code</th><th>Status</th><th></th></tr>
@@ -124,9 +125,14 @@ async function saveDepartment() {
 }
 
 async function deleteDepartment(id: number) {
-  await api.delete(`/departments/${id}`)
-  if (editingId.value === id) resetForm()
-  await load()
+  error.value = ''
+  try {
+    await api.delete(`/departments/${id}`)
+    if (editingId.value === id) resetForm()
+    await load()
+  } catch (err) {
+    error.value = apiErrorMessage(err, 'Unable to delete this record.')
+  }
 }
 
 onMounted(load)

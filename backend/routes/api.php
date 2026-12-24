@@ -35,6 +35,7 @@ use App\Http\Controllers\Api\PlatformClientController;
 use App\Http\Controllers\Api\PublicHolidayController;
 use App\Http\Controllers\Api\SalaryComponentController;
 use App\Http\Controllers\Api\SelfServiceController;
+use App\Http\Controllers\Api\TemporaryWorkerController;
 use App\Http\Controllers\Api\WpsComplianceController;
 use App\Http\Controllers\Api\WpsPayrollBatchController;
 use App\Http\Controllers\Api\WpsProviderController;
@@ -72,6 +73,12 @@ Route::middleware(['auth:sanctum', RequirePlatformAdmin::class, ApplyPlatformCom
     Route::get('/platform/wps-risk', [WpsComplianceController::class, 'risk']);
 });
 
+// Global platform events use central storage, independently of saved HR company selection.
+Route::middleware(['auth:sanctum', RequirePlatformAdmin::class])->group(function (): void {
+    Route::get('/platform/audit-logs', [AuditLogController::class, 'platformIndex']);
+    Route::get('/platform/audit-logs/{id}', [AuditLogController::class, 'platformShow'])->whereNumber('id');
+});
+
 Route::middleware(['auth:sanctum', EnterClientForSupport::class, ApplyOrganizationScope::class])->group(function (): void {
     Route::get('/self/dashboard', [SelfServiceController::class, 'dashboard']);
     Route::get('/self/profile', [SelfServiceController::class, 'profile']);
@@ -80,12 +87,12 @@ Route::middleware(['auth:sanctum', EnterClientForSupport::class, ApplyOrganizati
     Route::get('/self/pay', [EmployeePayController::class, 'overview']);
     Route::get('/self/pay/history', [EmployeePayController::class, 'history']);
     Route::get('/dashboard', DashboardController::class);
-    Route::get('/temporary-workers', [\App\Http\Controllers\Api\TemporaryWorkerController::class, 'index']);
-    Route::post('/temporary-workers', [\App\Http\Controllers\Api\TemporaryWorkerController::class, 'store']);
-    Route::get('/temporary-workers/{id}', [\App\Http\Controllers\Api\TemporaryWorkerController::class, 'show'])->whereNumber('id');
-    Route::put('/temporary-workers/{id}', [\App\Http\Controllers\Api\TemporaryWorkerController::class, 'update'])->whereNumber('id');
-    Route::post('/temporary-workers/{id}/entries', [\App\Http\Controllers\Api\TemporaryWorkerController::class, 'record'])->whereNumber('id');
-    Route::post('/temporary-workers/{id}/entries/{entry}/void', [\App\Http\Controllers\Api\TemporaryWorkerController::class, 'void'])->whereNumber(['id', 'entry']);
+    Route::get('/temporary-workers', [TemporaryWorkerController::class, 'index']);
+    Route::post('/temporary-workers', [TemporaryWorkerController::class, 'store']);
+    Route::get('/temporary-workers/{id}', [TemporaryWorkerController::class, 'show'])->whereNumber('id');
+    Route::put('/temporary-workers/{id}', [TemporaryWorkerController::class, 'update'])->whereNumber('id');
+    Route::post('/temporary-workers/{id}/entries', [TemporaryWorkerController::class, 'record'])->whereNumber('id');
+    Route::post('/temporary-workers/{id}/entries/{entry}/void', [TemporaryWorkerController::class, 'void'])->whereNumber(['id', 'entry']);
     Route::get('/audit-logs', [AuditLogController::class, 'index']);
     Route::get('/audit-logs/{auditLog}', [AuditLogController::class, 'show']);
 

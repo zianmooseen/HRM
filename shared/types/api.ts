@@ -24,6 +24,7 @@ export interface CompensationScope {
 }
 
 export interface AuthUser {
+  companies?: Array<{ id: number, name: string, timezone?: string | null, scope: string }>
   compensation_scopes?: CompensationScope[]
   id: number
   client_id?: number | null

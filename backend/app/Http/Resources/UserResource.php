@@ -38,6 +38,7 @@ class UserResource extends JsonResource
                 ->map(fn ($company) => [
                     'id' => $company->id,
                     'name' => $company->name,
+                    'timezone' => $company->timezone,
                     'scope' => $company->pivot->scope,
                 ])
                 ->values(), []),

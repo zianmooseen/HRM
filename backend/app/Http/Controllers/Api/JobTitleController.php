@@ -8,6 +8,7 @@ use App\Http\Resources\JobTitleResource;
 use App\Models\JobTitle;
 use App\Services\Audit\AuditLogger;
 use App\Services\Auth\CompanyAccess;
+use App\Services\Employees\OrganizationReferences;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -17,9 +18,7 @@ class JobTitleController extends Controller
 {
     use RespondsWithApiEnvelope;
 
-    public function __construct(private readonly CompanyAccess $access, private readonly AuditLogger $audit)
-    {
-    }
+    public function __construct(private readonly CompanyAccess $access, private readonly AuditLogger $audit) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -59,9 +58,8 @@ class JobTitleController extends Controller
         $company = $this->company($request, 'companies.update');
         $this->ensureOwned($jobTitle, $company->id);
 
-        $before = $jobTitle->toArray();
-        $jobTitle->delete();
-        $this->audit->log($request, 'job_title.deleted', $jobTitle, $before, null);
+        app(OrganizationReferences::class)->delete($jobTitle,
+            fn ($current, $before) => $this->audit->log($request, 'job_title.deleted', $current, $before, null));
 
         return $this->success('Job title deleted.');
     }

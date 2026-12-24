@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Api\Concerns\RespondsWithApiEnvelope;
+use App\Http\Requests\Audit\PlatformAuditLogIndexRequest;
 use App\Models\AuditLog;
 use App\Models\Employee;
+use App\Models\Scopes\OrganizationScope;
 use App\Services\Audit\AuditReferenceLabels;
 use App\Services\Auth\CompanyAccess;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -20,17 +23,48 @@ class AuditLogController extends Controller
     public function index(Request $request): JsonResponse
     {
         $company = $this->company($request);
+
+        return $this->listing($request, AuditLog::query()->where('company_id', $company->id));
+    }
+
+    public function platformIndex(PlatformAuditLogIndexRequest $request): JsonResponse
+    {
+        $this->access->ensurePermission($request->user()->loadMissing('roles.permissions'), 'audit_logs.view');
+
+        return $this->listing($request, $this->platformQuery(), platform: true);
+    }
+
+    public function platformShow(Request $request, string $id): JsonResponse
+    {
+        $this->access->ensurePermission($request->user()->loadMissing('roles.permissions'), 'audit_logs.view');
+        abort_unless(filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false, 404);
+        $log = $this->platformQuery()->findOrFail($id);
+
+        return $this->success('Audit log retrieved.', [
+            'audit_log' => $this->logRow($log, $request->user(), includeSnapshots: true, platform: true),
+        ]);
+    }
+
+    private function platformQuery(): Builder
+    {
+        // Platform history never enters client storage or inherits an HR branch/company selection.
+        return AuditLog::on(config('tenancy.central_connection'))->withoutGlobalScope(OrganizationScope::class);
+    }
+
+    private function listing(Request $request, Builder $query, bool $platform = false): JsonResponse
+    {
         $user = $request->user();
         $perPage = min(max((int) $request->query('per_page', 25), 1), 100);
 
-        $logs = AuditLog::query()
-            ->where('company_id', $company->id)
+        $logs = $query
+            ->when($platform && $request->query('company_id'), fn ($query) => $query->where('company_id', $request->query('company_id')))
             ->when($request->query('action'), fn ($query, $action) => $query->where('action', 'like', '%'.$action.'%'))
             ->when($request->query('module'), fn ($query, $module) => $query->where('action', 'like', $module.'.%'))
             ->when($request->query('actor_user_id'), fn ($query, $actorId) => $query->where('actor_user_id', $actorId))
             ->when($request->query('date_from'), fn ($query, $date) => $query->whereDate('created_at', '>=', $date))
             ->when($request->query('date_to'), fn ($query, $date) => $query->whereDate('created_at', '<=', $date))
-            ->when($request->query('employee_id'), function ($query, $employeeId): void {
+            ->when(! $platform && $request->query('employee_id'), function ($query) use ($request): void {
+                $employeeId = $request->query('employee_id');
                 $query->where(function ($inner) use ($employeeId): void {
                     $inner
                         ->where(function ($employeeQuery) use ($employeeId): void {
@@ -47,7 +81,7 @@ class AuditLogController extends Controller
 
         return $this->success('Audit logs retrieved.', [
             'audit_logs' => $logs->getCollection()
-                ->map(fn (AuditLog $log) => $this->logRow($log, $user, includeSnapshots: false))
+                ->map(fn (AuditLog $log) => $this->logRow($log, $user, includeSnapshots: false, platform: $platform))
                 ->all(),
             'meta' => [
                 'current_page' => $logs->currentPage(),
@@ -56,7 +90,9 @@ class AuditLogController extends Controller
                 'last_page' => $logs->lastPage(),
             ],
             'filters' => [
-                'modules' => ['employee', 'employee_contract', 'employee_termination', 'document', 'attendance', 'leave_request', 'leave_balance', 'payroll_period', 'public_holiday', 'company_compliance_settings', 'emiratisation_snapshot'],
+                'modules' => $platform
+                    ? ['subscription_plan', 'company_subscription', 'billing_invoice', 'client', 'wps_provider']
+                    : ['employee', 'employee_contract', 'employee_termination', 'document', 'attendance', 'leave_request', 'leave_balance', 'payroll_period', 'public_holiday', 'company_compliance_settings', 'emiratisation_snapshot'],
             ],
         ]);
     }
@@ -71,7 +107,7 @@ class AuditLogController extends Controller
         ]);
     }
 
-    private function logRow(AuditLog $log, $user, bool $includeSnapshots): array
+    private function logRow(AuditLog $log, $user, bool $includeSnapshots, bool $platform = false): array
     {
         $canViewSnapshots = $includeSnapshots && $this->canViewSnapshots($log, $user);
 
@@ -87,8 +123,8 @@ class AuditLogController extends Controller
             'user_agent' => $log->user_agent,
             'created_at' => optional($log->created_at)->toIso8601String(),
             'snapshots_visible' => $canViewSnapshots,
-            'reference_labels' => $canViewSnapshots ? app(AuditReferenceLabels::class)->forLog($log, $user) : [],
-            'employees' => $canViewSnapshots ? $this->employeeContext($log) : [],
+            'reference_labels' => $canViewSnapshots && ! $platform ? app(AuditReferenceLabels::class)->forLog($log, $user) : [],
+            'employees' => $canViewSnapshots && ! $platform ? $this->employeeContext($log) : [],
             'before' => $canViewSnapshots ? $this->employeeSnapshot($log, $log->before_json, $user) : null,
             'after' => $canViewSnapshots ? $this->employeeSnapshot($log, $log->after_json, $user) : null,
         ];

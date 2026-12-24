@@ -270,6 +270,7 @@ interface AttendanceCorrectionRequest {
 }
 
 const api = useApiClient()
+const { today } = useCompanyDate()
 const forms = reactive<Record<string, boolean>>({})
 const statuses = ['present', 'absent', 'late', 'half_day', 'on_leave', 'holiday', 'remote']
 const employees = ref<EmployeeOption[]>([])
@@ -307,7 +308,7 @@ const { filters: correctionColumnFilters, filteredRows: filteredCorrections } = 
 )
 const form = reactive({
   employee_id: 0,
-  date: new Date().toISOString().slice(0, 10),
+  date: today(),
   check_in: '',
   check_out: '',
   break_minutes: 0,
@@ -322,7 +323,7 @@ const filters = reactive({
 })
 const correctionForm = reactive({
   employee_id: 0,
-  date: new Date().toISOString().slice(0, 10),
+  date: today(),
   correction_type: 'wrong_time',
   requested_check_in: '',
   requested_check_out: '',
@@ -457,7 +458,7 @@ function resetCorrectionForm() {
   correctionError.value = ''
   correctionSaved.value = false
   correctionForm.employee_id = 0
-  correctionForm.date = new Date().toISOString().slice(0, 10)
+  correctionForm.date = today()
   correctionForm.correction_type = 'wrong_time'
   correctionForm.requested_check_in = ''
   correctionForm.requested_check_out = ''
@@ -492,7 +493,7 @@ function resetForm() {
   forms.attendance = false
   editingId.value = null
   form.employee_id = 0
-  form.date = new Date().toISOString().slice(0, 10)
+  form.date = today()
   form.check_in = ''
   form.check_out = ''
   form.break_minutes = 0

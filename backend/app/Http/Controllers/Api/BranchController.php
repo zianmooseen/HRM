@@ -6,8 +6,10 @@ use App\Http\Controllers\Api\Concerns\RespondsWithApiEnvelope;
 use App\Http\Requests\Company\StoreBranchRequest;
 use App\Http\Resources\BranchResource;
 use App\Models\Branch;
+use App\Models\Scopes\OrganizationScope;
 use App\Services\Audit\AuditLogger;
 use App\Services\Auth\CompanyAccess;
+use App\Services\Employees\OrganizationReferences;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -20,8 +22,7 @@ class BranchController extends Controller
     public function __construct(
         private readonly CompanyAccess $access,
         private readonly AuditLogger $audit,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -72,9 +73,8 @@ class BranchController extends Controller
         $company = $this->company($request, 'companies.update');
         $this->ensureOwned($branch, $company->id);
 
-        $before = $branch->toArray();
-        $branch->delete();
-        $this->audit->log($request, 'branch.deleted', $branch, $before, null);
+        app(OrganizationReferences::class)->delete($branch,
+            fn ($current, $before) => $this->audit->log($request, 'branch.deleted', $current, $before, null));
 
         return $this->success('Branch deleted.');
     }
@@ -95,7 +95,7 @@ class BranchController extends Controller
     private function ensureUniqueCode(int $companyId, string $code, ?int $ignoreId = null): void
     {
         $exists = Branch::query()
-            ->withoutGlobalScope(\App\Models\Scopes\OrganizationScope::class)
+            ->withoutGlobalScope(OrganizationScope::class)
             ->where('company_id', $companyId)
             ->where('code', $code)
             ->when($ignoreId, fn ($query) => $query->whereKeyNot($ignoreId))

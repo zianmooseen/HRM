@@ -34,6 +34,7 @@
         </div>
       </form>
     </ActionFormPanel>
+    <p v-if="error && !forms.branch" class="error" role="alert">{{ error }}</p>
     <table>
       <thead>
         <tr><th>Name</th><th>Code</th><th>UAE location</th><th>Status</th><th></th></tr>
@@ -127,9 +128,14 @@ async function saveBranch() {
 }
 
 async function deleteBranch(id: number) {
-  await api.delete(`/branches/${id}`)
-  if (editingId.value === id) resetForm()
-  await load()
+  error.value = ''
+  try {
+    await api.delete(`/branches/${id}`)
+    if (editingId.value === id) resetForm()
+    await load()
+  } catch (err) {
+    error.value = apiErrorMessage(err, 'Unable to delete this record.')
+  }
 }
 
 onMounted(load)

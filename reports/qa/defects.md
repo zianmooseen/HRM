@@ -1,5 +1,7 @@
 # Defect register
 
+Historical QA evidence. For current fixed, partial, in-progress and planned statuses, use the [maintained defect tracker](../../docs/defects/README.md).
+
 21 observed roots. Missing/unimplemented capabilities and specification blockers are tracked in scenario-results.csv rather than disguised as executed failures.
 
 ## QA-DEF-001 — S2

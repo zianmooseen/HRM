@@ -70,7 +70,7 @@ test.describe('platform audit completion',()=>{
   const code='QA-AUD-'+randomUUID().slice(0,8);const me=(await (await api(context,'platform','/me')).json()).data.user;
   const r=await api(context,'platform','/platform/billing/plans','POST',{code,name:code,billing_cycle:'monthly',price:'10.00',currency:'AED',status:'active'});expect(r.status()).toBe(201);
   const data=(await r.json()).data;const plan=data.subscription_plan||data.plan;expect(plan?.id).toBeTruthy();
-  const result=await api(context,'platform','/audit-logs');expect(result.status()).toBe(200);const rows=(await result.json()).data.audit_logs;
+  const result=await api(context,'platform','/platform/audit-logs');expect(result.status()).toBe(200);const rows=(await result.json()).data.audit_logs;
   const log=rows.find((x:any)=>x.auditable_id===plan.id&&x.action.includes('plan'));expect(log).toBeTruthy();expect(log.actor_user_id).toBe(me.id);expect(log.created_at).toBeTruthy();expect(log.action).toMatch(/created/);
  });
 });

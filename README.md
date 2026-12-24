@@ -94,6 +94,8 @@ DigitalOcean Droplet deployment is documented in `docs/deployment-digitalocean.m
 
 ## Testing stories
 
+Current fixed, partial and planned bugs are tracked in the [defect status register](docs/defects/README.md); original QA reports retain historical failure evidence.
+
 Use the [feature testing catalogue](docs/testing/feature-stories.md) and [cross-feature matrix](docs/testing/cross-feature-matrix.md) to plan manual QA and automated coverage. Track actual results in the [execution log](docs/testing/execution-log.csv). All stories start as Not run.
 
 Selenium automation, role/scope configuration and generated Excel reports are documented in [automation/README.md](automation/README.md).

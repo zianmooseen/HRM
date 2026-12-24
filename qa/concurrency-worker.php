@@ -25,7 +25,7 @@ if (! preg_match('/\A[01]\z/', $number) || ! str_starts_with($folder, '/private/
 }
 $f = json_decode(file_get_contents($folder.'/fixture.json'), true, flags: JSON_THROW_ON_ERROR);
 $mode = $f['mode'] ?? 'leave';
-if (! in_array($mode, ['leave', 'correction', 'payroll', 'employee'], true)) {
+if (! in_array($mode, ['leave', 'correction', 'payroll', 'employee', 'organization'], true)) {
     throw new RuntimeException('Unknown QA concurrency mode.');
 }
 $manager = app(TenantDatabaseManager::class);
@@ -34,6 +34,7 @@ $result = $manager->run($client, function () use ($app, $f, $folder, $number, $m
     Sanctum::actingAs(User::findOrFail($f['actor_id']));
     $arrived = false;
     $table = match ($mode) {
+        'organization' => $f['organization_table'],
         'correction' => 'attendance_correction_requests',
         'payroll' => 'payroll_periods',
         'employee' => 'employees',
@@ -59,13 +60,19 @@ $result = $manager->run($client, function () use ($app, $f, $folder, $number, $m
         }
     });
     $url = match ($mode) {
+        'organization' => $f['requests'][$number]['url'],
         'correction' => '/api/attendance-correction-requests/'.($f['correction_ids'][$number] ?? $f['correction_id']).'/'.($f['decisions'][$number] ?? 'approve'),
         'payroll' => '/api/payroll-periods/'.$f['period_id'].'/run',
         'employee' => '/api/employees/'.($f['employee_ids'][$number] ?? 7001),
         default => '/api/leave-requests/'.($f['leave_ids'][$number] ?? $f['leave_id']).'/'.($f['decisions'][$number] ?? 'approve'),
     };
     $payload = $mode === 'employee' ? [...($f['employee_payloads'][$number] ?? $f['employee_payload']), 'phone' => 'QA-RACE-'.$number] : ['rejection_reason' => 'Concurrent QA decision'];
-    $request = Request::create($url, $mode === 'employee' ? 'PUT' : 'POST', [], [], [], ['CONTENT_TYPE' => 'application/json'], json_encode($payload, JSON_THROW_ON_ERROR));
+    $method = $mode === 'employee' ? 'PUT' : 'POST';
+    if ($mode === 'organization') {
+        $method = $f['requests'][$number]['method'];
+        $payload = $f['requests'][$number]['payload'] ?? [];
+    }
+    $request = Request::create($url, $method, [], [], [], ['CONTENT_TYPE' => 'application/json'], json_encode($payload, JSON_THROW_ON_ERROR));
     $request->headers->set('Accept', 'application/json');
     $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
     $response = $kernel->handle($request);

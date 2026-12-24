@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Exceptions\EmployeeVersionConflict;
+use App\Services\Employees\OrganizationReferences;
 use App\Services\Employees\ReportingHierarchy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -74,9 +75,14 @@ class Employee extends Model
 
     public function save(array $options = [])
     {
-        if ($this->isDirty('manager_employee_id') || $this->isDirty('company_id')) {
+        if ($this->isDirty('manager_employee_id') || app(OrganizationReferences::class)->needsValidation($this)) {
             return $this->getConnection()->transaction(function () use ($options) {
-                app(ReportingHierarchy::class)->validateForSave($this);
+                if ($this->isDirty('manager_employee_id') || $this->isDirty('company_id')) {
+                    app(ReportingHierarchy::class)->validateForSave($this);
+                }
+                if (app(OrganizationReferences::class)->needsValidation($this)) {
+                    app(OrganizationReferences::class)->validateForSave($this);
+                }
 
                 return parent::save($options);
             });

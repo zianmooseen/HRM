@@ -28,6 +28,7 @@
         </div>
       </form>
     </ActionFormPanel>
+    <p v-if="error && !forms.jobTitle" class="error" role="alert">{{ error }}</p>
     <table>
       <thead>
         <tr><th>Title</th><th>Code</th><th>Status</th><th></th></tr>
@@ -116,9 +117,14 @@ async function saveJobTitle() {
 }
 
 async function deleteJobTitle(id: number) {
-  await api.delete(`/job-titles/${id}`)
-  if (editingId.value === id) resetForm()
-  await load()
+  error.value = ''
+  try {
+    await api.delete(`/job-titles/${id}`)
+    if (editingId.value === id) resetForm()
+    await load()
+  } catch (err) {
+    error.value = apiErrorMessage(err, 'Unable to delete this record.')
+  }
 }
 
 onMounted(load)

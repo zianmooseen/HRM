@@ -7,6 +7,7 @@ export interface ScopeBranch {
 export interface ScopeCompany {
   id: number
   name: string
+  timezone?: string | null
   branches: ScopeBranch[]
 }
 

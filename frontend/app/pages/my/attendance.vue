@@ -147,6 +147,7 @@ interface AttendanceCorrectionRequest {
 }
 
 const api = useApiClient()
+const { today } = useCompanyDate()
 const forms = reactive<Record<string, boolean>>({})
 const statuses = ['present', 'absent', 'late', 'half_day', 'on_leave', 'holiday', 'remote']
 const records = ref<AttendanceRecord[]>([])
@@ -179,7 +180,7 @@ const correctionError = ref('')
 const correctionLoadError = ref('')
 const correctionSaved = ref(false)
 const correctionForm = reactive({
-  date: new Date().toISOString().slice(0, 10),
+  date: today(),
   correction_type: 'wrong_time',
   requested_check_in: '',
   requested_check_out: '',
@@ -231,7 +232,7 @@ async function submitCorrection() {
       requested_check_out: correctionForm.requested_check_out || null,
       reason: correctionForm.reason || null,
     })
-    correctionForm.date = new Date().toISOString().slice(0, 10)
+    correctionForm.date = today()
     correctionForm.correction_type = 'wrong_time'
     correctionForm.requested_check_in = ''
     correctionForm.requested_check_out = ''
@@ -253,6 +254,7 @@ function label(value: string) {
 
 function resetCorrectionDraft() {
   restoreCorrection()
+  correctionForm.date = today()
   correctionError.value = ''
   correctionSaved.value = false
 }

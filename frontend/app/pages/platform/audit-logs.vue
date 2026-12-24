@@ -3,7 +3,7 @@
     <header>
       <div>
         <h1>Audit Logs</h1>
-        <p class="muted">Search company activity and understand what changed.</p>
+        <p class="muted">{{ platformAudit ? 'Search platform administration and billing activity.' : 'Search company activity and understand what changed.' }}</p>
       </div>
     </header>
 
@@ -19,7 +19,11 @@
         Action contains
         <input v-model="filters.action" placeholder="created, approved, payroll">
       </label>
-      <label>
+      <label v-if="platformAudit">
+        Company ID
+        <input v-model="filters.company_id" inputmode="numeric">
+      </label>
+      <label v-else>
         Employee ID
         <input v-model="filters.employee_id" inputmode="numeric">
       </label>
@@ -164,7 +168,7 @@ definePageMeta({ middleware: ['auth'] })
 
 interface AuditLogRow {
   id: number
-  company_id: number
+  company_id: number | null
   actor_user_id: number | null
   action: string
   module: string
@@ -188,6 +192,9 @@ interface AuditMeta {
 }
 
 const api = useApiClient()
+const auth = useAuthStore()
+const platformAudit = computed(() => auth.hasRole('super_admin') && !auth.user?.client_id)
+const endpoint = computed(() => platformAudit.value ? '/platform/audit-logs' : '/audit-logs')
 const logs = ref<AuditLogRow[]>([])
 const { filters: columnFilters, filteredRows: filteredLogs } = useTableColumnFilters(
   logs,
@@ -215,6 +222,7 @@ const meta = reactive<AuditMeta>({
   last_page: 1,
 })
 const filters = reactive({
+  company_id: '',
   module: '',
   action: '',
   employee_id: '',
@@ -244,7 +252,7 @@ async function loadLogs(page = 1) {
       audit_logs: AuditLogRow[]
       meta: AuditMeta
       filters: { modules: string[] }
-    }>(`/audit-logs?${query.toString()}`)
+    }>(`${endpoint.value}?${query.toString()}`)
 
     logs.value = response.data.audit_logs
     Object.assign(meta, response.data.meta)
@@ -264,7 +272,7 @@ async function selectLog(id: number) {
   detailError.value = ''
 
   try {
-    const response = await api.get<{ audit_log: AuditLogRow }>(`/audit-logs/${id}`)
+    const response = await api.get<{ audit_log: AuditLogRow }>(`${endpoint.value}/${id}`)
     if (request === detailRequest) selectedLog.value = response.data.audit_log
   } catch (err) {
     if (request === detailRequest) detailError.value = apiErrorMessage(err, 'Unable to load audit log detail.')
@@ -275,6 +283,7 @@ async function selectLog(id: number) {
 
 function resetFilters() {
   Object.assign(filters, {
+    company_id: '',
     module: '',
     action: '',
     employee_id: '',

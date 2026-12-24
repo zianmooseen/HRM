@@ -83,6 +83,9 @@ test('client administration works before the first company exists', () => {
   assert.equal(requiresCompanyScope('/employees'), true)
   const selection = { companyId: 2, branchId: 20 }
   assert.equal(scopedApiUrl('/api', '/platform/clients', selection), '/api/platform/clients')
+  assert.equal(requiresCompanyScope('/platform/audit-logs'), false)
+  assert.equal(scopedApiUrl('/api', '/platform/audit-logs', selection), '/api/platform/audit-logs')
+  assert.equal(scopedApiUrl('/api', '/platform/audit-logs/42', selection), '/api/platform/audit-logs/42')
   assert.equal(scopedApiUrl('/api', '/platform/clients/1/retry', selection), '/api/platform/clients/1/retry')
   assert.equal(scopedApiUrl('/api', '/companies', selection), '/api/companies')
   assert.equal(scopedApiUrl('/api', '/platform/billing/invoices', selection), '/api/platform/billing/invoices?scope_company_id=2')

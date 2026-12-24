@@ -106,6 +106,8 @@
 definePageMeta({ middleware: ['auth'] })
 
 const api = useApiClient()
+const auth = useAuthStore()
+const scope = useOrganizationScopeStore()
 const forms = reactive<Record<string, boolean>>({})
 const loading = ref(true)
 const saving = ref(false)
@@ -140,6 +142,11 @@ async function submit() {
     const response = await api.put<{ company: any }>('/company', form)
     Object.assign(form, response.data.company)
     savedCompany.value = { ...response.data.company }
+    const company = response.data.company
+    scope.refreshOptions(scope.companies.map(item => item.id === company.id ? { ...item, timezone: company.timezone } : item))
+    if (auth.user?.companies) {
+      auth.user.companies = auth.user.companies.map(item => item.id === company.id ? { ...item, timezone: company.timezone } : item)
+    }
     saved.value = true
     forms.company = false
   } catch {

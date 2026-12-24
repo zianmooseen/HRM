@@ -7,8 +7,10 @@ use App\Http\Requests\Company\StoreDepartmentRequest;
 use App\Http\Resources\DepartmentResource;
 use App\Models\Branch;
 use App\Models\Department;
+use App\Models\Scopes\OrganizationScope;
 use App\Services\Audit\AuditLogger;
 use App\Services\Auth\CompanyAccess;
+use App\Services\Employees\OrganizationReferences;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -18,9 +20,7 @@ class DepartmentController extends Controller
 {
     use RespondsWithApiEnvelope;
 
-    public function __construct(private readonly CompanyAccess $access, private readonly AuditLogger $audit)
-    {
-    }
+    public function __construct(private readonly CompanyAccess $access, private readonly AuditLogger $audit) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -62,9 +62,8 @@ class DepartmentController extends Controller
         $company = $this->company($request, 'companies.update');
         $this->ensureOwned($department, $company->id);
 
-        $before = $department->toArray();
-        $department->delete();
-        $this->audit->log($request, 'department.deleted', $department, $before, null);
+        app(OrganizationReferences::class)->delete($department,
+            fn ($current, $before) => $this->audit->log($request, 'department.deleted', $current, $before, null));
 
         return $this->success('Department deleted.');
     }
@@ -95,7 +94,7 @@ class DepartmentController extends Controller
 
     private function ensureUniqueCode(int $companyId, string $code, ?int $ignoreId = null): void
     {
-        $exists = Department::query()->withoutGlobalScope(\App\Models\Scopes\OrganizationScope::class)->where('company_id', $companyId)->where('code', $code)->when($ignoreId, fn ($query) => $query->whereKeyNot($ignoreId))->exists();
+        $exists = Department::query()->withoutGlobalScope(OrganizationScope::class)->where('company_id', $companyId)->where('code', $code)->when($ignoreId, fn ($query) => $query->whereKeyNot($ignoreId))->exists();
 
         if ($exists) {
             throw ValidationException::withMessages(['code' => ['The department code is already used for this company.']]);

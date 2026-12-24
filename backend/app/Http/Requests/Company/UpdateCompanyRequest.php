@@ -21,7 +21,7 @@ class UpdateCompanyRequest extends FormRequest
             'country' => ['required', 'string', 'size:2'],
             'emirate' => ['nullable', 'string', 'max:255'],
             'default_currency' => ['required', 'string', 'size:3'],
-            'timezone' => ['required', 'string', 'max:255'],
+            'timezone' => ['required', 'string', 'timezone', 'max:255'],
             'status' => ['required', 'in:active,inactive,suspended'],
             'emiratisation_applicable' => ['boolean'],
             'emiratisation_category' => ['required', 'in:large_50_plus,selected_20_to_49,not_applicable'],

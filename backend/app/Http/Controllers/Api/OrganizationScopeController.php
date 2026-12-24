@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\Concerns\RespondsWithApiEnvelope;
 use App\Models\Branch;
 use App\Models\Company;
 use App\Models\PlatformClient;
+use App\Services\Tenancy\SchemaLayout;
 use App\Services\Tenancy\TenantDatabaseManager;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -23,15 +24,18 @@ class OrganizationScopeController extends Controller
             $clients = PlatformClient::query()->get()->keyBy('company_id');
             $companies = Company::query()->orderBy('name')->get()->flatMap(function (Company $company) use ($clients, $databases) {
                 $client = $clients->get($company->id);
-                if ((! $client && ! \App\Services\Tenancy\SchemaLayout::legacyTestSchema()) || ($client && ($client->provisioning_status !== 'ready' || $client->maintenance_at))) {
+                if ((! $client && ! SchemaLayout::legacyTestSchema()) || ($client && ($client->provisioning_status !== 'ready' || $client->maintenance_at))) {
                     return [];
                 }
-                $read = fn () => Branch::query()->where('company_id', $company->id)
-                    ->orderBy('name')->get(['id', 'company_id', 'name', 'code'])->toArray();
+                $read = fn () => [
+                    'timezone' => Company::query()->whereKey($company->id)->value('timezone'),
+                    'branches' => Branch::query()->where('company_id', $company->id)
+                        ->orderBy('name')->get(['id', 'company_id', 'name', 'code'])->toArray(),
+                ];
 
                 return [[
                     'id' => $company->id, 'name' => $company->name,
-                    'branches' => $client ? $databases->run($client, $read) : $read(),
+                    ...($client ? $databases->run($client, $read) : $read()),
                 ]];
             })->values();
 
@@ -42,7 +46,7 @@ class OrganizationScopeController extends Controller
         $companies = Company::query()
             ->when(! $user->hasRole('super_admin'), fn ($query) => $query->whereIn('id', $companyIds))
             ->with(['branches' => fn ($query) => $query->orderBy('name')->select(['id', 'company_id', 'name', 'code'])])
-            ->orderBy('name')->get(['id', 'name']);
+            ->orderBy('name')->get(['id', 'name', 'timezone']);
 
         return $this->success('Organization filter options retrieved.', ['companies' => $companies]);
     }

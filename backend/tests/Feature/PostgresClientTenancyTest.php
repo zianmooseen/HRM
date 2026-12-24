@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Employee;
 use App\Models\PlatformClient;
 use App\Services\Tenancy\TenantDatabaseManager;
+use Illuminate\Contracts\Foundation\MaintenanceMode;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PDO;
@@ -149,5 +150,47 @@ class PostgresClientTenancyTest extends TestCase
         $this->assertSame('TEN001-PHONE-A-initial', $oracle['tenants']['A']['employee']['phone']);
         $this->assertSame('TEN001-PHONE-B-after-mismatch', $oracle['tenants']['B']['employee']['phone']);
         $this->assertEmpty($oracle['central']['marker_matches']);
+    }
+
+    public function test_postgres_upgrade_migrates_existing_employee_and_preserves_paused_tenant(): void
+    {
+        $manager = app(TenantDatabaseManager::class);
+        $a = PlatformClient::findOrFail($this->fixture['companies']['A']['client_id']);
+        $b = PlatformClient::findOrFail($this->fixture['companies']['B']['client_id']);
+        $migration = '2026_12_13_000001_add_employee_version';
+
+        // Recreate the pre-version schema only inside this test's disposable tenant A.
+        $manager->run($a, function () use ($migration) {
+            (require database_path('migrations/client/'.$migration.'.php'))->down();
+            $this->assertSame(1, DB::table('migrations')->where('migration', $migration)->delete());
+            $this->assertFalse(Schema::hasColumn('employees', 'version'));
+        });
+        $manager->run($b, fn () => Employee::findOrFail(PostgresTenancyFixture::EMPLOYEE_ID)->update(['phone' => 'TEN001-PHONE-B-preserved']));
+        $this->artisan('clients:maintenance', ['client' => $b->client_code])->assertSuccessful();
+        $pausedVersion = $b->refresh()->session_version;
+        $initialVersion = $a->session_version;
+
+        // Simulate the deployment's application maintenance flag without touching shared runtime state.
+        $this->mock(MaintenanceMode::class, fn ($mode) => $mode->shouldReceive('active')->andReturn(true));
+        $this->artisan('clients:upgrade', ['--force' => true])->assertSuccessful();
+
+        $this->assertNull($a->refresh()->maintenance_at);
+        $this->assertSame($initialVersion + 1, $a->session_version);
+        $this->assertNotNull($b->refresh()->maintenance_at);
+        $this->assertSame($pausedVersion, $b->session_version);
+        $manager->run($a, function () use ($a, $migration) {
+            $employee = $this->inside($a, 'A');
+            $this->assertSame('TEN001-PHONE-A-initial', $employee->phone);
+            $this->assertSame(1, $employee->version);
+            $this->assertSame(1, DB::table('migrations')->where('migration', $migration)->count());
+            $employee->update(['phone' => 'TEN001-PHONE-A-upgraded']);
+            $this->assertSame(2, $employee->fresh()->version);
+        });
+        $manager->run($b, function () use ($b) {
+            $employee = $this->inside($b, 'B');
+            $this->assertSame('TEN001-PHONE-B-preserved', $employee->phone);
+            $this->assertSame(2, $employee->version);
+        }, provisioning: true);
+        $this->restored();
     }
 }

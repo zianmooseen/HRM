@@ -64,19 +64,36 @@ test('SEC-006 @security missing CSRF denies mutation with no record',async({cont
  expect((await (await api(context,'A.admin','/employees?search=QA-CSRF')).json()).data.employees).toHaveLength(0);
 });
 test('E2E-009 @critical @security barrier proves simultaneous tenant operations',async({context,browser},info)=>{
- await note(info,['Sign in independent company A/B contexts','Coordinate GET and PUT for employee 7001 at real server query barrier','Verify distinct FPM PIDs and arrival < release < finish','Query independent PDO oracles after writes']);
+ await note(info,['Sign in independent company A/B contexts','Coordinate GET and PUT for employee 7001 at real server query barrier','Use each tenant’s version from its GET in the following PUT','Verify distinct FPM PIDs and arrival < release < finish','Query independent PDO oracles after writes']);
  const b=await browser.newContext({baseURL:process.env.QA_BASE_URL,storageState:{cookies:[],origins:[]}});await login(await b.newPage(),'B.admin');
  const run=manifest.central_database.slice('hrm_ten001_'.length);
- try{for(let round=1;round<=3;round++)for(const method of ['GET','PUT']){
+ const peers = [{alias:'A', context}, {alias:'B', context:b}] as const;
+ const versions = new Map<string, number>();
+ try{for(let round=1;round<=3;round++)for(const method of ['GET','PUT'] as const){
   const token=`${run}-${method.toLowerCase()}-${String(round).padStart(3,'0')}`;
-  const calls=[['A',context],['B',b]].map(async([alias,c]:any)=>{
-   await budget(alias+'.admin');const xsrf=(await c.cookies()).find((x:any)=>x.name==='XSRF-TOKEN');
-   const f=manifest.companies[alias];const data=method==='PUT'?{employee_code:f.employee_code,first_name:f.first_name,last_name:f.last_name,status:'draft',phone:`TEN001-PHONE-${alias}-qa-${round}`}:undefined;
+  await Promise.all(peers.map(({alias}) => budget(alias+'.admin')));
+  const calls=peers.map(async({alias,context:c})=>{
+   const xsrf=(await c.cookies()).find(x=>x.name==='XSRF-TOKEN');
+   if (!xsrf) throw new Error(`Missing CSRF cookie for tenant ${alias}`);
+   const f=manifest.companies[alias];const data=method==='PUT'?{employee_code:f.employee_code,first_name:f.first_name,last_name:f.last_name,status:'draft',phone:`TEN001-PHONE-${alias}-qa-${round}`,version:versions.get(alias)}:undefined;
    return c.request.fetch('/api/employees/7001',{method,data,headers:{Accept:'application/json',Origin:process.env.QA_BASE_URL!,'X-XSRF-TOKEN':decodeURIComponent(xsrf.value),'X-TEN001-Barrier':token,'X-TEN001-Company':alias}});
   });
   await expect.poll(()=>['A','B'].every(alias=>fs.existsSync(path.join(state,'barriers',token+'-'+alias+'.json'))),{timeout:15_000}).toBeTruthy();
   const release=Date.now()/1000;fs.writeFileSync(path.join(state,'barriers',token+'.release'),JSON.stringify({release}));
-  const responses=await Promise.all(calls);for(let i=0;i<2;i++){expect(responses[i].status()).toBe(200);expect((await responses[i].json()).data.employee.company_id).toBe(i+1);}
+  const responses=await Promise.all(calls);
+  for (const [i, {alias}] of peers.entries()) {
+   const response = responses[i];
+   expect(response.status(), `${alias} ${method}, round ${round}`).toBe(200);
+   const employee = (await response.json()).data.employee;
+   expect(employee.company_id).toBe(i+1);
+   if (method === 'GET') {
+    expect(Number.isInteger(employee.version)).toBe(true);
+    expect(employee.version).toBeGreaterThan(0);
+    versions.set(alias, employee.version);
+   } else {
+    expect(employee.version).toBe(versions.get(alias)! + 1);
+   }
+  }
   await expect.poll(()=>['A','B'].every(alias=>JSON.parse(fs.readFileSync(path.join(state,'barriers',token+'-'+alias+'.json'),'utf8')).finished)).toBeTruthy();
   const traces=['A','B'].map(alias=>JSON.parse(fs.readFileSync(path.join(state,'barriers',token+'-'+alias+'.json'),'utf8')));
   expect(traces[0].pid).not.toBe(traces[1].pid);

@@ -11,16 +11,22 @@ test('HRM-003 authorized salary creation UI and existing updates', async ({ page
   const response = await api(context, 'A.admin', '/employees', 'POST', data);
   expect(response.status()).toBe(201);
   const employee = (await response.json()).data.employee;
-  expect(employee.basic_salary).toBe('0.00');
-  expect(employee.monthly_salary).toBe('12000.00');
-  const update = await api(context, 'A.admin', '/employees/' + employee.id, 'PUT', { ...data, version: employee.version, basic_salary: 9000 });
-  expect(update.status()).toBe(200);
-  expect((await update.json()).data.employee.basic_salary).toBe('9000.00');
+  const url = '/employees/' + employee.id;
+  try {
+    expect(employee.basic_salary).toBe('0.00');
+    expect(employee.monthly_salary).toBe('12000.00');
+    const update = await api(context, 'A.admin', url, 'PUT', { ...data, version: employee.version, basic_salary: 9000 });
+    expect(update.status()).toBe(200);
+    expect((await update.json()).data.employee.basic_salary).toBe('9000.00');
+  } finally {
+    expect((await api(context, 'A.admin', url, 'DELETE')).status()).toBe(200);
+    expect((await api(context, 'A.admin', url)).status()).toBe(404);
+  }
 });
 
 test.describe('HR salary restrictions', () => {
   test.use({ accountKey: 'A.hr_manager' });
-  test('HRM-003 HR create form omits salary and creates an employee without it', async ({ page, context }) => {
+  test('HRM-003 HR create form omits salary and creates an employee without it', async ({ page, browser }) => {
     const code = payload().employee_code;
     await page.goto('/employees/create');
     await expect(page.getByLabel('Basic salary', { exact: true })).toHaveCount(0);
@@ -32,15 +38,26 @@ test.describe('HR salary restrictions', () => {
     const response = page.waitForResponse(r => r.url().endsWith('/api/employees') && r.request().method() === 'POST');
     await page.getByTestId('employee-submit').click();
     const submitted = (await request).postDataJSON();
-    expect(submitted).not.toHaveProperty('basic_salary');
-    expect(submitted).not.toHaveProperty('monthly_salary');
     const created = await response;
     expect(created.status()).toBe(201);
     const employee = (await created.json()).data.employee;
-    expect(employee).not.toHaveProperty('basic_salary');
-    expect(employee).not.toHaveProperty('monthly_salary');
-    await expect(page).toHaveURL(new RegExp('/employees/' + employee.id + '$'));
-    await api(context, 'A.hr_manager', '/employees/' + employee.id, 'DELETE');
+    try {
+      expect(submitted).not.toHaveProperty('basic_salary');
+      expect(submitted).not.toHaveProperty('monthly_salary');
+      expect(employee).not.toHaveProperty('basic_salary');
+      expect(employee).not.toHaveProperty('monthly_salary');
+      await expect(page).toHaveURL(new RegExp('/employees/' + employee.id + '$'));
+    } finally {
+      const admin = await browser.newContext({ baseURL: process.env.QA_BASE_URL, storageState: { cookies: [], origins: [] } });
+      try {
+        await login(await admin.newPage(), 'A.admin');
+        const url = '/employees/' + employee.id;
+        expect((await api(admin, 'A.admin', url, 'DELETE')).status()).toBe(200);
+        expect((await api(admin, 'A.admin', url)).status()).toBe(404);
+      } finally {
+        await admin.close();
+      }
+    }
   });
 
   test('HRM-003 direct salary payloads fail without creating records or affecting another tenant', async ({ context, browser }) => {

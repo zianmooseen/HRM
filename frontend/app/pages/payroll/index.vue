@@ -1,5 +1,5 @@
 <template>
-  <section class="page">
+  <section class="page payroll-page">
     <header>
       <div>
         <h1>Payroll</h1>
@@ -114,7 +114,8 @@
       <h2>Payroll Periods</h2>
       <p v-if="loading">Loading payroll...</p>
       <p v-else-if="loadError" class="error">{{ loadError }}</p>
-      <table v-else>
+      <div v-else class="table-scroll" role="region" aria-label="Payroll periods" tabindex="0">
+      <table>
         <thead>
           <tr>
             <th>Period</th>
@@ -185,6 +186,7 @@
                     </ul>
                   </section>
 
+                  <div class="table-scroll" role="region" aria-label="Payslips" tabindex="0">
                   <table class="payslip-table">
                     <thead>
                       <tr>
@@ -225,6 +227,7 @@
                       </tr>
                     </tbody>
                   </table>
+                  </div>
                 </section>
               </td>
             </tr>
@@ -234,6 +237,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
     </section>
 
     <section v-if="canViewSalaryTransfers">
@@ -244,6 +248,7 @@
         </div>
         <NuxtLink class="secondary-link" to="/payroll/wps">Open WPS operations</NuxtLink>
       </div>
+      <div class="table-scroll" role="region" aria-label="WPS exports" tabindex="0">
       <table>
         <thead>
           <tr>
@@ -285,6 +290,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
     </section>
   </section>
 </template>
@@ -643,6 +649,35 @@ function resetPeriodDraft() {
 </script>
 
 <style scoped>
+.payroll-page {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.payroll-page > section,
+.table-scroll {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  border-radius: 12px;
+}
+
+.table-scroll > table {
+  display: table;
+}
+
+.panel-grid .form-grid,
+.panel-grid label {
+  min-width: 0;
+}
+
+.panel-grid input,
+.panel-grid select {
+  width: 100%;
+}
+
 .muted {
   margin: 6px 0 0;
   color: var(--color-muted);
@@ -650,7 +685,7 @@ function resetPeriodDraft() {
 
 .panel-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(220px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -744,7 +779,7 @@ section h2 {
 
 @media (max-width: 980px) {
   .panel-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

@@ -16,6 +16,7 @@ class PayrollCalculator
         $items = [];
         $grossPay = 0.0;
         $totalDeductions = 0.0;
+        $hasProfileBasicSalary = $employee->basic_salary !== null;
         $basicSalary = (float) ($employee->basic_salary ?? 0);
 
         $start = CarbonImmutable::parse($period->period_start)->startOfDay();
@@ -61,10 +62,15 @@ class PayrollCalculator
             ->whereDate('effective_from', '<=', $period->period_end)
             ->where(fn ($query) => $query->whereNull('effective_to')->orWhereDate('effective_to', '>=', $period->period_start))
             ->get()
-            ->each(function ($assignment) use (&$items, &$grossPay, &$totalDeductions, $fraction, $start, $end): void {
+            ->each(function ($assignment) use (&$items, &$grossPay, &$totalDeductions, $hasProfileBasicSalary, $fraction, $start, $end): void {
                 $component = $assignment->salaryComponent;
 
                 if (! $component || $component->status !== 'active' || $fraction <= 0) {
+                    return;
+                }
+
+                // A legacy BASIC earning supplies base pay only when the profile has no basic salary.
+                if ($hasProfileBasicSalary && $component->type === 'earning' && strcasecmp($component->code, 'BASIC') === 0) {
                     return;
                 }
 

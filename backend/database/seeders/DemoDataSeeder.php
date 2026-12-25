@@ -16,7 +16,6 @@ use App\Models\Employee;
 use App\Models\EmployeeLeaveBalance;
 use App\Models\EmployeeOnboardingCase;
 use App\Models\EmployeeOnboardingTask;
-use App\Models\EmployeeSalaryComponent;
 use App\Models\EmployeeServicePeriod;
 use App\Models\JobTitle;
 use App\Models\LeaveRequest;
@@ -538,25 +537,6 @@ class DemoDataSeeder extends Seeder
                     'is_taxable' => false,
                     'is_recurring' => true,
                     'status' => 'active',
-                ],
-            );
-        }
-
-        $basic = SalaryComponent::query()->where('company_id', $company->id)->where('code', 'BASIC')->first();
-
-        foreach ($employees as $employee) {
-            if ($employee->status === 'onboarding') {
-                continue;
-            }
-
-            EmployeeSalaryComponent::query()->updateOrCreate(
-                ['company_id' => $company->id, 'employee_id' => $employee->id, 'salary_component_id' => $basic->id],
-                [
-                    'amount' => $employee->basic_salary,
-                    'effective_from' => $employee->hire_date?->toDateString() ?? Carbon::today()->toDateString(),
-                    'status' => 'active',
-                    'created_by' => $admin->id,
-                    'updated_by' => $admin->id,
                 ],
             );
         }

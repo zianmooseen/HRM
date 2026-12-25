@@ -10,6 +10,7 @@ use App\Models\PayrollPeriod;
 use App\Models\Payslip;
 use App\Services\Payroll\PayrollCalculator;
 use Mockery;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\StoryTestCase;
 
 class PayrollBoundaryStoryTest extends StoryTestCase
@@ -33,6 +34,62 @@ class PayrollBoundaryStoryTest extends StoryTestCase
             $this->assertSame(1, $slip->items()->count());
         }
         $this->assertDatabaseCount('payslip_items', 1);
+    }
+
+    public function test_payroll_generation_counts_profile_basic_pay_once_and_keeps_allowances(): void
+    {
+        $this->employee->update(['basic_salary' => 12000, 'monthly_salary' => 17500]);
+        $this->assignEarning('BASIC', 'Basic Salary', 12000);
+        $this->assignEarning('HOUSING', 'Housing Allowance', 3600);
+        $this->assignEarning('TRANSPORT', 'Transport Allowance', 750);
+        $period = $this->period();
+
+        for ($run = 0; $run < 2; $run++) {
+            $this->postJson('/api/payroll-periods/'.$period->id.'/run')->assertOk();
+            $this->assertDatabaseCount('payslips', 1);
+            $slip = $period->payslips()->where('employee_id', $this->employee->id)->firstOrFail();
+            $this->assertSame('16350.00', $slip->gross_pay);
+            $this->assertSame('16350.00', $slip->net_pay);
+            $this->assertSame([
+                'Basic Salary' => '12000.00',
+                'Housing Allowance' => '3600.00',
+                'Transport Allowance' => '750.00',
+            ], $slip->items()->orderBy('label')->pluck('amount', 'label')->all());
+            $this->assertDatabaseCount('payslip_items', 3);
+        }
+    }
+
+    #[DataProvider('legacyBasicSalaryCases')]
+    public function test_legacy_basic_earning_only_supplies_pay_when_profile_salary_is_missing(?int $basic, string $expected): void
+    {
+        $this->employee->update(['basic_salary' => $basic]);
+        $this->assignEarning('basic', 'Legacy basic pay', 4000);
+        $period = $this->period();
+
+        $this->postJson('/api/payroll-periods/'.$period->id.'/run')->assertOk();
+
+        $slip = $period->payslips()->firstOrFail();
+        $this->assertSame($expected, $slip->gross_pay);
+        $this->assertSame($basic === null ? 1 : 0, $slip->items()->count());
+    }
+
+    public static function legacyBasicSalaryCases(): array
+    {
+        return [
+            'missing profile salary preserves legacy pay' => [null, '4000.00'],
+            'explicit zero overrides legacy pay' => [0, '0.00'],
+        ];
+    }
+
+    private function assignEarning(string $code, string $name, int $amount): void
+    {
+        $component = $this->company->salaryComponents()->create([
+            'code' => $code, 'name' => $name, 'type' => 'earning', 'is_recurring' => true, 'status' => 'active',
+        ]);
+        $this->employee->salaryComponents()->create([
+            'company_id' => $this->company->id, 'salary_component_id' => $component->id,
+            'amount' => $amount, 'effective_from' => '2026-01-01', 'status' => 'active',
+        ]);
     }
 
     public function test_mid_run_calculation_failure_rolls_back_prior_slip_deletion_and_new_slips(): void

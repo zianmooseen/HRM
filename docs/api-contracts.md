@@ -650,6 +650,8 @@ Rules:
 
 ## Payroll Foundation
 
+Payroll generation uses the employee's recorded basic salary when present, including an explicit zero. An active earning with component code `BASIC` is a legacy base-pay source when the profile basic salary is null. Payroll still applies eligible allowances and deductions. The monthly package estimate does not replace generated earnings. After correcting the salary setup, rerun an unlocked draft or processed period to replace its draft payslips. Review any already approved or paid periods through the payroll correction process.
+
 Implemented endpoints:
 
 - `GET /api/salary-components`

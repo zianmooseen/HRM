@@ -681,12 +681,7 @@ class DashboardScenarioSeeder extends Seeder
         $salaryComponents = SalaryComponent::query()->where('company_id', $company->id)->get()->keyBy('code');
 
         foreach ($employees->whereIn('status', ['active', 'on_leave', 'suspended'])->take(135) as $index => $employee) {
-            foreach (['BASIC', 'HOUSING', 'TRANSPORT'] as $componentIndex => $code) {
-                $amount = match ($code) {
-                    'BASIC' => (float) $employee->basic_salary,
-                    'HOUSING' => round((float) $employee->basic_salary * 0.30, 2),
-                    default => 750,
-                };
+            foreach (['HOUSING' => round((float) $employee->basic_salary * 0.30, 2), 'TRANSPORT' => 750] as $code => $amount) {
                 EmployeeSalaryComponent::query()->updateOrCreate(
                     [
                         'company_id' => $company->id,

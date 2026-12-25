@@ -26,3 +26,15 @@ The first full instrumented run reproduced the connection failure on two differe
 | `POST /api/employees` | `2c87254d762349d053c285f22d0eceeb` | 14.996 s | none / none | none / none |
 
 The affected path in that run was containerized Nginx to host PHP-FPM through `host.docker.internal`. The direct-loopback candidate removes that forwarding hop from both PHP-FPM and Nuxt connections. The trace establishes where these two stalls occurred. The older failures lack connection timestamps, and the exact reason the old connection failed is still unconfirmed. Browser deadlines, FastCGI read timeout and Nuxt proxy read timeout are unchanged. Short 499s under one second can occur when a browser page closes with background requests still pending. Keep them distinct from test failures and deadline-length aborts.
+
+### Three direct-loopback runs
+
+All three fresh runs used clean commit `73c0ac5eb75736c1abf64f01110f227cd10e7dd1`, PostgreSQL 16.14, PHP 8.5.7 with four FPM workers, and native Nginx 1.31.11. Neither TEN-003 direction nor E2E-001 timed out. Nginx recorded zero HTTP 499 responses lasting five seconds or more across all three suites. The second suite recorded four assertion failures from a rate-limited fixture cleanup. See [HRM-029](release-certification.md#hrm-029-rate-limited-fixture-cleanup).
+
+| Successful route | Samples per run | Nginx p95 by run | Upstream connect p95 by run | Application p95 by run | PostgreSQL query sum p95 by run |
+| --- | ---: | --- | --- | --- | --- |
+| POST `/api/login` | 78 | 235 / 212 / 280 ms | 1 / 1 / 1 ms | Laravel 234.4 / 210.5 / 267.5 ms | 169 / 171.2 / 181.1 ms |
+| GET `/api/organization-scope` | 171 | 165 / 201 / 175 ms | 1 / 1 / 1 ms | Laravel 159.4 / 195.2 / 174.5 ms | 126.8 / 151.6 / 139.9 ms |
+| GET `/platform/companies` | 2 | 248 / 276 / 223 ms | under 1 ms in all three | Nuxt 247.2 / 274.7 / 222.3 ms | — |
+
+The result verifies the local mitigation under the observed workloads. The Nginx package and network path both changed, and the historical proxy logs do not contain connect-phase measurements. The exact historical trigger remains unconfirmed. The results provide neither production latency targets nor private storage and staging benchmarks.

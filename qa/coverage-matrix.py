@@ -34,7 +34,7 @@ def main():
     for spec in specs(json.loads(options.playwright_list.read_text())['suites']):
         projects = ', '.join(sorted({variant['projectName'] for variant in spec['tests']}))
         for key in set(IDENTIFIERS.findall(spec['title'])) & rows.keys():
-            browser[key].add(f"qa/{spec['file']}:{spec['line']} {spec['title']} [{projects}]")
+            browser[key].add(f"qa/tests/{spec['file']}:{spec['line']} {spec['title']} [{projects}]")
 
     for case in ET.parse(options.postgres_junit).iter('testcase'):
         title = case.get('classname', '')+'::'+case.get('name', '')

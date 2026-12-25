@@ -4,7 +4,7 @@ Updated: 2026-12-25. Phase 2 starts from `12d87f73d44c9a5f5ff869cd94eff4957b2e6e
 
 This is the maintained status tracker. `HRM-NNN` corresponds to `QA-DEF-NNN` in the [original QA evidence](../../reports/qa/defects.md). Historical failure reports are evidence from their original run, not the current open-defect list. Planned candidates must be reproduced on the current checkout before edits.
 
-The 21 original findings now have regression checks that passed within their documented scopes. HRM-023 and HRM-026 remain open pending platform verification and timeout diagnosis. Staging verification remains pending.
+The 21 original findings have passing regression checks within their documented scopes. HRM-023 still needs independent Linux and GitHub Actions verification. HRM-026 passed its targeted scenarios in all three local runs. HRM-029 and staging verification still block production certification.
 
 ## Status rules
 
@@ -43,11 +43,12 @@ The 21 original findings now have regression checks that passed within their doc
 | HRM-023 | Machine-specific QA infrastructure | **In progress** | Shared QA profile, portable temporary roots and non-deploying CI workflow implemented. macOS runs and independent Linux/GitHub Actions verification tracked separately. |
 | HRM-024 | Test-created draft altered later exact employee lists | **Verified fix** | `12d87f7`; admin cleanup and exact seed-based lists passed. |
 | HRM-025 | Race scenario dropped employee version | **Verified fix** | `12d87f7`; per-tenant versioned writes passed three barrier rounds. |
-| HRM-026 | Intermittent browser navigation timeouts | **In progress** | [Timing evidence](../../reports/qa/performance-baseline.md). Two instrumented deadline failures occurred while Nginx was connecting upstream on the Docker Desktop path, before Laravel entry. The QA candidate uses native loopback Nginx. The exact cause of the historical TEN-003 and E2E-001 waits needs confirmation. |
-| HRM-027 | TEN-007 fixture reuses a payroll period ID in both tenants | **In progress** | A new company A payroll test created period 8 before the company B isolation fixture obtained the same ID. The fixture now seeds a reserved ID exclusively in B and still asserts both A denials and B ownership. |
-| HRM-028 | Playwright errors leak disposable session headers into QA evidence | **In progress** | The evidence sanitizer covered structured headers but missed formatted request logs inside errors. It now redacts formatted auth headers in both plain text and nested JSON. No production credentials were involved. |
+| HRM-026 | Intermittent browser navigation timeouts | **Partial** | [Timing evidence](../../reports/qa/performance-baseline.md). Two instrumented failures on Docker Desktop stopped during the upstream connection. With native loopback Nginx, TEN-003 in both directions and E2E-001 passed all three times. The precise cause of the historical waits remains unconfirmed. |
+| HRM-027 | TEN-007 fixture reuses a payroll period ID in both tenants | **Verified fix** | A company A payroll test created period 8 before the company B isolation fixture obtained the same ID. The new reserved B-only record preserved both A denials and B ownership in all three full attempts. |
+| HRM-028 | Playwright errors leak disposable session headers into QA evidence | **Verified fix** | The redaction regression passed for formatted headers in text and nested JSON. A scan of the exploratory run's sanitized text found no unredacted formatted auth headers. |
+| HRM-029 | Rate-limited Playwright teardown leaves an extra employee | **In progress** | UI-010 ignored HTTP 429 during removal of draft employee 174. TEN-002 and three QA-RBAC cases subsequently failed exact employee-set comparisons in run 2. [Reproduction and recommended fix](../../reports/qa/release-certification.md#hrm-029-rate-limited-fixture-cleanup). |
 
-Most recent broad run: **633 Laravel tests passed, 29 environment-gated skips**, recorded in [HRM-011](hrm-011.md). The new platform-audit integration check was separately executed successfully on PostgreSQL. HRM-001/004 have their separate passing PostgreSQL evidence. HRM-012 subsequently passed 13 affected payroll Laravel tests (97 assertions), and HRM-013 passed 44 affected employee Laravel tests (197 assertions). The full backend suite was not repeated for these frontend-only changes. This tracker does not turn skipped or unexecuted checks into passes.
+Phase 2 full runs on `73c0ac5` recorded 633 SQLite passes and 30 skips, and 661 PostgreSQL passes and two skips. The three Playwright attempts recorded 367, 363 and 367 passes, with four failures in the second attempt. See the [release certification](../../reports/qa/release-certification.md) for the release decision.
 
 ## Change log
 

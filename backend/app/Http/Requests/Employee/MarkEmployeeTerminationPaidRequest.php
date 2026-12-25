@@ -14,7 +14,7 @@ class MarkEmployeeTerminationPaidRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'paid_amount' => ['required', 'numeric', 'min:0'],
+            'paid_amount' => ['required', 'numeric', 'min:0', 'decimal:0,2', 'max:9999999999.99'],
             'paid_at' => ['nullable', 'date'],
             'payment_reference' => ['nullable', 'string', 'max:255'],
         ];

@@ -6,7 +6,6 @@ use App\Models\PlatformClient;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
 
@@ -14,13 +13,7 @@ class DiscoverLogin
 {
     public function matches(Request $request): array
     {
-        // Discovery precedes tenant selection and the normal tenant-scoped API limiter.
         $login = trim($request->input('login') ?: $request->input('email'));
-        $ipKey = 'login-discovery:'.hash('sha256', (string) $request->ip());
-        $key = $ipKey.':'.app(ClientLoginDirectory::class)->fingerprint($login);
-        abort_if(RateLimiter::tooManyAttempts($key, 20) || RateLimiter::tooManyAttempts($ipKey, 60), 429, 'Too many sign-in attempts. Please try again shortly.');
-        RateLimiter::hit($key, 60);
-        RateLimiter::hit($ipKey, 60);
         $field = filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
         $selected = $request->input('organization_id');
         $matches = [];

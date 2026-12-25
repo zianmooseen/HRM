@@ -1,5 +1,9 @@
 <?php
 
+use App\Support\DeploymentNetwork;
+
+$development = in_array(env('APP_ENV', 'production'), ['local', 'testing'], true);
+
 return [
 
     /*
@@ -20,8 +24,8 @@ return [
     'allowed_methods' => ['*'],
 
     'allowed_origins' => array_values(array_unique(array_filter([
-        env('FRONTEND_URL', 'http://localhost:3000'),
-        ...(in_array(env('APP_ENV', 'production'), ['local', 'testing'], true) ? [
+        DeploymentNetwork::frontendOrigin(env('FRONTEND_URL'), $development),
+        ...($development ? [
             'http://localhost:3000',
             'http://127.0.0.1:3000',
             'http://0.0.0.0:3000',
@@ -30,6 +34,8 @@ return [
             'http://0.0.0.0:3001',
         ] : []),
     ]))),
+
+    'configured_frontend_origin' => DeploymentNetwork::frontendOrigin(env('FRONTEND_URL'), $development),
 
     'allowed_origins_patterns' => [],
 

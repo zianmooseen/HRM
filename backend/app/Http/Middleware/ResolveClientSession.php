@@ -20,6 +20,8 @@ class ResolveClientSession
         $client = null;
         if ($login) {
             $request->validate((new \App\Http\Requests\Auth\LoginRequest)->rules());
+            $request->merge(['login' => trim($request->input('login') ?: $request->input('email'))]);
+            $this->limitLogin($request);
             if ($request->filled('client_code')) {
                 $client = PlatformClient::query()->where('client_code', $request->input('client_code'))->first();
                 if (! $client || ($client->provisioning_status !== 'ready' || $client->maintenance_at)) {
@@ -27,7 +29,6 @@ class ResolveClientSession
                 }
                 abort_unless($request->hasSession(), 422, 'Client login requires a browser session.');
             } else {
-                $request->merge(['login' => trim($request->input('login') ?: $request->input('email'))]);
                 $matches = app(\App\Services\Tenancy\DiscoverLogin::class)->matches($request);
                 if (! $matches) {
                     throw ValidationException::withMessages(['login' => ['The provided credentials are incorrect.']]);
@@ -62,5 +63,20 @@ class ResolveClientSession
         } finally {
             Auth::forgetGuards();
         }
+    }
+
+    private function limitLogin(Request $request): void
+    {
+        // Both sign-in paths share one budget before tenant selection or password verification.
+        $ipKey = 'login:'.hash('sha256', (string) $request->ip());
+        $key = $ipKey.':'.app(\App\Services\Tenancy\ClientLoginDirectory::class)->fingerprint($request->input('login'));
+        $limiter = app(\Illuminate\Cache\RateLimiter::class);
+        if ($limiter->tooManyAttempts($key, 20) || $limiter->tooManyAttempts($ipKey, 60)) {
+            $seconds = max($limiter->availableIn($key), $limiter->availableIn($ipKey), 1);
+            abort(429, 'Too many sign-in attempts. Please try again shortly.', ['Retry-After' => (string) $seconds]);
+        }
+
+        $limiter->hit($key, 60);
+        $limiter->hit($ipKey, 60);
     }
 }

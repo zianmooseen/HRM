@@ -35,13 +35,13 @@ class Handler extends ExceptionHandler
 
     public function render($request, Throwable $e)
     {
-        if ($request->expectsJson()) {
+        if ($request->is('api', 'api/*') || $request->expectsJson()) {
             if ($e instanceof ValidationException) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Validation failed.',
                     'errors' => $e->errors(),
-                ], 422);
+                ], $e->status);
             }
 
             if ($e instanceof AuthenticationException) {
@@ -81,6 +81,23 @@ class Handler extends ExceptionHandler
             }
         }
 
-        return parent::render($request, $e);
+        $response = parent::render($request, $e);
+        if (! $request->is('api', 'api/*')) {
+            return $response;
+        }
+
+        $message = match ($response->getStatusCode()) {
+            400 => 'Bad request.',
+            419 => 'Session expired. Refresh the page and try again.',
+            500 => 'An unexpected server error occurred.',
+            default => null,
+        };
+
+        if ($message !== null) {
+            return response()->json(['success' => false, 'message' => $message], $response->getStatusCode(),
+                array_diff_key($response->headers->all(), array_flip(['content-type', 'content-length'])));
+        }
+
+        return $response;
     }
 }

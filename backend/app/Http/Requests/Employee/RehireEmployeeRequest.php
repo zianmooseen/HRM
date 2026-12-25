@@ -20,7 +20,7 @@ class RehireEmployeeRequest extends FormRequest
             'end_date' => ['nullable', 'date', 'after:start_date'],
             'employment_type' => ['nullable', 'string', 'max:100'],
             'contract_type' => ['nullable', 'string', 'max:100'],
-            'basic_salary' => ['nullable', 'numeric', 'min:0'],
+            'basic_salary' => ['nullable', 'numeric', 'min:0', 'decimal:0,2', 'max:9999999999.99'],
             'change_reason' => ['nullable', 'string', 'max:1000'],
         ];
     }

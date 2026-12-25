@@ -16,7 +16,7 @@ class CalculateGratuityRequest extends FormRequest
         return [
             'employee_id' => ['required', 'integer', 'exists:employees,id'],
             'termination_date' => ['required', 'date'],
-            'basic_salary' => ['nullable', 'numeric', 'min:0'],
+            'basic_salary' => ['nullable', 'numeric', 'min:0', 'decimal:0,2', 'max:9999999999.99'],
             'unpaid_leave_days' => ['nullable', 'numeric', 'min:0'],
         ];
     }

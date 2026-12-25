@@ -4,7 +4,7 @@ Updated: 2026-12-25. Phase 2 starts from `12d87f73d44c9a5f5ff869cd94eff4957b2e6e
 
 This is the maintained status tracker. `HRM-NNN` corresponds to `QA-DEF-NNN` in the [original QA evidence](../../reports/qa/defects.md). Historical failure reports are evidence from their original run, not the current open-defect list. Planned candidates must be reproduced on the current checkout before edits.
 
-The 21 original findings have passing regression checks within their documented scopes. HRM-023 still needs independent Linux and GitHub Actions verification. HRM-026 passed its targeted scenarios in all three local runs. HRM-029 and staging verification still block production certification.
+The 21 original findings have passing regression checks within their documented scopes. The HRM-029 fix passed its focused Chromium run on `f4840cd`. Production certification remains **NO-GO** pending three clean full Playwright runs on the latest candidate, independent Linux and GitHub Actions verification for HRM-023, and the staging rehearsal. The historical trigger for HRM-026 remains unconfirmed.
 
 ## Status rules
 
@@ -43,12 +43,14 @@ The 21 original findings have passing regression checks within their documented 
 | HRM-023 | Machine-specific QA infrastructure | **In progress** | Shared QA profile, portable temporary roots and non-deploying CI workflow implemented. macOS runs and independent Linux/GitHub Actions verification tracked separately. |
 | HRM-024 | Test-created draft altered later exact employee lists | **Verified fix** | `12d87f7`; admin cleanup and exact seed-based lists passed. |
 | HRM-025 | Race scenario dropped employee version | **Verified fix** | `12d87f7`; per-tenant versioned writes passed three barrier rounds. |
-| HRM-026 | Intermittent browser navigation timeouts | **Partial** | [Timing evidence](../../reports/qa/performance-baseline.md). Two instrumented failures on Docker Desktop stopped during the upstream connection. With native loopback Nginx, TEN-003 in both directions and E2E-001 passed all three times. The precise cause of the historical waits remains unconfirmed. |
+| HRM-026 | Intermittent browser navigation timeouts | **Partial** | Two instrumented failures on Docker Desktop stopped during the upstream connection. With native loopback Nginx, both directions of TEN-003 and E2E-001 passed in all three Phase 2 runs and again on `f4840cd`. The precise cause of the historical waits remains unconfirmed. [Timing evidence](../../reports/qa/performance-baseline.md). |
 | HRM-027 | TEN-007 fixture reuses a payroll period ID in both tenants | **Verified fix** | A company A payroll test created period 8 before the company B isolation fixture obtained the same ID. The new reserved B-only record preserved both A denials and B ownership in all three full attempts. |
 | HRM-028 | Playwright errors leak disposable session headers into QA evidence | **Verified fix** | The redaction regression passed for formatted headers in text and nested JSON. A scan of the exploratory run's sanitized text found no unredacted formatted auth headers. |
-| HRM-029 | Rate-limited Playwright teardown leaves an extra employee | **In progress** | UI-010 ignored HTTP 429 during removal of draft employee 174. TEN-002 and three QA-RBAC cases subsequently failed exact employee-set comparisons in run 2. [Reproduction and recommended fix](../../reports/qa/release-certification.md#hrm-029-rate-limited-fixture-cleanup). |
+| HRM-029 | Rate-limited Playwright teardown leaves an extra employee | **Verified fix** | `f4840cd` tracks UI-created drafts and removes them through guarded tenant fixture cleanup. UI-010, TEN-002 and the affected QA-RBAC checks passed on fresh isolated PostgreSQL tenants. Nginx recorded zero employee API DELETE requests in the focused run. [Cleanup test](../../qa/tests/completion-ui.spec.ts#L65) and [original reproduction](../../reports/qa/release-certification.md#hrm-029-rate-limited-fixture-cleanup). |
 
 Phase 2 full runs on `73c0ac5` recorded 633 SQLite passes and 30 skips, and 661 PostgreSQL passes and two skips. The three Playwright attempts recorded 367, 363 and 367 passes, with four failures in the second attempt. See the [release certification](../../reports/qa/release-certification.md) for the release decision.
+
+Focused follow-up on `f4840cd` passed 15 Chromium cases, 80 targeted Laravel tests with 409 assertions, and 35 frontend unit tests. All three runs reported zero failures or skips.
 
 ## Change log
 
@@ -63,3 +65,4 @@ Phase 2 full runs on `73c0ac5` recorded 633 SQLite passes and 30 skips, and 661 
 - 2026-12-24: Pushed HRM-012 as `adad98a`. Reproduced HRM-013 with the unchanged original `UI-009` case before editing application code; implementing create/edit field-level error associations and focus. One finding remains in progress.
 - 2026-12-24: Verified HRM-013 locally: final 12-case Chromium run passed with no retries/skips after correcting readiness in two new tests; 35 frontend checks, 44 affected Laravel tests, lint and build also passed. All 21 tracked findings now have fix evidence within their recorded scope. HRM-013 remains uncommitted; deployment and broader coverage remain separate checks.
 - 2026-12-24: Packaged HRM-013 with its regression tests and report in the commit titled `Fix HRM-013 employee validation accessibility`. No open findings remain in this register under its documented verification scopes; production deployment remains unverified.
+- 2026-12-25: Verified HRM-029 in a focused Chromium run on `f4840cd`. Exact employee lists passed after UI-010. Both directions of TEN-003 and E2E-001 also passed.

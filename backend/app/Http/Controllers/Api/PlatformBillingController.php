@@ -11,10 +11,10 @@ use App\Models\Company;
 use App\Models\CompanySubscription;
 use App\Models\SubscriptionPlan;
 use App\Services\Audit\AuditLogger;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class PlatformBillingController extends Controller
@@ -49,7 +49,7 @@ class PlatformBillingController extends Controller
             'status' => ['required', 'in:active,inactive'],
         ]);
 
-        $plan = DB::transaction(function () use ($request, $data) {
+        $plan = (new SubscriptionPlan)->getConnection()->transaction(function () use ($request, $data): SubscriptionPlan {
             $plan = SubscriptionPlan::query()->create([
                 ...$data,
                 'features_json' => $data['features'] ?? [],
@@ -89,14 +89,31 @@ class PlatformBillingController extends Controller
             'notes' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $subscription = CompanySubscription::query()->create([
-            ...$data,
-            'company_id' => $company->id,
-            'created_by' => $request->user()->id,
-            'updated_by' => $request->user()->id,
-        ]);
+        $connection = (new CompanySubscription)->getConnection();
+        $subscription = $connection->transaction(function () use ($connection, $request, $company, $data): CompanySubscription {
+            // A company lock also serializes two first assignments, when there is no subscription row to lock yet.
+            $company = Company::on($connection->getName())->lockForUpdate()->findOrFail($company->id);
+            $priorSubscriptions = $company->subscriptions()->whereIn('status', ['active', 'trialing'])->orderBy('id')->get();
+            $replacementStart = CarbonImmutable::parse($data['starts_on']);
+            foreach ($priorSubscriptions as $previous) {
+                $before = $previous->toArray();
+                $previous->update([
+                    'status' => 'cancelled',
+                    'cancelled_on' => $replacementStart->max($previous->starts_on)->toDateString(),
+                    'updated_by' => $request->user()->id,
+                ]);
+                $this->audit->log($request, 'company_subscription.superseded', $previous, $before, $previous->toArray());
+            }
 
-        $this->audit->log($request, 'company_subscription.assigned', $subscription, null, $subscription->toArray());
+            $subscription = $company->subscriptions()->create([
+                ...$data,
+                'created_by' => $request->user()->id,
+                'updated_by' => $request->user()->id,
+            ]);
+            $this->audit->log($request, 'company_subscription.assigned', $subscription, null, $subscription->toArray());
+
+            return $subscription;
+        });
 
         return $this->success('Company subscription assigned.', [
             'company_subscription' => new CompanySubscriptionResource($subscription->load(['company', 'plan'])),
@@ -134,16 +151,19 @@ class PlatformBillingController extends Controller
             'notes' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $invoice = BillingInvoice::query()->create([
-            ...$data,
-            'company_id' => $company->id,
-            'tax_amount' => $data['tax_amount'] ?? 0,
-            'paid_at' => $data['status'] === 'paid' ? now() : null,
-            'created_by' => $request->user()->id,
-            'updated_by' => $request->user()->id,
-        ]);
+        $invoice = (new BillingInvoice)->getConnection()->transaction(function () use ($request, $company, $data): BillingInvoice {
+            $invoice = BillingInvoice::query()->create([
+                ...$data,
+                'company_id' => $company->id,
+                'tax_amount' => $data['tax_amount'] ?? 0,
+                'paid_at' => $data['status'] === 'paid' ? now() : null,
+                'created_by' => $request->user()->id,
+                'updated_by' => $request->user()->id,
+            ]);
+            $this->audit->log($request, 'billing_invoice.created', $invoice, null, $invoice->toArray());
 
-        $this->audit->log($request, 'billing_invoice.created', $invoice, null, $invoice->toArray());
+            return $invoice;
+        });
 
         return $this->success('Billing invoice created.', [
             'billing_invoice' => new BillingInvoiceResource($invoice->load(['company', 'subscription.plan'])),
@@ -153,17 +173,32 @@ class PlatformBillingController extends Controller
     public function markInvoicePaid(Request $request, BillingInvoice $invoice): JsonResponse
     {
         $this->ensureSuperAdmin($request);
-        $before = $invoice->toArray();
-        $invoice->update([
-            'status' => 'paid',
-            'paid_at' => now(),
-            'updated_by' => $request->user()->id,
-        ]);
+        $data = $request->validate(['payment_reference' => ['nullable', 'string', 'max:255']]);
+        $reference = $data['payment_reference'] ?? null;
+        $invoice = $invoice->getConnection()->transaction(function () use ($request, $invoice, $reference): BillingInvoice {
+            $invoice = $invoice->newQuery()->lockForUpdate()->findOrFail($invoice->id);
 
-        $this->audit->log($request, 'billing_invoice.paid', $invoice, $before, $invoice->fresh()->toArray());
+            if ($invoice->status === 'paid') {
+                abort_if($reference !== null && $reference !== $invoice->payment_reference, 409, 'This invoice already has a recorded payment.');
+
+                return $invoice;
+            }
+
+            abort_if($invoice->status === 'void', 409, 'A void invoice cannot be marked paid.');
+            $before = $invoice->toArray();
+            $invoice->update([
+                'status' => 'paid',
+                'paid_at' => now(),
+                'payment_reference' => $reference,
+                'updated_by' => $request->user()->id,
+            ]);
+            $this->audit->log($request, 'billing_invoice.paid', $invoice, $before, $invoice->toArray());
+
+            return $invoice;
+        });
 
         return $this->success('Billing invoice marked paid.', [
-            'billing_invoice' => new BillingInvoiceResource($invoice->fresh()->load(['company', 'subscription.plan'])),
+            'billing_invoice' => new BillingInvoiceResource($invoice->load(['company', 'subscription.plan'])),
         ]);
     }
 

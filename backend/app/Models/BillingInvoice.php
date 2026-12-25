@@ -19,6 +19,7 @@ class BillingInvoice extends Model
         'issue_date',
         'due_date',
         'paid_at',
+        'payment_reference',
         'subtotal',
         'tax_amount',
         'total_amount',

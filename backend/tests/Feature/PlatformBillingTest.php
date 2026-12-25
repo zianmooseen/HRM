@@ -2,15 +2,18 @@
 
 namespace Tests\Feature;
 
+use App\Models\AuditLog;
 use App\Models\BillingInvoice;
 use App\Models\Company;
 use App\Models\CompanySubscription;
 use App\Models\Role;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
+use App\Services\Audit\AuditLogger;
 use Database\Seeders\RoleAndPermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use Mockery;
 use Tests\TestCase;
 
 class PlatformBillingTest extends TestCase
@@ -134,6 +137,150 @@ class PlatformBillingTest extends TestCase
             ->assertJsonPath('data.company_subscription.status', 'trialing')
             ->assertJsonPath('data.company_subscription.plan.code', 'starter')
             ->assertJsonPath('data.billing_invoices.0.invoice_number', 'INV-2026-0002');
+    }
+
+    public function test_subscription_reassignment_closes_only_live_subscriptions_for_its_company(): void
+    {
+        [$company, $plan] = $this->platformBillingFixture();
+        $otherCompany = Company::query()->create(['name' => 'Independent Company']);
+        $active = $this->subscription($company, $plan, 'active');
+        $trial = $this->subscription($company, $plan, 'trialing');
+        $historical = $this->subscription($company, $plan, 'cancelled');
+        $foreign = $this->subscription($otherCompany, $plan, 'active');
+
+        $this->postJson("/api/platform/billing/companies/{$company->id}/subscription", [
+            'subscription_plan_id' => $plan->id, 'status' => 'active', 'starts_on' => '2026-07-01',
+        ])->assertCreated();
+
+        $this->assertSame('cancelled', $active->fresh()->status);
+        $this->assertSame('2026-07-01', $active->fresh()->cancelled_on?->toDateString());
+        $this->assertSame('cancelled', $trial->fresh()->status);
+        $this->assertNull($historical->fresh()->cancelled_on);
+        $this->assertSame('active', $foreign->fresh()->status);
+        $this->assertSame(2, AuditLog::query()->where('action', 'company_subscription.superseded')->count());
+    }
+
+    public function test_repeated_invoice_payment_preserves_original_reference_timestamp_and_audit(): void
+    {
+        [$company] = $this->platformBillingFixture();
+        $invoice = $this->invoice($company);
+        $payment = "/api/platform/billing/invoices/{$invoice->id}/mark-paid";
+        $this->travelTo(now()->setDate(2026, 6, 25)->setTime(10, 0));
+        $response = $this->postJson($payment, ['payment_reference' => 'SYNTHETIC-TRANSFER-1'])->assertOk();
+        $paidAt = $response->json('data.billing_invoice.paid_at');
+
+        $this->travel(1)->day();
+        $this->postJson($payment, ['payment_reference' => 'SYNTHETIC-TRANSFER-1'])->assertOk()
+            ->assertJsonPath('data.billing_invoice.paid_at', $paidAt);
+        $this->postJson($payment)->assertOk()->assertJsonPath('data.billing_invoice.paid_at', $paidAt);
+        $this->postJson($payment, ['payment_reference' => 'DIFFERENT-TRANSFER'])->assertConflict();
+
+        $this->assertSame('SYNTHETIC-TRANSFER-1', $invoice->fresh()->payment_reference);
+        $this->assertSame(1, AuditLog::query()->where('action', 'billing_invoice.paid')->count());
+        $this->assertSame('SYNTHETIC-TRANSFER-1', $response->json('data.billing_invoice.payment_reference'));
+    }
+
+    public function test_subscription_invoice_download_is_private_and_prints_recorded_currency_amount_and_period(): void
+    {
+        [$company, $plan] = $this->platformBillingFixture();
+        $company->update(['name' => 'Example & Company']);
+        $subscription = $this->subscription($company, $plan, 'active');
+        $subscription->update(['current_period_starts_on' => '2026-06-01', 'current_period_ends_on' => '2026-06-30']);
+        $invoice = $this->invoice($company);
+        $invoice->update(['company_subscription_id' => $subscription->id, 'currency' => 'USD', 'total_amount' => '523.95']);
+        $companyAdmin = $this->userWithRole('company_admin', $company);
+
+        Sanctum::actingAs($companyAdmin);
+        $this->get("/api/billing/invoices/{$invoice->id}/download")
+            ->assertOk()
+            ->assertDownload("invoice-{$invoice->id}.html")
+            ->assertHeader('Content-Type', 'text/html; charset=UTF-8')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertSee('Example & Company')
+            ->assertSee($invoice->invoice_number)
+            ->assertSee('2026-06-01 to 2026-06-30')
+            ->assertSee('USD 523.95');
+
+        $foreignCompany = Company::query()->create(['name' => 'Foreign Company']);
+        Sanctum::actingAs($this->userWithRole('company_admin', $foreignCompany));
+        $this->getJson("/api/billing/invoices/{$invoice->id}/download")->assertNotFound();
+        $this->getJson("/api/billing/invoices/{$invoice->id}/download?scope_company_id={$company->id}")->assertForbidden();
+    }
+
+    public function test_void_invoice_cannot_be_marked_paid(): void
+    {
+        [$company] = $this->platformBillingFixture();
+        $invoice = $this->invoice($company, 'void');
+
+        $this->postJson("/api/platform/billing/invoices/{$invoice->id}/mark-paid")->assertConflict();
+
+        $this->assertSame('void', $invoice->fresh()->status);
+        $this->assertNull($invoice->fresh()->paid_at);
+        $this->assertDatabaseMissing('audit_logs', ['action' => 'billing_invoice.paid']);
+    }
+
+    public function test_failed_audit_rolls_back_invoice_creation_and_payment(): void
+    {
+        [$company] = $this->platformBillingFixture();
+        $invoice = $this->invoice($company);
+        $this->mock(AuditLogger::class, function (Mockery\MockInterface $mock): void {
+            $mock->shouldReceive('log')->twice()->andThrow(new \RuntimeException('Injected billing audit failure'));
+        });
+
+        $this->postJson("/api/platform/billing/companies/{$company->id}/invoices", [
+            'invoice_number' => 'FAILED-AUDIT-INVOICE', 'issue_date' => '2026-06-01', 'due_date' => '2026-06-25',
+            'subtotal' => '499.00', 'total_amount' => '499.00', 'currency' => 'AED', 'status' => 'open',
+        ])->assertInternalServerError();
+        $this->postJson("/api/platform/billing/invoices/{$invoice->id}/mark-paid")->assertInternalServerError();
+
+        $this->assertDatabaseCount('billing_invoices', 1);
+        $this->assertSame('open', $invoice->fresh()->status);
+        $this->assertNull($invoice->fresh()->paid_at);
+    }
+
+    public function test_assignment_audit_failure_rolls_back_replacement_and_previous_status(): void
+    {
+        [$company, $plan] = $this->platformBillingFixture();
+        $previous = $this->subscription($company, $plan, 'active');
+        $log = Mockery::mock(AuditLogger::class)->makePartial();
+        $log->shouldReceive('log')->withArgs(fn ($request, string $action) => $action === 'company_subscription.assigned')
+            ->once()->andThrow(new \RuntimeException('Injected subscription audit failure'));
+        $this->instance(AuditLogger::class, $log);
+
+        $this->postJson("/api/platform/billing/companies/{$company->id}/subscription", [
+            'subscription_plan_id' => $plan->id, 'status' => 'active', 'starts_on' => '2026-07-01',
+        ])->assertInternalServerError();
+
+        $this->assertDatabaseCount('company_subscriptions', 1);
+        $this->assertSame('active', $previous->fresh()->status);
+        $this->assertDatabaseMissing('audit_logs', ['action' => 'company_subscription.superseded']);
+    }
+
+    private function platformBillingFixture(): array
+    {
+        $this->seed(RoleAndPermissionSeeder::class);
+        Sanctum::actingAs($this->userWithRole('super_admin'));
+        $company = Company::query()->create(['name' => 'Client Company']);
+        $plan = SubscriptionPlan::query()->create([
+            'name' => 'Growth', 'code' => 'growth', 'billing_cycle' => 'monthly', 'price' => 499, 'status' => 'active',
+        ]);
+
+        return [$company, $plan];
+    }
+
+    private function subscription(Company $company, SubscriptionPlan $plan, string $status): CompanySubscription
+    {
+        return CompanySubscription::query()->create([
+            'company_id' => $company->id, 'subscription_plan_id' => $plan->id, 'status' => $status, 'starts_on' => '2026-06-01',
+        ]);
+    }
+
+    private function invoice(Company $company, string $status = 'open'): BillingInvoice
+    {
+        return BillingInvoice::query()->create([
+            'company_id' => $company->id, 'invoice_number' => 'SYNTHETIC-INVOICE-1', 'issue_date' => '2026-06-01',
+            'due_date' => '2026-06-25', 'subtotal' => '499.00', 'total_amount' => '499.00', 'status' => $status,
+        ]);
     }
 
     private function userWithRole(string $roleSlug, ?Company $company = null): User

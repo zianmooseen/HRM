@@ -17,6 +17,7 @@ class BillingInvoiceResource extends JsonResource
             'issue_date' => optional($this->issue_date)->toDateString(),
             'due_date' => optional($this->due_date)->toDateString(),
             'paid_at' => optional($this->paid_at)->toIso8601String(),
+            'payment_reference' => $this->payment_reference,
             'subtotal' => $this->subtotal,
             'tax_amount' => $this->tax_amount,
             'total_amount' => $this->total_amount,

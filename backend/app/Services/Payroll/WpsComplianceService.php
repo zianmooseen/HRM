@@ -27,6 +27,28 @@ class WpsComplianceService
         'cancelled' => [],
     ];
 
+    public function lockPeriodAndBatch(WpsPayrollBatch $batch, int $companyId): array
+    {
+        // All WPS writers lock the payroll period before its batch, then any proof rows.
+        $period = $batch->payrollPeriod()->where('company_id', $companyId)->lockForUpdate()->firstOrFail();
+        $batch = $batch->newQuery()->where('company_id', $companyId)->where('payroll_period_id', $period->id)
+            ->lockForUpdate()->findOrFail($batch->id);
+
+        return [$period, $batch];
+    }
+
+    public function proofStatus(WpsPayrollBatch $batch): string
+    {
+        $statuses = $batch->proofs()->where('company_id', $batch->company_id)->distinct()->pluck('status');
+        foreach (['verified', 'needs_review', 'uploaded', 'rejected'] as $status) {
+            if ($statuses->contains($status)) {
+                return $status;
+            }
+        }
+
+        return 'missing';
+    }
+
     public function dueDate(PayrollPeriod $period, ?CompanyWpsSetting $setting = null): ?CarbonImmutable
     {
         if ($period->payroll_due_date) {
@@ -59,6 +81,10 @@ class WpsComplianceService
                 throw ValidationException::withMessages([
                     'manual_override_reason' => ['A reason is required for a manual WPS status override.'],
                 ]);
+            }
+
+            if (in_array($batch->status, ['paid', 'cancelled', 'manual_override'], true)) {
+                throw ValidationException::withMessages(['status' => ['A finalized WPS batch cannot be overridden.']]);
             }
 
             return $this->timestamps($batch, $nextStatus, $overrideReason);

@@ -3,8 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\Company;
+use App\Models\AuditLog;
 use App\Models\PayrollPeriod;
 use App\Models\WpsPayrollBatch;
+use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\Support\StoryTestCase;
 
 class WpsBoundaryStoryTest extends StoryTestCase
@@ -50,6 +54,44 @@ class WpsBoundaryStoryTest extends StoryTestCase
         $this->getJson('/api/wps-transfer-proofs/'.$proof->id.'/download')->assertForbidden();
         $this->postJson('/api/wps-transfer-proofs/'.$proof->id.'/verify', ['status' => 'verified'])->assertForbidden();
         $this->assertSame('uploaded', $proof->fresh()->status);
+    }
+
+    public function test_failed_proof_storage_write_cannot_create_proof_or_update_batch(): void
+    {
+        $batch = $this->batch();
+        $disk = \Mockery::mock(FilesystemAdapter::class);
+        $disk->shouldReceive('putFileAs')->once()->andReturn(false);
+        $disk->shouldReceive('delete')->zeroOrMoreTimes()->andReturn(true);
+        Storage::shouldReceive('disk')->with('local')->andReturn($disk);
+
+        $this->withHeader('Accept', 'application/json')->post('/api/wps-payroll-batches/'.$batch->id.'/proofs', [
+            'proof_type' => 'bank_confirmation', 'file' => UploadedFile::fake()->create('receipt.pdf', 10, 'application/pdf'),
+        ])->assertStatus(503);
+
+        $this->assertDatabaseCount('wps_transfer_proofs', 0);
+        $this->assertSame('missing', $batch->fresh()->proof_status);
+        $this->assertDatabaseMissing('audit_logs', ['action' => 'wps_transfer_proof.uploaded']);
+    }
+
+    public function test_failed_verification_audit_rolls_back_proof_and_batch(): void
+    {
+        $batch = $this->batch();
+        $proof = $batch->proofs()->create(['company_id' => $this->company->id, 'payroll_period_id' => $batch->payroll_period_id,
+            'proof_type' => 'manual_reference', 'transaction_reference' => 'QA-REF', 'status' => 'uploaded', 'uploaded_by' => $this->actor->id]);
+        $event = 'eloquent.creating: '.AuditLog::class;
+        AuditLog::getEventDispatcher()->listen($event, function (AuditLog $log): void {
+            if ($log->action === 'wps_transfer_proof.verified') {
+                throw new \RuntimeException('Test audit write failure.');
+            }
+        });
+        try {
+            $this->postJson('/api/wps-transfer-proofs/'.$proof->id.'/verify', ['status' => 'verified'])->assertStatus(500);
+        } finally {
+            AuditLog::getEventDispatcher()->forget($event);
+        }
+        $this->assertSame('uploaded', $proof->fresh()->status);
+        $this->assertSame('missing', $batch->fresh()->proof_status);
+        $this->assertDatabaseMissing('audit_logs', ['action' => 'wps_transfer_proof.verified']);
     }
 
     private function exportablePeriod(): PayrollPeriod

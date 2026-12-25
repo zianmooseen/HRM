@@ -90,4 +90,38 @@ class DocumentBoundaryStoryTest extends StoryTestCase
         $this->assertDatabaseCount('documents', 0);
         $this->assertDatabaseMissing('audit_logs', ['action' => 'document.uploaded']);
     }
+
+    public function test_false_storage_upload_result_never_creates_document_or_audit(): void
+    {
+        $disk = \Mockery::mock(FilesystemAdapter::class);
+        $disk->shouldReceive('putFileAs')->once()->andReturn(false);
+        $disk->shouldReceive('delete')->zeroOrMoreTimes()->andReturn(true);
+        Storage::shouldReceive('disk')->with('local')->andReturn($disk);
+
+        $this->withHeader('Accept', 'application/json')->post('/api/documents', ['employee_id' => $this->employee->id,
+            'document_type' => 'contract', 'file' => UploadedFile::fake()->create('fixture.pdf', 10, 'application/pdf')])->assertStatus(503);
+
+        $this->assertDatabaseCount('documents', 0);
+        $this->assertDatabaseMissing('audit_logs', ['action' => 'document.uploaded']);
+    }
+
+    #[DataProvider('filenames')]
+    public function test_download_and_inline_preview_use_framework_filenames(string $filename): void
+    {
+        Storage::fake('local');
+        $id = $this->withHeader('Accept', 'application/json')->post('/api/documents', ['employee_id' => $this->employee->id,
+            'document_type' => 'contract', 'file' => UploadedFile::fake()->image($filename)])->assertCreated()->json('data.document.id');
+
+        foreach (['download' => 'attachment', 'preview' => 'inline'] as $action => $disposition) {
+            $response = $this->get('/api/documents/'.$id.'/'.$action)->assertOk();
+            $header = $response->headers->get('content-disposition');
+            $this->assertStringStartsWith($disposition.';', $header);
+            $this->assertStringContainsString(preg_match('/^[[:ascii:]]+$/u', $filename) ? $filename : "filename*=utf-8''".rawurlencode($filename), $header);
+        }
+    }
+
+    public static function filenames(): array
+    {
+        return [['proof.png'], ['scan copy.png'], ['résumé.png'], ['إثبات راتب.png']];
+    }
 }

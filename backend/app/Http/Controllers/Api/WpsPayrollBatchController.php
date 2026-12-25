@@ -14,7 +14,6 @@ use App\Services\Payroll\WpsComplianceService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\DB;
 
 class WpsPayrollBatchController extends Controller
 {
@@ -59,8 +58,9 @@ class WpsPayrollBatchController extends Controller
         abort_unless($payrollPeriod->company_id === $company->id, 403, 'You are not authorized to perform this action.');
 
         // Feature flow step 1: WPS export starts only after payroll approval, preserving the payroll audit trail.
-        $batch = $this->exports->generate($payrollPeriod, $request->user()->id);
-        $this->audit->log($request, 'wps_payroll_batch.generated', $batch, null, $batch->toArray());
+        $batch = $this->exports->generate($payrollPeriod, $request->user()->id, function (WpsPayrollBatch $batch) use ($request): void {
+            $this->audit->log($request, 'wps_payroll_batch.generated', $batch, null, $batch->toArray());
+        });
 
         return $this->success('WPS payroll batch generated.', [
             'wps_payroll_batch' => new WpsPayrollBatchResource($batch->load(['payrollPeriod', 'items', 'mohreEstablishment', 'wpsProvider', 'proofs'])),
@@ -77,8 +77,8 @@ class WpsPayrollBatchController extends Controller
 
         $data = $request->validated();
 
-        $batch = DB::transaction(function () use ($request, $batch, $data): WpsPayrollBatch {
-            $locked = WpsPayrollBatch::query()->lockForUpdate()->findOrFail($batch->id);
+        $batch = $batch->getConnection()->transaction(function () use ($request, $batch, $company, $data): WpsPayrollBatch {
+            [$period, $locked] = $this->compliance->lockPeriodAndBatch($batch, $company->id);
             $before = $locked->toArray();
             $transition = $this->compliance->transition($locked, $data['status'], $data['manual_override_reason'] ?? null);
 
@@ -93,7 +93,7 @@ class WpsPayrollBatchController extends Controller
                 'response_details_json' => $data['response_details'] ?? $locked->response_details_json,
                 'status_updated_by' => $request->user()->id,
             ]);
-            $locked->payrollPeriod()->update([
+            $period->update([
                 'wps_status' => match ($data['status']) {
                     'generated' => 'file_generated',
                     'submitted' => 'submitted_to_provider',
@@ -101,8 +101,8 @@ class WpsPayrollBatchController extends Controller
                     'rejected' => 'rejected_by_provider',
                     default => $data['status'],
                 },
-                'locked_at' => in_array($data['status'], ['accepted', 'paid', 'manual_override'], true) ? now() : $locked->payrollPeriod?->locked_at,
-                'locked_by' => in_array($data['status'], ['accepted', 'paid', 'manual_override'], true) ? $request->user()->id : $locked->payrollPeriod?->locked_by,
+                'locked_at' => in_array($data['status'], ['accepted', 'paid', 'manual_override'], true) ? now() : $period->locked_at,
+                'locked_by' => in_array($data['status'], ['accepted', 'paid', 'manual_override'], true) ? $request->user()->id : $period->locked_by,
             ]);
             $this->audit->log($request, 'wps_payroll_batch.status_updated', $locked, $before, $locked->fresh()->toArray());
 

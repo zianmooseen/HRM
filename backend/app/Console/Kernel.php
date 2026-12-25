@@ -13,6 +13,7 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule): void
     {
         $schedule->command('wps:monitor-deadlines')->dailyAt('07:00');
+        $schedule->command('storage:cleanup-private')->everyFiveMinutes()->withoutOverlapping();
     }
 
     /**

@@ -7,7 +7,6 @@ use App\Models\Payslip;
 use App\Models\WpsPayrollBatch;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class WpsPayrollExportService
@@ -18,27 +17,26 @@ class WpsPayrollExportService
     ) {
     }
 
-    public function generate(PayrollPeriod $period, int $userId): WpsPayrollBatch
+    public function generate(PayrollPeriod $period, int $userId, ?callable $onGenerated = null): WpsPayrollBatch
     {
-        $period->loadMissing(['company', 'payslips.employee.governmentProfile', 'mohreEstablishment.wpsSetting.provider', 'wpsProvider']);
-        $this->validatePeriod($period);
+        return $period->getConnection()->transaction(function () use ($period, $userId, $onGenerated): WpsPayrollBatch {
+            $period = $period->newQuery()->where('company_id', $period->company_id)->lockForUpdate()->findOrFail($period->id);
+            $period->loadMissing(['company', 'payslips.employee.governmentProfile', 'mohreEstablishment.wpsSetting.provider', 'wpsProvider']);
+            $this->validatePeriod($period);
 
-        $payslips = $period->payslips
-            ->where('status', 'approved')
-            ->values();
+            $payslips = $period->payslips->where('status', 'approved')->values();
 
-        $this->validateCompany($period);
-        $this->validatePayslips($payslips);
+            $this->validateCompany($period);
+            $this->validatePayslips($payslips);
 
-        return DB::transaction(function () use ($period, $payslips, $userId): WpsPayrollBatch {
             $existing = WpsPayrollBatch::query()
                 ->where('company_id', $period->company_id)
                 ->where('payroll_period_id', $period->id)
-                ->first();
+                ->lockForUpdate()->first();
 
-            if ($existing && in_array($existing->status, ['submitted', 'accepted'], true)) {
+            if ($existing && (! in_array($existing->status, ['draft', 'generated', 'corrected'], true) || $existing->proofs()->exists())) {
                 throw ValidationException::withMessages([
-                    'payroll_period_id' => ['Submitted or accepted WPS batches cannot be regenerated.'],
+                    'payroll_period_id' => ['Only draft, generated or corrected WPS batches without proof can be regenerated.'],
                 ]);
             }
 
@@ -104,6 +102,10 @@ class WpsPayrollExportService
                 'mohre_establishment_id' => $period->mohre_establishment_id ?: $setting?->mohre_establishment_id,
                 'wps_provider_id' => $period->wps_provider_id ?: $provider?->id,
             ]);
+
+            if ($onGenerated) {
+                $onGenerated($batch);
+            }
 
             return $batch->fresh(['payrollPeriod', 'items']);
         });

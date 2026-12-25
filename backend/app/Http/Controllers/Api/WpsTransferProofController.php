@@ -10,21 +10,26 @@ use App\Models\WpsPayrollBatch;
 use App\Models\WpsTransferProof;
 use App\Services\Audit\AuditLogger;
 use App\Services\Auth\CompanyAccess;
+use App\Services\Payroll\WpsComplianceService;
+use App\Services\Storage\PrivateStorageCleanup;
+use App\Services\Storage\PrivateUpload;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class WpsTransferProofController extends Controller
 {
     use RespondsWithApiEnvelope;
 
-    public function __construct(private readonly CompanyAccess $access, private readonly AuditLogger $audit)
-    {
-    }
+    public function __construct(
+        private readonly CompanyAccess $access,
+        private readonly AuditLogger $audit,
+        private readonly WpsComplianceService $compliance,
+        private readonly PrivateUpload $uploads,
+        private readonly PrivateStorageCleanup $cleanup,
+    ) {}
 
     public function store(StoreWpsTransferProofRequest $request, WpsPayrollBatch $batch): JsonResponse
     {
@@ -32,23 +37,26 @@ class WpsTransferProofController extends Controller
         $this->ensureOwned($batch, $company->id);
         $data = $request->validated();
         $file = $request->file('file');
-        $disk = config('filesystems.default', 'local');
-        $path = null;
+        $connection = $batch->getConnection();
+        $object = [];
         $hash = null;
 
         if ($file) {
-            $extension = $file->extension() ?: $file->getClientOriginalExtension();
             $hash = hash_file('sha256', $file->getRealPath());
-            $path = $file->storeAs(
+            abort_unless(is_string($hash), 503, 'The transfer proof could not be read.');
+            $object = $this->uploads->store(
+                $file,
                 "companies/{$company->id}/payroll/{$batch->payroll_period_id}/wps-proofs",
-                (string) Str::uuid().'.'.$extension,
-                $disk,
+                $connection,
+                $company->id,
+                proof: true,
             );
         }
 
         try {
-            $proof = DB::transaction(function () use ($request, $company, $batch, $data, $file, $disk, $path, $hash): WpsTransferProof {
-                $proof = WpsTransferProof::query()->create([
+            $proof = $connection->transaction(function () use ($request, $company, $batch, $data, $file, $object, $hash): WpsTransferProof {
+                [, $batch] = $this->compliance->lockPeriodAndBatch($batch, $company->id);
+                $proof = $batch->proofs()->create([
                     'company_id' => $company->id,
                     'wps_payroll_batch_id' => $batch->id,
                     'payroll_period_id' => $batch->payroll_period_id,
@@ -56,10 +64,8 @@ class WpsTransferProofController extends Controller
                     'proof_type' => $data['proof_type'],
                     'provider_reference' => $data['provider_reference'] ?? null,
                     'transaction_reference' => $data['transaction_reference'] ?? null,
-                    'disk' => $file ? $disk : null,
-                    'path' => $path,
+                    ...$object,
                     'original_file_name' => $file?->getClientOriginalName(),
-                    'mime_type' => $file?->getMimeType(),
                     'size_bytes' => $file?->getSize(),
                     'proof_file_hash' => $hash,
                     'uploaded_by' => $request->user()->id,
@@ -67,7 +73,7 @@ class WpsTransferProofController extends Controller
                     'notes' => $data['notes'] ?? null,
                 ]);
                 $batch->update([
-                    'proof_status' => 'uploaded',
+                    'proof_status' => $this->compliance->proofStatus($batch),
                     'provider_reference' => $data['provider_reference'] ?? $batch->provider_reference,
                 ]);
                 $this->audit->log($request, 'wps_transfer_proof.uploaded', $proof, null, $proof->toArray());
@@ -75,8 +81,8 @@ class WpsTransferProofController extends Controller
                 return $proof;
             });
         } catch (\Throwable $exception) {
-            if ($path) {
-                Storage::disk($disk)->delete($path);
+            if ($object !== []) {
+                $this->cleanup->discardUpload($connection, $company->id, $object['disk'], $object['path']);
             }
             throw $exception;
         }
@@ -92,19 +98,41 @@ class WpsTransferProofController extends Controller
     ): JsonResponse {
         $company = $this->company($request, 'salary_transfers.verify_proof');
         abort_unless($proof->company_id === $company->id, 403, 'You are not authorized to perform this action.');
-        $before = $proof->toArray();
         $data = $request->validated();
-        $proof->update([
-            'status' => $data['status'],
-            'notes' => $data['notes'] ?? $proof->notes,
-            'verified_by' => $request->user()->id,
-            'verified_at' => now(),
-        ]);
-        $proof->batch()->update(['proof_status' => $data['status']]);
-        $this->audit->log($request, 'wps_transfer_proof.verified', $proof, $before, $proof->fresh()->toArray());
+
+        $proof = $proof->getConnection()->transaction(function () use ($request, $proof, $company, $data): WpsTransferProof {
+            $boundBatch = $proof->batch()->where('company_id', $company->id)->firstOrFail();
+            [, $batch] = $this->compliance->lockPeriodAndBatch($boundBatch, $company->id);
+            $proof = $batch->proofs()->where('company_id', $company->id)->where('payroll_period_id', $batch->payroll_period_id)
+                ->lockForUpdate()->findOrFail($proof->id);
+
+            if ($proof->status === $data['status']) {
+                return $proof;
+            }
+
+            abort_unless(in_array($proof->status, ['uploaded', 'needs_review'], true), 409, 'This transfer proof has already been reviewed.');
+            if ($data['status'] === 'verified') {
+                $valid = $proof->disk || $proof->path
+                    ? $proof->disk && $proof->path && Storage::disk($proof->disk)->exists($proof->path)
+                    : filled($proof->provider_reference) || filled($proof->transaction_reference);
+                abort_unless($valid, 409, 'A transfer proof file or external reference is required to verify this proof.');
+            }
+
+            $before = $proof->toArray();
+            $proof->update([
+                'status' => $data['status'],
+                'notes' => $data['notes'] ?? $proof->notes,
+                'verified_by' => $request->user()->id,
+                'verified_at' => now(),
+            ]);
+            $batch->update(['proof_status' => $this->compliance->proofStatus($batch)]);
+            $this->audit->log($request, 'wps_transfer_proof.verified', $proof, $before, $proof->toArray());
+
+            return $proof;
+        });
 
         return $this->success('WPS transfer proof reviewed.', [
-            'wps_transfer_proof' => new WpsTransferProofResource($proof->fresh()),
+            'wps_transfer_proof' => new WpsTransferProofResource($proof),
         ]);
     }
 

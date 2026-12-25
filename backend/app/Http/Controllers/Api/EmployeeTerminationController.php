@@ -128,18 +128,23 @@ class EmployeeTerminationController extends Controller
         $company = $this->company($request, 'payroll.approve');
         $this->ensureTerminationOwned($termination, $company->id);
         $data = $request->validated();
-        $before = $termination->toArray();
+        $termination = $termination->getConnection()->transaction(function () use ($termination, $data, $request): EmployeeTermination {
+            $locked = $termination->newQuery()->where('company_id', $termination->company_id)->lockForUpdate()->findOrFail($termination->id);
+            $before = $locked->toArray();
 
-        // Feature flow step 2: payroll records the paid final settlement separately from the HR termination event.
-        $termination->update([
-            'paid_amount' => $data['paid_amount'],
-            'paid_at' => $data['paid_at'] ?? now(),
-            'payment_reference' => $data['payment_reference'] ?? null,
-            'status' => ((float) $data['paid_amount']) >= (float) $termination->final_settlement_amount ? 'paid' : 'partially_paid',
-            'paid_by' => $request->user()->id,
-        ]);
+            // Feature flow step 2: record the payment and its audit history together.
+            $locked->update([
+                'paid_amount' => $data['paid_amount'],
+                'paid_at' => $data['paid_at'] ?? now(),
+                'payment_reference' => $data['payment_reference'] ?? null,
+                'status' => \Brick\Math\BigDecimal::of($data['paid_amount'])->isGreaterThanOrEqualTo($locked->final_settlement_amount) ? 'paid' : 'partially_paid',
+                'paid_by' => $request->user()->id,
+            ]);
 
-        $this->audit->log($request, 'employee_termination.paid', $termination, $before, $termination->fresh()->toArray());
+            $this->audit->log($request, 'employee_termination.paid', $locked, $before, $locked->fresh()->toArray());
+
+            return $locked;
+        });
 
         return $this->success('Employee termination payment recorded.', [
             'employee_termination' => new EmployeeTerminationResource($termination->fresh()->load('employee')),

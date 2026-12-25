@@ -158,6 +158,18 @@ class PayrollCalculator
             ->orderBy('termination_date')
             ->get()
             ->each(function ($termination) use (&$items, &$grossPay, &$totalDeductions): void {
+                $previouslyPaid = BigDecimal::of($termination->paid_amount);
+                if ($previouslyPaid->isPositive()) {
+                    $items[] = [
+                        'salary_component_id' => null,
+                        'label' => 'Previous final settlement payment',
+                        'type' => 'deduction',
+                        'amount' => $previouslyPaid->toFloat(),
+                        'metadata_json' => ['source' => 'employee_terminations', 'termination_id' => $termination->id],
+                    ];
+                    $totalDeductions = $totalDeductions->plus($previouslyPaid);
+                }
+
                 // Feature flow step 2: final settlement buckets become auditable payslip items.
                 foreach ([
                     'End-of-service gratuity' => ['field' => 'gratuity_amount', 'type' => 'earning'],

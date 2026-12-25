@@ -14,6 +14,7 @@ use App\Services\Audit\AuditLogger;
 use App\Services\Auth\CompanyAccess;
 use App\Services\Payroll\PayrollRunService;
 use App\Services\Payroll\WpsComplianceService;
+use Brick\Math\BigDecimal;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -140,38 +141,40 @@ class PayrollPeriodController extends Controller
 
     private function markIncludedTerminationsPaid(Request $request, PayrollPeriod $payrollPeriod): void
     {
-        $terminationIds = $payrollPeriod->payslips()
+        $settlementItems = $payrollPeriod->payslips()
             ->with('items')
             ->get()
-            ->flatMap(fn ($payslip) => $payslip->items->pluck('metadata_json'))
-            ->filter(fn ($metadata) => ($metadata['source'] ?? null) === 'employee_terminations' && isset($metadata['termination_id']))
-            ->pluck('termination_id')
-            ->unique()
-            ->values();
+            ->flatMap(fn ($payslip) => $payslip->items)
+            ->filter(fn ($item) => ($item->metadata_json['source'] ?? null) === 'employee_terminations' && isset($item->metadata_json['termination_id']))
+            ->groupBy(fn ($item) => $item->metadata_json['termination_id']);
 
-        if ($terminationIds->isEmpty()) {
+        if ($settlementItems->isEmpty()) {
             return;
         }
 
-        EmployeeTermination::query()
+        $terminations = EmployeeTermination::query()
             ->where('company_id', $payrollPeriod->company_id)
-            ->whereIn('id', $terminationIds)
-            ->get()
-            ->each(function (EmployeeTermination $termination) use ($request, $payrollPeriod): void {
-                if ($termination->status === 'paid') {
-                    return;
-                }
+            ->whereIn('id', $settlementItems->keys())
+            ->orderBy('id')->lockForUpdate()->get();
+        $conflict = 'The final settlement changed. Rerun this payroll period before approving it.';
+        abort_unless($terminations->count() === $settlementItems->count(), 409, $conflict);
+        $terminations->each(function (EmployeeTermination $termination) use ($request, $payrollPeriod, $settlementItems, $conflict): void {
+            $draftAmount = $settlementItems->get($termination->id)->reduce(fn (BigDecimal $sum, $item) => $item->type === 'deduction'
+                ? $sum->minus($item->amount) : $sum->plus($item->amount), BigDecimal::zero());
+            $outstanding = BigDecimal::of($termination->final_settlement_amount)->minus($termination->paid_amount);
+            abort_unless(in_array($termination->status, ['draft', 'partially_paid'], true)
+                && $draftAmount->isEqualTo($outstanding), 409, $conflict);
 
-                $before = $termination->toArray();
-                $termination->update([
-                    'paid_amount' => $termination->final_settlement_amount,
-                    'paid_at' => $payrollPeriod->pay_date ?? now(),
-                    'payment_reference' => 'payroll_period:'.$payrollPeriod->id,
-                    'status' => 'paid',
-                    'paid_by' => $request->user()->id,
-                ]);
+            $before = $termination->toArray();
+            $termination->update([
+                'paid_amount' => $termination->final_settlement_amount,
+                'paid_at' => $payrollPeriod->pay_date ?? now(),
+                'payment_reference' => 'payroll_period:'.$payrollPeriod->id,
+                'status' => 'paid',
+                'paid_by' => $request->user()->id,
+            ]);
 
-                $this->audit->log($request, 'employee_termination.paid', $termination, $before, $termination->fresh()->toArray());
-            });
+            $this->audit->log($request, 'employee_termination.paid', $termination, $before, $termination->fresh()->toArray());
+        });
     }
 }

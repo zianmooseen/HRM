@@ -23,15 +23,16 @@ class PostgresTenancyFixture
 
     public static function admin(): PDO
     {
+        $profile = require __DIR__.'/../../../qa/runtime-config.php';
         $config = DB::connection('pgsql')->getConfig();
         if (! app()->environment(['local', 'testing']) || $config['driver'] !== 'pgsql'
-            || ! in_array($config['host'], ['127.0.0.1', 'localhost'], true)
-            || (string) $config['port'] !== '55433' || $config['username'] !== 'hrm_qa'
+            || $config['host'] !== $profile['DB_HOST']
+            || (string) $config['port'] !== $profile['DB_PORT'] || $config['username'] !== $profile['DB_USERNAME']
             || ! empty($config['url'])) {
-            throw new RuntimeException('TEN-001 requires the disposable hrm-qa PostgreSQL service on loopback port 55433.');
+            throw new RuntimeException('TEN-001 requires the disposable loopback QA PostgreSQL profile.');
         }
 
-        return new PDO('pgsql:host=127.0.0.1;port=55433;dbname=postgres', 'hrm_qa', 'hrm_qa_local_only', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        return self::connect('postgres', $profile);
     }
 
     public static function create(string $database): array
@@ -101,7 +102,26 @@ class PostgresTenancyFixture
             throw new RuntimeException('Invalid fixture database identifier.');
         }
 
-        return new PDO('pgsql:host=127.0.0.1;port=55433;dbname='.$database, 'hrm_qa', 'hrm_qa_local_only', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        return self::connect($database, require __DIR__.'/../../../qa/runtime-config.php');
+    }
+
+    private static function connect(string $database, array $profile): PDO
+    {
+        $dsn = 'pgsql:host='.$profile['DB_HOST'].';port='.$profile['DB_PORT'].';dbname='.$database;
+
+        return new PDO($dsn, $profile['DB_USERNAME'], $profile['DB_PASSWORD'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    }
+
+    public static function workerEnvironment(string $database): array
+    {
+        return [...(require __DIR__.'/../../../qa/runtime-config.php'), 'DB_DATABASE' => $database, 'HRM_POSTGRES_TEST' => '1'];
+    }
+
+    public static function workerPath(string $kind): string
+    {
+        require_once __DIR__.'/../../../qa/runtime-profile.php';
+
+        return hrmQaTemporaryRoot().'/hrm-'.$kind.'-race-'.bin2hex(random_bytes(8));
     }
 
     /** Independent PDO oracles never use TenantDatabaseManager to choose a database. */

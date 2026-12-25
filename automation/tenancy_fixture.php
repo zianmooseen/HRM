@@ -4,7 +4,8 @@ use Illuminate\Contracts\Console\Kernel;
 use Tests\Support\PostgresTenancyFixture;
 
 // CLI-only fixture adapter. It never loads credentials from a production environment.
-if (PHP_SAPI !== 'cli' || getenv('DB_PORT') !== '55433'
+require_once __DIR__.'/../qa/runtime-profile.php';
+if (PHP_SAPI !== 'cli' || ! hrmQaWorkerEnvironmentMatches()
     || ! preg_match('/\Ahrm_ten001_[a-f0-9]{16}\z/', getenv('DB_DATABASE') ?: '')) {
     throw new RuntimeException('TEN-001 fixture adapter requires its isolated local database configuration.');
 }

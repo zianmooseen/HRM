@@ -7,9 +7,12 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
+import tempfile
 import time
 import uuid
 
@@ -157,7 +160,9 @@ def main():
     now, run_id = datetime.now(timezone.utc), uuid.uuid4().hex[:16]
     folder = args.output.resolve() / ('ten001-' + now.strftime('%Y%m%dT%H%M%SZ-') + run_id[:8])
     folder.mkdir(parents=True)
-    runtime = TenancyRuntime(run_id, Path('/private/tmp') / ('hrm-ten001-' + run_id), args.port)
+    default_root = '/tmp' if sys.platform == 'darwin' else tempfile.gettempdir()
+    temporary_root = Path(os.environ.get('HRM_QA_TMPDIR', default_root)).resolve()
+    runtime = TenancyRuntime(run_id, temporary_root / ('hrm-ten001-' + run_id), args.port)
     metadata = {'task': 'TEN-001 requested database-per-company regression', 'run_id': folder.name,
         'utc': now.isoformat(), 'commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
         'working_tree_dirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip()),

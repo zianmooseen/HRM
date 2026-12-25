@@ -17,12 +17,18 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schema;
 
 // Synthetic browser fixtures on the separate QA container only. No resets.
-if (getenv('DB_DATABASE') !== 'hrm_browser_test' || getenv('DB_PORT') !== '55433') {
+$profile = require __DIR__.'/../qa/runtime-config.php';
+$database = getenv('DB_DATABASE') ?: '';
+$state = getenv('QA_SELENIUM_STATE') ?: '';
+if (PHP_SAPI !== 'cli' || ! hrmQaWorkerEnvironmentMatches() || ! is_dir($state)
+    || ! preg_match('/\Ahrm_browser_test(?:_[a-f0-9]{16})?\z/', $database)) {
     throw new RuntimeException('QA database guard refused setup.');
 }
-$pdo = new PDO('pgsql:host=127.0.0.1;port=55433;dbname=postgres', 'hrm_qa', 'hrm_qa_local_only');
-if (! $pdo->query("SELECT 1 FROM pg_database WHERE datname = 'hrm_browser_test'")->fetchColumn()) {
-    $pdo->exec('CREATE DATABASE hrm_browser_test');
+$pdo = new PDO('pgsql:host='.$profile['DB_HOST'].';port='.$profile['DB_PORT'].';dbname=postgres', $profile['DB_USERNAME'], $profile['DB_PASSWORD']);
+$exists = $pdo->prepare('SELECT 1 FROM pg_database WHERE datname = ?');
+$exists->execute([$database]);
+if (! $exists->fetchColumn()) {
+    $pdo->exec('CREATE DATABASE "'.$database.'"');
 }
 require __DIR__.'/../backend/vendor/autoload.php';
 $app = require __DIR__.'/../backend/bootstrap/app.php';
@@ -36,8 +42,8 @@ if (! $refresh) {
     Artisan::call('db:seed', ['--class' => IsolatedDemoClientsSeeder::class, '--force' => true]);
 }
 $accounts = json_decode(file_get_contents(__DIR__.'/../automation/accounts.example.json'), true);
-$accounts['frontend'] = 'http://localhost:3002';
-$accounts['api'] = 'http://localhost:8002/api';
+$accounts['frontend'] = getenv('FRONTEND_URL');
+$accounts['api'] = rtrim(getenv('APP_URL'), '/').'/api';
 $client = PlatformClient::where('client_code', 'demo')->firstOrFail();
 $foreign = PlatformClient::where('client_code', 'retail')->value('company_id');
 app(TenantDatabaseManager::class)->run($client, function () use (&$accounts, $foreign, $client) {
@@ -120,5 +126,5 @@ app(TenantDatabaseManager::class)->run($client, function () use (&$accounts, $fo
         }
     }
 });
-file_put_contents('/private/tmp/hrm-postgres-qa/accounts.json', json_encode($accounts, JSON_PRETTY_PRINT));
+file_put_contents($state.'/accounts.json', json_encode($accounts, JSON_PRETTY_PRINT));
 echo "Isolated PostgreSQL browser fixtures ready.\n";

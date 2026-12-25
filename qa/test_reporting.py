@@ -5,7 +5,7 @@ report=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(report)
 
 class ReportingContract(unittest.TestCase):
  def setUp(self):
-  self.temp=tempfile.TemporaryDirectory(prefix='hrm-qa-report-',dir='/private/tmp');self.root=pathlib.Path(self.temp.name)
+  self.temp=tempfile.TemporaryDirectory(prefix='hrm-qa-report-');self.root=pathlib.Path(self.temp.name)
   report.ROOT=self.root;report.OUT=self.root/'reports/qa';report.OUT.mkdir(parents=True);(self.root/'qa').mkdir();(report.OUT/'raw').mkdir()
   rows=[dict(id=f'AUTH-{i:03}',module='Authentication',scenario='fixture',expected='contract',priority='P0',origin='baseline',required=True,status='NOT_RUN',source_refs=[]) for i in range(1,5)]
   rows.append(dict(id='TEN-012',module='Tenancy',scenario='queue',expected='N/A',priority='P0',origin='baseline',required=True,status='NOT_RUN',source_refs=[]))

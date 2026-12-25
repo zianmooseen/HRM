@@ -7,8 +7,9 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
+require_once __DIR__.'/../qa/runtime-profile.php';
 if (PHP_SAPI !== 'fpm-fcgi' || getenv('TEN001_ENABLED') !== '1'
-    || getenv('APP_ENV') !== 'local' || getenv('DB_HOST') !== '127.0.0.1' || getenv('DB_PORT') !== '55433'
+    || getenv('APP_ENV') !== 'local' || ! hrmQaWorkerEnvironmentMatches()
     || ! preg_match('/\Ahrm_ten001_[a-f0-9]{16}\z/', getenv('DB_DATABASE') ?: '')) {
     http_response_code(503);
     exit('TEN-001 instrumentation requires its isolated local PHP-FPM environment.');
@@ -21,6 +22,65 @@ $traceId = $request->header('X-TEN001-Barrier');
 $alias = $request->header('X-TEN001-Company');
 $trace = null;
 $path = null;
+if (defined('HRM_QA_BROWSER_FIXTURE') && $request->isMethod('POST') && $request->is('api/documents')) {
+    $app->booted(function () {
+        \Illuminate\Support\Facades\Event::listen('eloquent.creating: '.\App\Models\Document::class, function ($document) {
+            if ($document->original_file_name === 'qa-hrm016-reject-metadata.pdf') {
+                throw new RuntimeException('QA controlled document metadata failure');
+            }
+        });
+    });
+}
+$requestId = $request->header('X-HRM-QA-Request-ID');
+$timings = is_string($requestId) && preg_match('/\A[a-f0-9]{32}\z/', $requestId);
+$sample = ['queries' => 0, 'pgsql_ms' => 0.0, 'tenant_enter_ms' => 0.0, 'tenant_restore_ms' => 0.0];
+$entered = hrtime(true);
+if ($timings) {
+    $record = static function (string $phase, array $extra = []) use ($requestId): void {
+        file_put_contents(getenv('TEN001_STATE').'/laravel-timings.jsonl', json_encode([
+            'id' => $requestId, 'phase' => $phase, 'pid' => getmypid(), 'at' => microtime(true), ...$extra,
+        ], JSON_THROW_ON_ERROR)."\n", FILE_APPEND | LOCK_EX);
+    };
+    $record('enter');
+    $app->booting(function () use ($app, &$sample) {
+        $app->singleton(TenantDatabaseManager::class, function () use (&$sample) {
+            return new class($sample) extends TenantDatabaseManager {
+                public function __construct(private array &$sample) {}
+
+                public function run(\App\Models\PlatformClient $client, Closure $callback, bool $provisioning = false): mixed
+                {
+                    $start = hrtime(true);
+                    $finished = null;
+                    try {
+                        return parent::run($client, function () use ($callback, $start, &$finished) {
+                            $this->sample['tenant_enter_ms'] += (hrtime(true) - $start) / 1e6;
+                            try {
+                                return $callback();
+                            } finally {
+                                $finished = hrtime(true);
+                            }
+                        }, $provisioning);
+                    } finally {
+                        if ($finished === null) {
+                            $this->sample['tenant_enter_ms'] += (hrtime(true) - $start) / 1e6;
+                        } else {
+                            $this->sample['tenant_restore_ms'] += (hrtime(true) - $finished) / 1e6;
+                        }
+                    }
+                }
+            };
+        });
+    });
+    $app->booted(function () use (&$sample, $record) {
+        $record('booted');
+        DB::listen(function (QueryExecuted $query) use (&$sample) {
+            if ($query->connection->getDriverName() === 'pgsql') {
+                $sample['queries']++;
+                $sample['pgsql_ms'] += $query->time;
+            }
+        });
+    });
+}
 if (is_string($traceId) && preg_match('/\A[a-f0-9]{16}-(get|put)-[0-9]{3}\z/', $traceId)
     && in_array($alias, ['A', 'B'], true) && $request->is('api/employees/7001')
     && in_array($request->method(), ['GET', 'PUT'], true)) {
@@ -68,6 +128,10 @@ try {
     $response->send();
     $kernel->terminate($request, $response);
 } finally {
+    if ($timings) {
+        $record('finish', ['status' => isset($response) ? $response->getStatusCode() : 500,
+            'ms' => (hrtime(true) - $entered) / 1e6, ...$sample]);
+    }
     if ($trace !== null) {
         $trace['finished'] = microtime(true);
         $trace['status'] = isset($response) ? $response->getStatusCode() : 500;

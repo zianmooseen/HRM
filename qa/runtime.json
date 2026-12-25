@@ -1,0 +1,9 @@
+{
+  "postgres_host": "127.0.0.1",
+  "postgres_port": 55433,
+  "postgres_user": "hrm_qa",
+  "postgres_password": "hrm_qa_local_only",
+  "phpunit_database": "hrm_phpunit_test",
+  "browser_port": 18185,
+  "nginx_image": "nginx:1.28-alpine"
+}

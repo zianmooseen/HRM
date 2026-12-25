@@ -7,9 +7,12 @@ import datetime
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
+import platform
 import re
 import subprocess
+import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,7 +20,8 @@ OUT = ROOT / 'reports/qa'
 issues = []
 counts = collections.Counter()
 secrets = set()
-private_manifests = list(Path('/private/tmp').glob('hrm-playwright-*/qa-fixture.json'))
+temporary_root = Path(os.environ.get('HRM_QA_TMPDIR', '/tmp' if platform.system() == 'Darwin' else tempfile.gettempdir()))
+private_manifests = list(temporary_root.glob('hrm-playwright-*/qa-fixture.json'))
 for private in private_manifests:
     fixture = json.loads(private.read_text())
     for group in ['accounts', 'companies', 'disabled_accounts']:

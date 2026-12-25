@@ -1,0 +1,17 @@
+# QA request timing baseline
+
+Local measurement on 2026-12-25. The first instrumented Chromium probe ran 14 cases on the candidate source derived from `12d87f73d44c9a5f5ff869cd94eff4957b2e6edc`. It passed TEN-003 for both tenants, E2E-001, E2E-009 and ten release regressions. The probe used disposable PostgreSQL tenant databases and production-built Nuxt behind Nginx and four native PHP-FPM workers. It ran alongside other local QA activity, so these measurements are diagnostic and are not production latency targets.
+
+| Successful request | Samples | Nginx median / p95 | FPM median / p95 | Laravel median / p95 | PostgreSQL query sum median / p95 | Tenant entry median / p95 | Nuxt median / p95 |
+| --- | ---: | --- | --- | --- | --- | --- | --- |
+| POST `/api/login` | 9 | 185 / 513 ms | 183.9 / 510.2 ms | 182.4 / 501.3 ms | 138.1 / 292.9 ms | 55.5 / 83.4 ms | — |
+| GET `/api/organization-scope` | 10 | 141.5 / 217 ms | 139.2 / 216.3 ms | 137.7 / 214.7 ms | 107.7 / 177.6 ms | 33.8 / 92.8 ms | — |
+| GET `/platform/companies` | 1 | 338 / 338 ms | — | — | — | — | 334.9 / 334.9 ms |
+| GET `/api/employees/7001` | 6 | 416.5 / 429 ms | 415.6 / 427.2 ms | 412 / 425.2 ms | 127.3 / 149.7 ms | 30.6 / 31.7 ms | — |
+| PUT `/api/employees/7001` | 6 | 437 / 444 ms | 436 / 443.7 ms | 433 / 441.2 ms | 147.6 / 181 ms | 29.9 / 36.1 ms | — |
+
+P95 uses the nearest-rank method and is the maximum in these small samples. Laravel's PostgreSQL time sums completed queries. It includes client-observed database round trips and does not measure pure PostgreSQL execution time. Tenant entry overlaps with query time. The employee requests include the intentional Playwright race barrier and should not be compared to ordinary employee-page latency.
+
+Run `python3 qa/timing-summary.py <evidence-dir>` against a fresh `qa/run.py --evidence-dir` invocation. The Nginx access log appends the generated request ID, upstream connection time, upstream header time and upstream status. FPM access entries associate the same ID with a worker PID and request duration. Nuxt and Laravel record arrival and completion with that ID. Laravel records framework boot, tenant entry and restoration, and PostgreSQL query count and duration. No SQL text, credentials, cookies, authorization headers or request bodies are written by the timing hooks.
+
+The previous full run showed TEN-003 stall after login on `/api/organization-scope`, with Nginx 499 and 13.951 seconds upstream. E2E-001 stopped at `/platform/companies`, with Nginx 499 and 43.560 seconds upstream. Those historical logs cannot attribute either wait to a component. The instrumented focused probe did not reproduce either stall. On recurrence, compare the last arrival/completion marker and the upstream connection/header timestamps for the same request ID before attributing the delay or changing application behavior.

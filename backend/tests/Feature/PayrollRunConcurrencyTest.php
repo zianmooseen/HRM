@@ -66,7 +66,7 @@ class PayrollRunConcurrencyTest extends TestCase
 
     private function race(string $database, array $workers, bool $samePeriod): array
     {
-        $folder = '/private/tmp/hrm-payroll-race-'.bin2hex(random_bytes(8));
+        $folder = PostgresTenancyFixture::workerPath('payroll');
         mkdir($folder, 0700);
         file_put_contents($folder.'/fixture.json', json_encode(['workers' => $workers, 'same_period' => $samePeriod]));
         $processes = [];
@@ -74,8 +74,7 @@ class PayrollRunConcurrencyTest extends TestCase
             foreach ($workers as $number => $worker) {
                 $process = new Process([PHP_BINARY, base_path('tests/Support/payroll-race-worker.php'), $folder, (string) $number], base_path(), [
                     'APP_ENV' => 'testing', 'APP_DEBUG' => 'false', 'APP_KEY' => 'base64:'.base64_encode(random_bytes(32)),
-                    'HRM_POSTGRES_TEST' => '1', 'DB_CONNECTION' => 'pgsql', 'DB_HOST' => '127.0.0.1', 'DB_PORT' => '55433',
-                    'DB_DATABASE' => $database, 'DB_USERNAME' => 'hrm_qa', 'DB_PASSWORD' => 'hrm_qa_local_only', 'DATABASE_URL' => '',
+                    ...PostgresTenancyFixture::workerEnvironment($database),
                     'CACHE_DRIVER' => 'array', 'SESSION_DRIVER' => 'array', 'APP_CONFIG_CACHE' => $folder.'/config.php',
                     'TENANT_TEMPLATE_CONNECTION' => 'pgsql', 'TENANT_PROVISIONING_CONNECTION' => 'pgsql',
                 ], timeout: 40);

@@ -5,9 +5,9 @@ services:
     environment:
       POSTGRES_DB: hrm_phpunit_test
       POSTGRES_USER: hrm_qa
-      POSTGRES_PASSWORD: hrm_qa_local_only
+      POSTGRES_PASSWORD: ${HRM_QA_PG_PASSWORD:-hrm_qa_local_only}
     ports:
-      - "127.0.0.1:55433:5432"
+      - "127.0.0.1:${HRM_QA_PG_PORT:-55433}:5432"
     volumes:
       - qa_postgres_data:/var/lib/postgresql/data
     healthcheck:

@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import platform
 from pathlib import Path
 import re
 import shutil
@@ -14,6 +15,17 @@ import time
 from urllib.request import urlopen
 
 from .config import ROOT
+
+QA_PROFILE = json.loads((ROOT / 'qa/runtime.json').read_text())
+
+
+def database_environment(database):
+    port = int(os.environ.get('HRM_QA_PG_PORT', QA_PROFILE['postgres_port']))
+    if not 1024 <= port <= 65535 or port in (5432, 5433):
+        raise ValueError('Use a dedicated loopback QA PostgreSQL port outside the application ports.')
+    return dict(DB_CONNECTION='pgsql', DB_HOST=QA_PROFILE['postgres_host'], DB_PORT=str(port), DB_DATABASE=database,
+                DB_USERNAME=QA_PROFILE['postgres_user'], DB_PASSWORD=os.environ.get('HRM_QA_PG_PASSWORD') or QA_PROFILE['postgres_password'],
+                DATABASE_URL='', DB_URL='')
 
 
 class TenancyRuntime:
@@ -26,13 +38,13 @@ class TenancyRuntime:
         self.database = 'hrm_ten001_' + run_id
         self.container = 'hrm-ten001-nginx-' + run_id
         self.url = f'http://localhost:{port}'
-        self.fpm_port, self.frontend_port = port + 1000, port + 1
+        self.fpm_port = int(os.environ.get('HRM_QA_FPM_PORT', port + 1000))
+        self.frontend_port = int(os.environ.get('HRM_QA_NUXT_PORT', port + 1))
         self.processes, self.handles = [], []
         self.container_started = False
         self.env = dict(os.environ, APP_ENV='local', APP_DEBUG='false', APP_NAME='TEN001 Synthetic QA',
             APP_KEY='base64:' + base64.b64encode(os.urandom(32)).decode(),
-            DB_CONNECTION='pgsql', DB_HOST='127.0.0.1', DB_PORT='55433', DB_DATABASE=self.database,
-            DB_USERNAME='hrm_qa', DB_PASSWORD='hrm_qa_local_only', DATABASE_URL='', BCRYPT_ROUNDS='4',
+            **database_environment(self.database), BCRYPT_ROUNDS='4',
             TENANT_TEMPLATE_CONNECTION='pgsql', TENANT_PROVISIONING_CONNECTION='pgsql',
             APP_URL=self.url, FRONTEND_URL=self.url, SANCTUM_STATEFUL_DOMAINS=f'localhost:{port}',
             SESSION_DOMAIN='localhost', SESSION_COOKIE='ten001_' + run_id, SESSION_DRIVER='file',
@@ -68,9 +80,10 @@ class TenancyRuntime:
         for port in (self.port, self.fpm_port, self.frontend_port):
             with socket.socket() as probe:
                 probe.bind(('127.0.0.1', port))
-        fpm = shutil.which('php-fpm') or next((str(path) for path in [
-            Path('/usr/local/opt/php/sbin/php-fpm'), Path('/opt/homebrew/opt/php/sbin/php-fpm')
-        ] if path.exists()), '')
+        php_prefix = Path(shutil.which('php') or '/usr/bin/php').resolve().parent.parent
+        fpm = os.environ.get('HRM_QA_PHP_FPM') or shutil.which('php-fpm') or next((str(path) for path in [
+            php_prefix / 'sbin/php-fpm', *sorted(Path('/usr/sbin').glob('php-fpm8.*'), reverse=True),
+        ] if path.is_file()), '')
         if not fpm:
             raise RuntimeError('PHP-FPM executable is unavailable; this suite does not fall back to artisan serve.')
         (self.state / 'fpm.conf').write_text(f'''[global]
@@ -83,6 +96,8 @@ pm = static
 pm.max_children = 4
 clear_env = no
 catch_workers_output = yes
+access.log = {self.state}/fpm-access.log
+access.format = "%{{HTTP_X_HRM_QA_REQUEST_ID}}e %p %m %s %{{milliseconds}}d"
 php_admin_value[memory_limit] = 256M
 php_admin_flag[log_errors] = on
 php_admin_value[error_log] = {self.state}/php-error.log
@@ -94,23 +109,30 @@ php_admin_value[error_log] = {self.state}/php-error.log
             import {loadNuxt, buildNuxt} from '@nuxt/kit';
             const output = process.env.TEN001_STATE + '/output';
             const nuxt = await loadNuxt({cwd: process.cwd(), dev: false, dotenv: false,
-                overrides: {nitro: {output: {dir: output, serverDir: output + '/server', publicDir: output + '/public'}}}});
+                overrides: {nitro: {plugins: [process.env.HRM_QA_NUXT_TIMINGS], output: {dir: output, serverDir: output + '/server', publicDir: output + '/public'}}}});
             try { await buildNuxt(nuxt); } finally { await nuxt.close(); }
         '''
+        self.env['HRM_QA_NUXT_TIMINGS'] = str(ROOT / 'qa/nuxt-timings.ts')
         with (self.state / 'nuxt-build.log').open('w') as log:
             subprocess.run(['node', '--input-type=module', '-e', build], cwd=ROOT / 'frontend',
                 env=self.env, stdout=log, stderr=subprocess.STDOUT, timeout=240, check=True)
         self.spawn(['node', str(self.state / 'output/server/index.mjs')], 'nuxt.log', ROOT / 'frontend')
-        (self.state / 'nginx.conf').write_text(f'''log_format ten001 '$msec $request_method $uri $status $request_time $upstream_response_time $http_x_ten001_barrier $http_x_ten001_company';
+        linux = platform.system() == 'Linux'
+        upstream_host = '127.0.0.1' if linux else 'host.docker.internal'
+        listen = f'127.0.0.1:{self.port}' if linux else '8080'
+        network = ['--network', 'host'] if linux else ['-p', f'127.0.0.1:{self.port}:8080']
+        (self.state / 'nginx.conf').write_text(f'''log_format ten001 '$msec $request_method $uri $status $request_time $upstream_response_time $http_x_ten001_barrier $http_x_ten001_company $request_id $upstream_connect_time $upstream_header_time $upstream_status';
 map $http_upgrade $ten001_connection {{ default upgrade; '' close; }}
 server {{
-    listen 8080;
+    listen {listen};
     server_name localhost;
     client_max_body_size 2m;
     access_log /dev/stdout ten001;
+    add_header X-HRM-QA-Request-ID $request_id always;
     location ~ ^/(api/|sanctum/) {{
         include fastcgi_params;
-        fastcgi_pass host.docker.internal:{self.fpm_port};
+        fastcgi_pass {upstream_host}:{self.fpm_port};
+        fastcgi_param HTTP_X_HRM_QA_REQUEST_ID $request_id;
         fastcgi_read_timeout 65s;
         fastcgi_param SCRIPT_FILENAME {ROOT}/automation/tenancy_front_controller.php;
         fastcgi_param SCRIPT_NAME /index.php;
@@ -118,7 +140,8 @@ server {{
         fastcgi_param HTTP_PROXY "";
     }}
     location / {{
-        proxy_pass http://host.docker.internal:{self.frontend_port};
+        proxy_pass http://{upstream_host}:{self.frontend_port};
+        proxy_set_header X-HRM-QA-Request-ID $request_id;
         proxy_set_header Host $http_host;
         proxy_set_header X-Forwarded-Proto http;
         proxy_http_version 1.1;
@@ -129,9 +152,9 @@ server {{
 }}
 ''')
         subprocess.run(['docker', 'run', '-d', '--rm', '--pull=never', '--name', self.container,
-            '-p', f'127.0.0.1:{self.port}:8080', '--mount',
+            *network, '--mount',
             f'type=bind,src={self.state}/nginx.conf,dst=/etc/nginx/conf.d/default.conf,readonly',
-            'nginx:1.28-alpine'], check=True, capture_output=True, text=True, timeout=60)
+            QA_PROFILE['nginx_image']], check=True, capture_output=True, text=True, timeout=60)
         self.container_started = True
         deadline = time.monotonic() + 180
         while time.monotonic() < deadline:
@@ -151,7 +174,7 @@ server {{
 
     def versions(self):
         admin = subprocess.run(['docker', 'compose', '-f', str(ROOT / 'docker-compose.testing.yml'), '-p', 'hrm-qa',
-            'exec', '-T', 'postgres', 'psql', '-U', 'hrm_qa', '-d', 'postgres', '-Atc', 'SHOW server_version'],
+            'exec', '-T', 'postgres', 'psql', '-U', QA_PROFILE['postgres_user'], '-d', 'postgres', '-Atc', 'SHOW server_version'],
             check=True, capture_output=True, text=True, timeout=20).stdout.strip()
         nginx = subprocess.run(['docker', 'exec', self.container, 'nginx', '-v'],
             check=True, capture_output=True, text=True, timeout=20)

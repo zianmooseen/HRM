@@ -22,7 +22,8 @@ use Illuminate\Support\Str;
 use Tests\Support\PostgresTenancyFixture;
 
 // Opt-in CLI fixture adapter; only the existing disposable PostgreSQL server.
-if (PHP_SAPI !== 'cli' || getenv('DB_PORT') !== '55433' || getenv('QA_BROWSER_RUN') !== '1'
+require_once __DIR__.'/runtime-profile.php';
+if (PHP_SAPI !== 'cli' || ! hrmQaWorkerEnvironmentMatches() || getenv('QA_BROWSER_RUN') !== '1'
     || ! preg_match('/\Ahrm_ten001_[a-f0-9]{16}\z/', getenv('DB_DATABASE') ?: '')) {
     throw new RuntimeException('QA environment guard refused fixture access.');
 }

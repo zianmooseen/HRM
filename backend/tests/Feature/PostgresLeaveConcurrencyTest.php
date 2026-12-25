@@ -24,7 +24,7 @@ class PostgresLeaveConcurrencyTest extends TestCase
             $this->markTestSkipped('Requires guarded QA PostgreSQL and two independent PHP application processes.');
         }
         $database = 'hrm_ten001_'.bin2hex(random_bytes(8));
-        $folder = '/private/tmp/hrm-leave-race-'.bin2hex(random_bytes(8));
+        $folder = PostgresTenancyFixture::workerPath('leave');
         mkdir($folder, 0700);
         $workers = [];
         try {
@@ -48,9 +48,8 @@ class PostgresLeaveConcurrencyTest extends TestCase
             file_put_contents($folder.'/fixture.json', json_encode($ids, JSON_THROW_ON_ERROR));
             chmod($folder.'/fixture.json', 0600);
             $environment = ['APP_ENV' => 'testing', 'APP_DEBUG' => 'false', 'APP_KEY' => 'base64:'.base64_encode(random_bytes(32)),
-                'HRM_POSTGRES_TEST' => '1', 'DB_CONNECTION' => 'pgsql', 'DB_HOST' => '127.0.0.1', 'DB_PORT' => '55433',
-                'DB_DATABASE' => $database, 'DB_USERNAME' => 'hrm_qa', 'DB_PASSWORD' => 'hrm_qa_local_only',
-                'DATABASE_URL' => '', 'CACHE_DRIVER' => 'array', 'SESSION_DRIVER' => 'array', 'QUEUE_CONNECTION' => 'sync',
+                ...PostgresTenancyFixture::workerEnvironment($database),
+                'CACHE_DRIVER' => 'array', 'SESSION_DRIVER' => 'array', 'QUEUE_CONNECTION' => 'sync',
                 'MAIL_MAILER' => 'array', 'APP_CONFIG_CACHE' => $folder.'/config.php',
                 'TENANT_TEMPLATE_CONNECTION' => 'pgsql', 'TENANT_PROVISIONING_CONNECTION' => 'pgsql'];
             foreach ([0, 1] as $number) {

@@ -1,10 +1,10 @@
 # Current defect status
 
-Updated: 2026-12-24. Current review baseline: `adad98a`. HRM-013 is verified and included in this change set.
+Updated: 2026-12-25. Phase 2 starts from `12d87f73d44c9a5f5ff869cd94eff4957b2e6edc`. See the [release certification](../../reports/qa/release-certification.md) for the candidate and release decision.
 
 This is the maintained status tracker. `HRM-NNN` corresponds to `QA-DEF-NNN` in the [original QA evidence](../../reports/qa/defects.md). Historical failure reports are evidence from their original run, not the current open-defect list. Planned candidates must be reproduced on the current checkout before edits.
 
-Current totals: **21 fixed findings** (11 verified fixes, 10 backend-verified fixes), **0 in progress**, **0 partial**, **0 planned**. No open findings remain in this register under the stated verification scopes. HRM-012 was committed/pushed as `adad98a`; HRM-013 is included in this change set. Production deployment verification remains pending; backend-only findings do not imply complete browser/concurrency certification.
+The 21 original findings now have regression checks that passed within their documented scopes. HRM-023 and HRM-026 remain open pending platform verification and timeout diagnosis. Staging verification remains pending.
 
 ## Status rules
 
@@ -22,23 +22,28 @@ Current totals: **21 fixed findings** (11 verified fixes, 10 backend-verified fi
 | HRM-002 | Circular reporting hierarchy | **Verified fix** | `bf3fa5b`; [report](hrm-002.md), PostgreSQL hierarchy race and Chromium passed. |
 | HRM-003 | Unauthorized compensation during employee creation | **Verified fix** | `be47fb3`; [report](hrm-003.md). |
 | HRM-004 | Attendance defaults to UTC date instead of business date | **Verified fix** | `6602c78`; [report](hrm-004.md). Original browser failure reproduced, then 4 Chromium cases, 29 frontend checks, 30 affected Laravel tests and 5 PostgreSQL checks passed. Deployment verification pending. |
-| HRM-005 | Employment-window salary proration | **Backend verified** | `b0efe8a`; `QaIndependentCalculationTest`, `QaCompletionTest`, `DeploymentRegressionTest`. |
-| HRM-006 | Emiratisation default cumulative target/contribution fixtures | **Backend verified** | `b0efe8a`; `QaIndependentCalculationTest`, `EmiratisationComplianceTest`, client-upgrade regression. Legal applicability remains separately reviewable. |
-| HRM-007 | Duplicate/overlapping pending leave requests | **Backend verified** | `b0efe8a`; `QaIndependentCalculationTest`, rejected-request resubmission regression. This does not certify concurrent submissions. |
-| HRM-008 | Sick-pay guaranteed wage basis | **Backend verified** | `b0efe8a`; `QaIndependentCalculationTest`, `SickLeavePayCalculationTest`. |
-| HRM-009 | Leave organizational-scope bypass | **Backend verified** | `b0efe8a`; `QaAuthorizationWorkflowTest`, `DeploymentRegressionTest`; transition scope also covered by HRM-010. |
+| HRM-005 | Employment-window salary proration | **Verified fix** | `b0efe8a`; `QaIndependentCalculationTest`, `QaCompletionTest`, `DeploymentRegressionTest`. Focused Playwright browser HTTP regression passed in Phase 2. |
+| HRM-006 | Emiratisation default cumulative target/contribution fixtures | **Verified fix** | `b0efe8a`; `QaIndependentCalculationTest`, `EmiratisationComplianceTest`, client-upgrade regression. Legal applicability remains separately reviewable. Focused Playwright browser HTTP regression passed in Phase 2. |
+| HRM-007 | Duplicate/overlapping pending leave requests | **Verified fix** | `b0efe8a`; `QaIndependentCalculationTest`, rejected-request resubmission regression. This does not certify concurrent submissions. Focused Playwright browser HTTP regression passed in Phase 2. |
+| HRM-008 | Sick-pay guaranteed wage basis | **Verified fix** | `b0efe8a`; `QaIndependentCalculationTest`, `SickLeavePayCalculationTest`. Focused Playwright browser HTTP regression passed in Phase 2. |
+| HRM-009 | Leave organizational-scope bypass | **Verified fix** | `b0efe8a`; `QaAuthorizationWorkflowTest`, `DeploymentRegressionTest`; transition scope also covered by HRM-010. Focused Playwright browser HTTP regression passed in Phase 2. |
 | HRM-010 | Concurrent leave decisions double-modify balances | **Verified fix** | `3e69de4`; [report](hrm-010.md). |
 | HRM-011 | Platform plan audit persistence and history visibility | **Verified fix** | Persistence: `b0efe8a`; visibility: `6602c78`, [report](hrm-011.md). 40 affected Laravel tests, 18 PostgreSQL checks and 3 Chromium cases passed. Deployment verification pending. |
 | HRM-012 | Mobile payroll document overflow | **Verified fix** | `adad98a`; [report](hrm-012.md). Reproduced before edits; all 9 Chromium cases, 29 frontend checks and 13 affected Laravel tests passed. Document fits loading/loaded widths from 320px through desktop; local table scrolling and form access verified. |
 | HRM-013 | Employee server errors lack field accessibility links | **Verified fix** | Included in this change set; [report](hrm-013.md). Original duplicate-code regression failed before edits. Final run: 12 Chromium cases, 35 frontend checks, 44 affected Laravel tests passed; lint/build passed. Create/edit messages, focus, hint/draft preservation and version conflicts verified. |
-| HRM-014 | Duplicate pending attendance correction submission | **Backend verified** | `b0efe8a`; `QaCompletionTest`; preserved by HRM-019. Concurrent approvals are a separate defect. |
-| HRM-015 | Correction linked to attendance on a different date | **Backend verified** | `b0efe8a`; `QaCompletionTest`; preserved by HRM-019. |
-| HRM-016 | Orphaned document bytes after metadata failure | **Backend verified** | `b0efe8a`; `QaCompletionTest` controlled persistence failure. |
-| HRM-017 | Approved unpaid leave missing from payroll | **Backend verified** | `b0efe8a`; `QaCompletionTest`, cross-period `DeploymentRegressionTest`. |
-| HRM-018 | Nonrecurring earning missing from payroll | **Backend verified** | `b0efe8a`; `QaCompletionTest`, one-off period regression. |
+| HRM-014 | Duplicate pending attendance correction submission | **Verified fix** | `b0efe8a`; `QaCompletionTest`; preserved by HRM-019. Concurrent approvals are a separate defect. Focused Playwright browser HTTP regression passed in Phase 2. |
+| HRM-015 | Correction linked to attendance on a different date | **Verified fix** | `b0efe8a`; `QaCompletionTest`; preserved by HRM-019. Focused Playwright browser HTTP regression passed in Phase 2. |
+| HRM-016 | Orphaned document bytes after metadata failure | **Verified fix** | `b0efe8a`; `QaCompletionTest` controlled persistence failure. Focused Playwright browser HTTP regression passed in Phase 2. |
+| HRM-017 | Approved unpaid leave missing from payroll | **Verified fix** | `b0efe8a`; `QaCompletionTest`, cross-period `DeploymentRegressionTest`. Focused Playwright browser HTTP regression passed in Phase 2. |
+| HRM-018 | Nonrecurring earning missing from payroll | **Verified fix** | `b0efe8a`; `QaCompletionTest`, one-off period regression. Focused Playwright browser HTTP regression passed in Phase 2. |
 | HRM-019 | Concurrent attendance correction decisions | **Verified fix** | `bfbe605`; [report](hrm-019.md). |
 | HRM-020 | Concurrent payroll generation | **Verified fix** | `6a14fb9`; [report](hrm-020.md). |
 | HRM-021 | Employee lost updates | **Verified fix** | `c48f620`; [report](hrm-021.md); original PostgreSQL employee-edit race also passed during HRM-002 verification. |
+| HRM-022 | Regression environment startup blockers | **Verified fix** | Dedicated QA PostgreSQL and direct PHPUnit runs completed in the [final audit](../../reports/qa/final-regression-audit.md). |
+| HRM-023 | Machine-specific QA infrastructure | **In progress** | Shared QA profile, portable temporary roots and non-deploying CI workflow implemented. macOS runs and independent Linux/GitHub Actions verification tracked separately. |
+| HRM-024 | Test-created draft altered later exact employee lists | **Verified fix** | `12d87f7`; admin cleanup and exact seed-based lists passed. |
+| HRM-025 | Race scenario dropped employee version | **Verified fix** | `12d87f7`; per-tenant versioned writes passed three barrier rounds. |
+| HRM-026 | Intermittent browser navigation timeouts | **In progress** | [Timing evidence](../../reports/qa/performance-baseline.md). Cross-layer instrumentation is in place. A passing focused rerun does not identify or eliminate the underlying cause. |
 
 Most recent broad run: **633 Laravel tests passed, 29 environment-gated skips**, recorded in [HRM-011](hrm-011.md). The new platform-audit integration check was separately executed successfully on PostgreSQL. HRM-001/004 have their separate passing PostgreSQL evidence. HRM-012 subsequently passed 13 affected payroll Laravel tests (97 assertions), and HRM-013 passed 44 affected employee Laravel tests (197 assertions). The full backend suite was not repeated for these frontend-only changes. This tracker does not turn skipped or unexecuted checks into passes.
 

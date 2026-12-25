@@ -17,11 +17,13 @@ trait CreatesApplication
         $app->make(Kernel::class)->bootstrap();
 
         if (env('HRM_POSTGRES_TEST') === '1') {
+            $profile = require __DIR__.'/../../qa/runtime-config.php';
             $connection = $app['config']->get('database.connections.pgsql');
             if ($app->environment() !== 'testing' || $app['config']->get('database.default') !== 'pgsql'
-                || $connection['database'] !== 'hrm_phpunit_test' || (string) $connection['port'] !== '55433'
-                || ! in_array($connection['host'], ['127.0.0.1', 'localhost'], true)) {
-                throw new \RuntimeException('PostgreSQL tests require the isolated local hrm_phpunit_test database on port 55433.');
+                || $connection['database'] !== $profile['DB_DATABASE'] || (string) $connection['port'] !== $profile['DB_PORT']
+                || $connection['host'] !== $profile['DB_HOST'] || $connection['username'] !== $profile['DB_USERNAME']
+                || ! empty($connection['url'])) {
+                throw new \RuntimeException('PostgreSQL tests require the isolated loopback QA database profile.');
             }
         }
 

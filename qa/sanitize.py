@@ -2,9 +2,9 @@
 """Redact disposable credentials and auth headers in generated text/trace evidence."""
 import base64,io,json,os,pathlib,re,zipfile
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-folder=ROOT/'reports/qa'; state=pathlib.Path(os.environ['QA_STATE'])
+folder=pathlib.Path(os.environ.get('QA_REPORT_DIR', ROOT/'reports/qa')); state=pathlib.Path(os.environ['QA_STATE'])
 secrets=set()
-for private in pathlib.Path('/private/tmp').glob('hrm-playwright-*/qa-fixture.json'):
+for private in state.parent.glob('hrm-playwright-*/qa-fixture.json'):
  fixture=json.loads(private.read_text())
  secrets.update(a['password'] for group in ['accounts','companies','disabled_accounts'] for a in fixture.get(group,{}).values() if 'password' in a)
 sensitive={'cookie','set-cookie','authorization','x-xsrf-token','x-csrf-token'}
@@ -41,7 +41,7 @@ for p in folder.rglob('*'):
   with zipfile.ZipFile(tmp,'w',zipfile.ZIP_DEFLATED) as z:
    for info,data in entries:z.writestr(info,clean(data))
   tmp.replace(p);count+=1
- elif p.suffix in ['.json','.xml','.log','.txt','.trace','.network','.md','.csv','.html']:
+ elif p.suffix in ['.json','.jsonl','.xml','.log','.txt','.trace','.network','.md','.csv','.html']:
   content=p.read_bytes()
   if p.suffix=='.html':
    # Playwright HTML embeds its JSON report in a base64 ZIP. Redacting only

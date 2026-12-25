@@ -11,7 +11,8 @@ use Laravel\Sanctum\Sanctum;
 
 // Backend-only independent application process. Authentication uses the standard
 // Sanctum test fixture; this tests transaction/state behavior, not HTTP login.
-if (PHP_SAPI !== 'cli' || getenv('HRM_POSTGRES_TEST') !== '1' || getenv('DB_PORT') !== '55433'
+require_once __DIR__.'/runtime-profile.php';
+if (PHP_SAPI !== 'cli' || getenv('HRM_POSTGRES_TEST') !== '1' || ! hrmQaWorkerEnvironmentMatches()
     || ! preg_match('/\Ahrm_ten001_[a-f0-9]{16}\z/', getenv('DB_DATABASE') ?: '')) {
     throw new RuntimeException('Concurrent worker refused non-QA environment.');
 }
@@ -20,7 +21,7 @@ $app = require __DIR__.'/../backend/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 $folder = $argv[1];
 $number = $argv[2];
-if (! preg_match('/\A[01]\z/', $number) || ! str_starts_with($folder, '/private/tmp/hrm-leave-race-')) {
+if (! preg_match('/\A[01]\z/', $number) || ! hrmQaWorkerDirectory($folder, 'leave')) {
     throw new RuntimeException('Invalid controlled worker path.');
 }
 $f = json_decode(file_get_contents($folder.'/fixture.json'), true, flags: JSON_THROW_ON_ERROR);

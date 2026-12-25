@@ -9,14 +9,15 @@ use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 
 // Independent PHP HTTP-kernel process; only guarded disposable PostgreSQL fixtures.
-if (getenv('HRM_POSTGRES_TEST') !== '1' || getenv('DB_PORT') !== '55433' || ! preg_match('/^hrm_ten001_[a-f0-9]{16}$/', getenv('DB_DATABASE') ?: '')) {
+require_once __DIR__.'/../../../qa/runtime-profile.php';
+if (PHP_SAPI !== 'cli' || getenv('HRM_POSTGRES_TEST') !== '1' || ! hrmQaWorkerEnvironmentMatches() || ! preg_match('/\Ahrm_ten001_[a-f0-9]{16}\z/', getenv('DB_DATABASE') ?: '')) {
     throw new RuntimeException('Refused non-QA database.');
 }
 require __DIR__.'/../../vendor/autoload.php';
 $app = require __DIR__.'/../../bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 [$script, $folder, $number] = $argv;
-if (! str_starts_with($folder, '/private/tmp/hrm-payroll-race-') || ! ctype_digit($number)) {
+if (! hrmQaWorkerDirectory($folder, 'payroll') || ! ctype_digit($number)) {
     throw new RuntimeException('Invalid worker');
 }
 $config = json_decode(file_get_contents($folder.'/fixture.json'), true, flags: JSON_THROW_ON_ERROR);

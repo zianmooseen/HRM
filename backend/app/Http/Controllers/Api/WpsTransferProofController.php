@@ -111,9 +111,14 @@ class WpsTransferProofController extends Controller
             $sameStatus = $proof->status === $data['status'];
             abort_unless($sameStatus || in_array($proof->status, ['uploaded', 'needs_review'], true), 409, 'This transfer proof has already been reviewed.');
             if ($data['status'] === 'verified') {
-                $valid = $proof->disk || $proof->path
-                    ? $proof->disk && $proof->path && Storage::disk($proof->disk)->exists($proof->path)
-                    : filled($proof->provider_reference) || filled($proof->transaction_reference);
+                try {
+                    $valid = $proof->disk || $proof->path
+                        ? $proof->disk && $proof->path && Storage::disk($proof->disk)->exists($proof->path)
+                        : filled($proof->provider_reference) || filled($proof->transaction_reference);
+                } catch (\Throwable $error) {
+                    report($error);
+                    abort(503, 'Private storage is unavailable. Try verifying this proof again later.');
+                }
                 abort_unless($valid, 409, 'A transfer proof file or external reference is required to verify this proof.');
             }
             if ($sameStatus) {

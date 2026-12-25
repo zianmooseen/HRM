@@ -46,6 +46,21 @@ class WpsBoundaryStoryTest extends StoryTestCase
         $this->assertSame('rejected', $batch->fresh()->proof_status);
     }
 
+    public function test_unavailable_proof_storage_returns_retryable_error_without_verification(): void
+    {
+        $batch = $this->batch();
+        $proof = $batch->proofs()->create(['company_id' => $this->company->id, 'payroll_period_id' => $batch->payroll_period_id,
+            'proof_type' => 'bank_receipt', 'disk' => 'local', 'path' => 'qa/receipt.pdf', 'status' => 'uploaded', 'uploaded_by' => $this->actor->id]);
+        $disk = \Mockery::mock(FilesystemAdapter::class);
+        $disk->shouldReceive('exists')->with('qa/receipt.pdf')->once()->andThrow(new \RuntimeException('Synthetic storage outage'));
+        Storage::shouldReceive('disk')->with('local')->andReturn($disk);
+
+        $this->postJson('/api/wps-transfer-proofs/'.$proof->id.'/verify', ['status' => 'verified'])->assertStatus(503);
+        $this->assertSame('uploaded', $proof->fresh()->status);
+        $this->assertSame('missing', $batch->fresh()->proof_status);
+        $this->assertDatabaseMissing('audit_logs', ['action' => 'wps_transfer_proof.verified']);
+    }
+
     public function test_foreign_proof_cannot_be_downloaded_or_verified(): void
     {
         $batch = $this->batch();

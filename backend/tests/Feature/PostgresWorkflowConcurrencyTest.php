@@ -8,6 +8,7 @@ use App\Models\Employee;
 use App\Models\PayrollPeriod;
 use App\Models\PlatformClient;
 use App\Models\User;
+use App\Models\WpsPayrollBatch;
 use App\Services\Tenancy\TenantDatabaseManager;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -36,6 +37,22 @@ class PostgresWorkflowConcurrencyTest extends TestCase
                 $employee = Employee::findOrFail(7001);
                 $employee->update(['status' => 'active', 'hire_date' => '2024-01-01', 'basic_salary' => '9000.00']);
                 $actor = User::where('username', $a['login'])->firstOrFail();
+                if (in_array($mode, ['wps-proof', 'wps-batch'], true)) {
+                    $period = PayrollPeriod::create(['company_id' => $a['company_id'], 'period_start' => '2026-11-01', 'period_end' => '2026-11-30', 'status' => 'approved']);
+                    $batch = WpsPayrollBatch::create(['company_id' => $a['company_id'], 'payroll_period_id' => $period->id,
+                        'batch_number' => 'QA-WPS-RACE', 'status' => 'submitted', 'salary_month' => '2026-11', 'file_format' => 'sif',
+                        'provider' => 'generic', 'record_count' => 0, 'total_amount' => 0]);
+                    $proof = $batch->proofs()->create(['company_id' => $a['company_id'], 'payroll_period_id' => $period->id,
+                        'proof_type' => 'manual_reference', 'transaction_reference' => 'SYNTHETIC-REF', 'status' => 'uploaded', 'uploaded_by' => $actor->id]);
+                    $path = $mode === 'wps-proof' ? '/api/wps-transfer-proofs/'.$proof->id.'/verify' : '/api/wps-payroll-batches/'.$batch->id.'/status';
+
+                    return ['mode' => 'organization', 'client_id' => $a['client_id'], 'actor_id' => $actor->id,
+                        'organization_table' => $mode === 'wps-proof' ? 'wps_transfer_proofs' : 'wps_payroll_batches',
+                        'requests' => [
+                            ['url' => $path, 'method' => 'POST', 'payload' => ['status' => $mode === 'wps-proof' ? 'verified' : 'accepted']],
+                            ['url' => $path, 'method' => 'POST', 'payload' => ['status' => 'rejected', 'notes' => 'QA proof rejected', 'rejection_reason' => 'QA batch rejected']],
+                        ]];
+                }
                 $record = AttendanceRecord::create(['company_id' => $a['company_id'], 'employee_id' => 7001,
                     'date' => '2026-11-10', 'check_in' => '09:00', 'check_out' => '18:00', 'status' => 'present', 'source' => 'manual']);
                 $correction = AttendanceCorrectionRequest::create(['company_id' => $a['company_id'], 'employee_id' => 7001,
@@ -86,6 +103,28 @@ class PostgresWorkflowConcurrencyTest extends TestCase
                 $this->assertTrue($responses[$i]['central_restored']);
             }
             $pdo = PostgresTenancyFixture::connection($a['database']);
+            if (in_array($mode, ['wps-proof', 'wps-batch'], true)) {
+                $statuses = array_column($responses, 'status');
+                sort($statuses);
+                $this->assertSame([200, $mode === 'wps-proof' ? 409 : 422], $statuses);
+                $batch = $pdo->query('SELECT status, proof_status FROM wps_payroll_batches')->fetch(\PDO::FETCH_ASSOC);
+                $period = $pdo->query('SELECT wps_status FROM payroll_periods')->fetchColumn();
+                if ($mode === 'wps-proof') {
+                    $proof = $pdo->query('SELECT status FROM wps_transfer_proofs')->fetchColumn();
+                    $this->assertContains($proof, ['verified', 'rejected']);
+                    $this->assertSame($proof, $batch['proof_status']);
+                    $action = 'wps_transfer_proof.verified';
+                } else {
+                    $this->assertContains($batch['status'], ['accepted', 'rejected']);
+                    $this->assertSame($batch['status'].'_by_provider', $period);
+                    $action = 'wps_payroll_batch.status_updated';
+                }
+                $audit = $pdo->prepare('SELECT count(*) FROM audit_logs WHERE action = ?');
+                $audit->execute([$action]);
+                $this->assertSame(1, (int) $audit->fetchColumn());
+
+                return;
+            }
             $persisted = ['slips' => $pdo->query('SELECT employee_id, count(*) AS count FROM payslips GROUP BY employee_id')->fetchAll(\PDO::FETCH_ASSOC),
                 'correction_events' => (int) $pdo->query("SELECT count(*) FROM audit_logs WHERE action='attendance_correction.approved'")->fetchColumn(),
                 'phone' => $pdo->query('SELECT phone FROM employees WHERE id=7001')->fetchColumn()];
@@ -123,6 +162,7 @@ class PostgresWorkflowConcurrencyTest extends TestCase
 
     public static function operations(): array
     {
-        return ['COR-008' => ['correction'], 'PAY-026' => ['payroll'], 'INT-006' => ['employee']];
+        return ['COR-008' => ['correction'], 'PAY-026' => ['payroll'], 'INT-006' => ['employee'],
+            'WPS concurrent proof review' => ['wps-proof'], 'WPS concurrent batch status' => ['wps-batch']];
     }
 }

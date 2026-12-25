@@ -7,6 +7,7 @@ use App\Http\Requests\Audit\PlatformAuditLogIndexRequest;
 use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Models\Scopes\OrganizationScope;
+use App\Models\User;
 use App\Services\Audit\AuditReferenceLabels;
 use App\Services\Auth\CompanyAccess;
 use Illuminate\Database\Eloquent\Builder;
@@ -109,7 +110,12 @@ class AuditLogController extends Controller
 
     private function logRow(AuditLog $log, $user, bool $includeSnapshots, bool $platform = false): array
     {
-        $canViewSnapshots = $includeSnapshots && $this->canViewSnapshots($log, $user);
+        $canViewSnapshots = $includeSnapshots && $this->canViewSnapshots($log, $user, $platform);
+        $before = $canViewSnapshots ? $this->employeeSnapshot($log, $log->before_json, $user) : null;
+        $after = $canViewSnapshots ? $this->employeeSnapshot($log, $log->after_json, $user) : null;
+        $redacted = clone $log;
+        $redacted->before_json = $before;
+        $redacted->after_json = $after;
 
         return [
             'id' => $log->id,
@@ -123,25 +129,38 @@ class AuditLogController extends Controller
             'user_agent' => $log->user_agent,
             'created_at' => optional($log->created_at)->toIso8601String(),
             'snapshots_visible' => $canViewSnapshots,
-            'reference_labels' => $canViewSnapshots && ! $platform ? app(AuditReferenceLabels::class)->forLog($log, $user) : [],
-            'employees' => $canViewSnapshots && ! $platform ? $this->employeeContext($log) : [],
-            'before' => $canViewSnapshots ? $this->employeeSnapshot($log, $log->before_json, $user) : null,
-            'after' => $canViewSnapshots ? $this->employeeSnapshot($log, $log->after_json, $user) : null,
+            'reference_labels' => $canViewSnapshots && ! $platform ? app(AuditReferenceLabels::class)->forLog($redacted, $user) : [],
+            'employees' => $canViewSnapshots && ! $platform ? $this->employeeContext($redacted) : [],
+            'before' => $before,
+            'after' => $after,
         ];
     }
 
     private function employeeSnapshot(AuditLog $log, ?array $snapshot, $user): ?array
     {
-        if ($snapshot === null || $log->auditable_type !== Employee::class) {
-            return $snapshot;
+        if ($snapshot === null) {
+            return null;
         }
-        $employee = new Employee([...$snapshot, 'company_id' => $log->company_id]);
-        if (! $this->access->canAccessEmployee($user, $employee, 'employees.view_salary')) {
-            foreach (['basic_salary', 'monthly_salary', 'bank_name', 'bank_iban', 'bank_routing_code', 'wps_person_id'] as $field) {
-                unset($snapshot[$field]);
-            }
+        $hidden = ['password', 'password_hash', 'remember_token', 'bootstrap_payload', 'token', 'access_token', 'refresh_token'];
+        if (! $this->hasSnapshotPermission($log, $user, 'employees.view_salary')) {
+            array_push($hidden, 'basic_salary', 'monthly_salary', 'bank_name', 'bank_iban', 'bank_routing_code', 'wps_person_id');
+        }
+        if (! $this->hasSnapshotPermission($log, $user, 'mohre_establishments.view')) {
+            array_push($hidden, 'labour_card_number', 'labor_card_number', 'work_permit_number', 'person_code', 'emirates_id_number', 'visa_file_number', 'passport_number', 'wps_employee_identifier');
         }
 
+        return $this->redactSnapshot($snapshot, $hidden);
+    }
+
+    private function redactSnapshot(array $snapshot, array $hidden): array
+    {
+        foreach ($snapshot as $field => $value) {
+            if (in_array($field, $hidden, true)) {
+                unset($snapshot[$field]);
+            } elseif (is_array($value)) {
+                $snapshot[$field] = $this->redactSnapshot($value, $hidden);
+            }
+        }
         return $snapshot;
     }
 
@@ -178,33 +197,76 @@ class AuditLogController extends Controller
             ])->all();
     }
 
-    private function canViewSnapshots(AuditLog $log, $user): bool
+    private function canViewSnapshots(AuditLog $log, User $user, bool $platform): bool
     {
+        $module = $this->moduleFromAction($log->action);
+        if (in_array($module, ['subscription_plan', 'company_subscription', 'billing_invoice', 'client', 'wps_provider'], true)) {
+            return $platform && $user->hasRole('super_admin') && $user->hasPermission('audit_logs.view');
+        }
+
+        if ($platform || ! $this->hasSnapshotPermission($log, $user, 'audit_logs.view')) {
+            return false;
+        }
+
         if (str_starts_with($log->action, 'temporary_worker')) {
-            return $user->hasPermission('temporary_workers.view');
+            return $this->hasSnapshotPermission($log, $user, 'temporary_workers.view');
         }
 
         if (str_starts_with($log->action, 'payroll_') || str_starts_with($log->action, 'employee_salary_component.') || str_starts_with($log->action, 'salary_component.')) {
-            return $user->hasPermission('payroll.view');
+            return $this->hasSnapshotPermission($log, $user, 'payroll.view');
         }
 
         if (str_starts_with($log->action, 'employee_termination.')) {
-            return $user->hasPermission('payroll.view') || $user->hasPermission('employees.view_salary');
+            return $this->hasSnapshotPermission($log, $user, 'payroll.view') || $this->hasSnapshotPermission($log, $user, 'employees.view_salary');
         }
 
-        if (str_starts_with($log->action, 'wps_payroll_batch.') || str_starts_with($log->action, 'wps_transfer_proof.') || str_starts_with($log->action, 'wps_setting.')) {
-            return $user->hasPermission('salary_transfers.view');
+        if (in_array($module, ['wps_payroll_batch', 'wps_transfer_proof', 'wps_setting', 'company_wps_setting'], true)) {
+            return $this->hasSnapshotPermission($log, $user, 'salary_transfers.view');
         }
 
         if (str_contains($log->action, 'salary')) {
-            return $user->hasPermission('employees.view_salary');
+            return $this->hasSnapshotPermission($log, $user, 'employees.view_salary');
         }
 
         if (str_starts_with($log->action, 'document.')) {
-            return $user->hasPermission('documents.view');
+            return $this->hasSnapshotPermission($log, $user, 'documents.view');
         }
 
-        return true;
+        if ($module === 'employee_government_profile') {
+            return $this->hasSnapshotPermission($log, $user, 'mohre_establishments.view');
+        }
+
+        // Fail closed for unclassified actions; explicitly allow known non-financial HR/config events.
+        return in_array($module, [
+            'employee', 'employee_contract', 'employee_service_period', 'employee_government_profile',
+            'employee_onboarding', 'onboarding_template', 'onboarding_case', 'onboarding_task',
+            'branch', 'department', 'job_title', 'company', 'company_compliance_settings',
+            'emiratisation_snapshot', 'public_holiday', 'mohre_establishment',
+            'attendance', 'attendance_correction', 'attendance_correction_request',
+            'leave_request', 'leave_balance', 'leave_type', 'leave_policy', 'role', 'user',
+        ], true);
+    }
+
+    private function hasSnapshotPermission(AuditLog $log, User $user, string $permission): bool
+    {
+        if ($user->roles->contains(fn ($role) => $role->permissions->contains('slug', $permission)
+            && (($role->slug === 'super_admin' && $role->pivot->scope === 'global')
+                || ($role->pivot->scope === 'company' && (int) $role->pivot->company_id === (int) $log->company_id)))) {
+            return true;
+        }
+
+        $ids = collect([$log->auditable_type === Employee::class ? $log->auditable_id : null,
+            data_get($log->before_json, 'employee_id'), data_get($log->after_json, 'employee_id')])
+            ->filter(fn ($id) => (is_string($id) || is_int($id)) && filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false)
+            ->map(fn ($id) => (int) $id)->unique();
+        if ($ids->isEmpty()) {
+            return false;
+        }
+
+        $employees = Employee::withTrashed()->where('company_id', $log->company_id)->whereIn('id', $ids)->get();
+
+        return $employees->count() === $ids->count()
+            && $employees->every(fn (Employee $employee) => $this->access->canAccessEmployee($user, $employee, $permission));
     }
 
     private function moduleFromAction(string $action): string

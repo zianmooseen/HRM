@@ -13,6 +13,7 @@ test('HRM-002 descendants are excluded and direct cyclic assignments are rejecte
   expect((await assign(b, a.id)).status()).toBe(200); expect((await assign(c, b.id)).status()).toBe(200);
   await page.goto('/employees/' + a.id + '/edit');
   const manager = page.getByRole('combobox', { name: 'Manager', exact: true }); await expect(manager).toBeVisible();
+  await page.getByRole('searchbox', { name: 'Search managers' }).fill('Hierarchy');
   await expect(manager.locator('option[value="' + d.id + '"]')).toHaveCount(1);
   await expect(manager.locator('option[value="' + b.id + '"]')).toHaveCount(0);
   await expect(manager.locator('option[value="' + c.id + '"]')).toHaveCount(0);

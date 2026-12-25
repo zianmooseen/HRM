@@ -147,7 +147,7 @@
           </label>
           <label v-if="employee && auth.canManageCompensation(employee)">
             Basic salary
-            <input v-model.number="rehireForm.basic_salary" type="number" min="0">
+            <input v-model.number="rehireForm.basic_salary" type="number" min="0" step="0.01" max="9999999999.99">
           </label>
           <label class="full">
             Rehire reason
@@ -221,7 +221,7 @@
           </label>
           <label>
             Basic salary override
-            <input v-model.number="terminationForm.basic_salary" type="number" min="0">
+            <input v-model.number="terminationForm.basic_salary" type="number" min="0" step="0.01" max="9999999999.99">
           </label>
           <label>
             Unpaid leave days

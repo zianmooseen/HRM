@@ -140,6 +140,10 @@
         <FormFieldError :id="fieldErrorId('job_title_id')" :messages="fieldErrors.job_title_id" />
       </label>
       <label>
+        Search managers
+        <input v-model="managerSearch" type="search" maxlength="120">
+      </label>
+      <label>
         Manager
         <select v-bind="fieldAttributes('manager_employee_id')" v-model="form.manager_employee_id">
           <option :value="null">No manager</option>
@@ -149,6 +153,9 @@
         </select>
         <FormFieldError :id="fieldErrorId('manager_employee_id')" :messages="fieldErrors.manager_employee_id" />
       </label>
+      <p v-if="managerLoading" role="status">Loading managers…</p>
+      <p v-else-if="managerError" class="error" role="status">{{ managerError }}</p>
+      <p v-else-if="!managerCandidates.length && managerSearch" role="status">No managers found.</p>
       <label>
         Status
         <select v-bind="fieldAttributes('status')" v-model="form.status">
@@ -160,12 +167,12 @@
       </label>
       <label v-if="auth.canManageCompensation(form)">
         Basic salary
-        <input v-bind="fieldAttributes('basic_salary')" v-model.number="form.basic_salary" type="number" min="0">
+        <input v-bind="fieldAttributes('basic_salary')" v-model.number="form.basic_salary" type="number" min="0" step="0.01" max="9999999999.99">
         <FormFieldError :id="fieldErrorId('basic_salary')" :messages="fieldErrors.basic_salary" />
       </label>
       <label v-if="auth.canManageCompensation(form)">
         Monthly package estimate
-        <input v-bind="fieldAttributes('monthly_salary')" v-model.number="form.monthly_salary" type="number" min="0">
+        <input v-bind="fieldAttributes('monthly_salary')" v-model.number="form.monthly_salary" type="number" min="0" step="0.01" max="9999999999.99">
         <FormFieldError :id="fieldErrorId('monthly_salary')" :messages="fieldErrors.monthly_salary" />
       </label>
       <label>
@@ -207,7 +214,6 @@
 </template>
 
 <script setup lang="ts">
-import { validReportingCandidates, type ReportingCandidate } from '~/utils/reporting-hierarchy'
 definePageMeta({ middleware: ['auth'] })
 
 const api = useApiClient()
@@ -220,8 +226,6 @@ const { fieldErrors, fieldAttributes, fieldErrorId, clearFieldErrors, showFieldE
 const branches = ref<Array<{ id: number, name: string }>>([])
 const departments = ref<Array<{ id: number, name: string }>>([])
 const jobTitles = ref<Array<{ id: number, title: string }>>([])
-const managers = ref<ReportingCandidate[]>([])
-const managerCandidates = computed(() => validReportingCandidates(managers.value))
 const form = reactive({
   employee_code: '',
   first_name: '',
@@ -257,6 +261,8 @@ const form = reactive({
   wps_person_id: '',
 })
 
+const { search: managerSearch, options: managerCandidates, loading: managerLoading, error: managerError } = useManagerOptions(() => form.manager_employee_id)
+
 function cancel() {
   if (!saving.value) return router.push('/employees')
 }
@@ -266,16 +272,14 @@ function normalizeIban() {
 }
 
 onMounted(async () => {
-  const [branchResponse, departmentResponse, jobTitleResponse, employeeResponse] = await Promise.all([
+  const [branchResponse, departmentResponse, jobTitleResponse] = await Promise.all([
     api.get<{ branches: Array<{ id: number, name: string }> }>('/branches'),
     api.get<{ departments: Array<{ id: number, name: string }> }>('/departments'),
     api.get<{ job_titles: Array<{ id: number, title: string }> }>('/job-titles'),
-    api.get<{ employees: ReportingCandidate[] }>('/employees'),
   ])
   branches.value = branchResponse.data.branches
   departments.value = departmentResponse.data.departments
   jobTitles.value = jobTitleResponse.data.job_titles
-  managers.value = employeeResponse.data.employees
 })
 
 async function submit() {

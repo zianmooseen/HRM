@@ -59,7 +59,7 @@
           </label>
           <label>
             Amount
-            <input v-model.number="assignmentForm.amount" type="number" min="0" required>
+            <input v-model.number="assignmentForm.amount" type="number" min="0" step="0.01" max="9999999999.99" required>
           </label>
           <label>
             Effective from

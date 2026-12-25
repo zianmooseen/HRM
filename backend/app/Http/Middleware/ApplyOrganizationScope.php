@@ -28,7 +28,7 @@ class ApplyOrganizationScope
         $branchId = isset($data['scope_branch_id']) ? (int) $data['scope_branch_id'] : null;
         if (! app(\App\Services\Tenancy\TenantDatabaseManager::class)->current()
             && ! \App\Services\Tenancy\SchemaLayout::legacyTestSchema()
-            && $request->is('api/companies', 'api/billing/current')) {
+            && $request->is('api/companies', 'api/billing/current', 'api/billing/invoices/*/download')) {
             $branchId = null; // Directory and billing reads are company-wide.
         }
 

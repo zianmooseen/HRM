@@ -91,7 +91,10 @@ class AuditReferenceLabels
             if ($class === Models\Document::class && ! $user->hasPermission('documents.view')) {
                 continue;
             }
-            if (in_array($class, [Models\SalaryComponent::class, Models\PayrollPeriod::class, Models\WpsPayrollBatch::class], true) && ! $user->hasPermission('payroll.view')) {
+            if (in_array($class, [Models\SalaryComponent::class, Models\PayrollPeriod::class], true) && ! $user->hasPermission('payroll.view')) {
+                continue;
+            }
+            if ($class === Models\WpsPayrollBatch::class && ! $user->hasPermission('salary_transfers.view') && ! $user->hasPermission('payroll.view')) {
                 continue;
             }
             $model = new $class;

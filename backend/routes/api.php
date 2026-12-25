@@ -100,10 +100,12 @@ Route::middleware(['auth:sanctum', EnterClientForSupport::class, ApplyOrganizati
     Route::get('/company', [CompanyController::class, 'current']);
     Route::put('/company', [CompanyController::class, 'update']);
     Route::get('/billing/current', [CompanyBillingController::class, 'current']);
+    Route::get('/billing/invoices/{invoice}/download', [CompanyBillingController::class, 'downloadInvoice'])->whereNumber('invoice');
 
     Route::apiResource('branches', BranchController::class)->except(['show']);
     Route::apiResource('departments', DepartmentController::class)->except(['show']);
     Route::apiResource('job-titles', JobTitleController::class)->except(['show']);
+    Route::get('/employees/lookup', [EmployeeController::class, 'lookup']);
     Route::apiResource('employees', EmployeeController::class);
     Route::post('/employees/{employee}/account', [EmployeeAccountController::class, 'store']);
     Route::get('/employees/{employee}/government-profile', [EmployeeGovernmentProfileController::class, 'show']);

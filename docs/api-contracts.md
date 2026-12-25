@@ -263,12 +263,15 @@ Mark invoice paid request:
 Rules:
 
 - `GET /api/billing/current` returns the authenticated user's current company subscription and latest invoices when the user has `companies.view`.
+- `GET /api/billing/invoices/{invoice}/download` returns a private printable HTML invoice for the active company. It includes stored currency and amounts, and the linked subscription period when recorded. A foreign invoice returns 404.
 - Subscription assignment closes any existing active or trialing subscription before creating the new company subscription.
 - Invoice creation requires the selected subscription to belong to the target company.
 - Marking an invoice paid stores `paid_at`, status, and payment reference.
 - Subscription assignment, invoice creation, and payment recording create audit logs.
 
 ## Employee Management
+
+The employee directory requests stable server pagination with `page` and `per_page` and receives `data.meta`. `per_page` is bounded to 1–200. Directory search and branch, department and status filters run before pagination. Existing requests without pagination parameters and the legacy WPS readiness filter retain their collection response. `GET /api/employees/lookup?search=...&manager_for=...` returns up to 40 scoped employee options with ID, display name and employee code. With `manager_for`, the options exclude the employee and their reports at every depth. Saving still performs the authoritative hierarchy and version checks.
 
 Implemented endpoints:
 
@@ -651,6 +654,8 @@ Rules:
 ## Payroll Foundation
 
 Payroll generation uses the employee's recorded basic salary when present, including an explicit zero. An active earning with component code `BASIC` is a legacy base-pay source when the profile basic salary is null. Payroll still applies eligible allowances and deductions. The monthly package estimate does not replace generated earnings. After correcting the salary setup, rerun an unlocked draft or processed period to replace its draft payslips. Review any already approved or paid periods through the payroll correction process.
+
+Recurring components use the inclusive intersection of the payroll period, employment window and the assignment's effective dates. Payroll values a complete calendar month at one monthly amount. For a partial month, divide payable days by the configured divisor and cap the fraction at one. The calculator adds the exact fractions for the assignment before rounding the item to cents, half up. Gross pay and deductions sum those rounded items. Nonrecurring earnings retain their existing effective-date rule.
 
 Implemented endpoints:
 

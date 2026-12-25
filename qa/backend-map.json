@@ -1,4 +1,6 @@
 {
+  "PlatformBillingTest::test_subscription_invoice_download_is_private_and_prints_recorded_currency_amount_and_period": ["SUB-017"],
+  "ClientTenancyTest::test_central_invoice_download_is_company_scoped_for_separate_client_database_sessions": ["SUB-017"],
   "QaIndependentCalculationTest::test_po_l_003_annual_leave_after_one_year": [
     "POL-003"
   ],

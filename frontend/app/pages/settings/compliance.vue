@@ -90,11 +90,11 @@
         </label>
         <label>
           Basic salary override
-          <input v-model.number="form.basic_salary" type="number" min="0">
+          <input v-model.number="form.basic_salary" type="number" min="0" step="0.01" max="9999999999.99">
         </label>
         <label>
           Unpaid leave days
-          <input v-model.number="form.unpaid_leave_days" type="number" min="0">
+          <input v-model.number="form.unpaid_leave_days" type="number" min="0" step="0.5">
         </label>
         <p v-if="error" class="error">{{ error }}</p>
         <button type="submit" :disabled="calculating">{{ calculating ? 'Calculating...' : 'Calculate gratuity' }}</button>

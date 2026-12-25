@@ -19,7 +19,7 @@ class EnterClientForSupport
             return $next($request);
         }
         // Platform endpoints may use the directory and billing tables without entering HR storage.
-        if ($request->is('api/companies', 'api/billing/current')) {
+        if ($request->is('api/companies', 'api/billing/current', 'api/billing/invoices/*/download')) {
             return $next($request);
         }
         abort_unless($request->user()->hasRole('super_admin'), 403, 'Sign in with your client code to access HR records.');

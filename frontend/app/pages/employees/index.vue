@@ -4,16 +4,22 @@
       <h1>Employees</h1>
       <NuxtLink to="/employees/create">Create employee</NuxtLink>
     </header>
-    <label class="filter-control">
-      WPS readiness
-      <select v-model="wpsStatus" @change="loadEmployees">
-        <option value="">All employees</option>
-        <option value="ready">Ready for WPS</option>
-        <option value="missing_details">Missing WPS details</option>
-        <option value="invalid_iban">Invalid UAE IBAN</option>
-        <option value="missing_work_permit">Missing work permit</option>
-      </select>
-    </label>
+    <div class="filters-bar">
+      <label class="filter-control">
+        Search
+        <input v-model="search" type="search" placeholder="Code, name, or email" @input="onSearchInput">
+      </label>
+      <label class="filter-control">
+        WPS readiness
+        <select v-model="wpsStatus" @change="resetAndLoad">
+          <option value="">All employees</option>
+          <option value="ready">Ready for WPS</option>
+          <option value="missing_details">Missing WPS details</option>
+          <option value="invalid_iban">Invalid UAE IBAN</option>
+          <option value="missing_work_permit">Missing work permit</option>
+        </select>
+      </label>
+    </div>
     <p v-if="loading">Loading employees...</p>
     <p v-else-if="error" class="error">{{ error }}</p>
     <table v-else>
@@ -62,11 +68,23 @@
         </tr>
       </tbody>
     </table>
+    <nav v-if="!loading && !error && meta && meta.last_page > 1" class="pagination" aria-label="Employees pagination">
+      <button type="button" :disabled="page <= 1" @click="goToPage(page - 1)">Previous</button>
+      <span>Page {{ meta.current_page }} of {{ meta.last_page }} ({{ meta.total }} employees)</span>
+      <button type="button" :disabled="page >= meta.last_page" @click="goToPage(page + 1)">Next</button>
+    </nav>
   </section>
 </template>
 
 <script setup lang="ts">
 definePageMeta({ middleware: ['auth'] })
+
+interface PaginationMeta {
+  current_page: number
+  per_page: number
+  total: number
+  last_page: number
+}
 
 interface EmployeeRow {
   id: number
@@ -82,9 +100,14 @@ interface EmployeeRow {
 
 const api = useApiClient()
 const employees = ref<EmployeeRow[]>([])
+const meta = ref<PaginationMeta | null>(null)
+const page = ref(1)
+const perPage = 50
+const search = ref('')
 const loading = ref(true)
 const error = ref('')
 const wpsStatus = ref('')
+let searchTimer: ReturnType<typeof setTimeout> | null = null
 const statusOptions = [
   { label: 'Draft', value: 'draft' },
   { label: 'Onboarding', value: 'onboarding' },
@@ -107,15 +130,41 @@ const { filters: columnFilters, filteredRows: filteredEmployees } = useTableColu
 )
 
 onMounted(loadEmployees)
+onBeforeUnmount(() => {
+  if (searchTimer) clearTimeout(searchTimer)
+})
+
+function onSearchInput() {
+  if (searchTimer) clearTimeout(searchTimer)
+  searchTimer = setTimeout(resetAndLoad, 250)
+}
+
+function resetAndLoad() {
+  page.value = 1
+  return loadEmployees()
+}
+
+function goToPage(nextPage: number) {
+  page.value = nextPage
+  return loadEmployees()
+}
 
 async function loadEmployees() {
   loading.value = true
   error.value = ''
 
   try {
-    const query = wpsStatus.value ? `?wps_status=${wpsStatus.value}` : ''
-    const response = await api.get<{ employees: EmployeeRow[] }>(`/employees${query}`)
+    const params = new URLSearchParams()
+    if (wpsStatus.value) {
+      params.set('wps_status', wpsStatus.value)
+    } else {
+      params.set('page', String(page.value))
+      params.set('per_page', String(perPage))
+    }
+    if (search.value.trim()) params.set('search', search.value.trim())
+    const response = await api.get<{ employees: EmployeeRow[], meta?: PaginationMeta }>(`/employees?${params.toString()}`)
     employees.value = response.data.employees
+    meta.value = response.data.meta ?? null
   } catch {
     error.value = 'Unable to load employees.'
   } finally {
@@ -141,10 +190,24 @@ function contractLabel(employee: EmployeeRow) {
 </script>
 
 <style scoped>
+.filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+
 .filter-control {
   display: grid;
   max-width: 320px;
   gap: 6px;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
 }
 
 .status-pill {

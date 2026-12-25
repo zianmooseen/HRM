@@ -5,7 +5,6 @@
     "ADM-007": "No client termination/retention workflow; current client routes create/retry only.",
     "SUB-001 SUB-002 SUB-003 SUB-004 SUB-007 SUB-008 SUB-009 SUB-010 SUB-011 SUB-012 SUB-013 SUB-014 SUB-015 SUB-016": "Only manual subscription/invoice ledger endpoints exist. No purchase, renewal, payment connector, signed webhook, proration, refund or cancellation engine.",
     "SUB-006": "No subscription entitlement enforcement middleware: authentication/tenant status checks do not enforce subscription expiry.",
-    "SUB-017": "No invoice download route; ledger list is not an invoice document.",
     "RBAC-001 RBAC-002 RBAC-003 RBAC-010 RBAC-011": "Role tables and server permission checks exist, but no role-management API/UI or last-admin workflow is exposed.",
     "EMP-012 EMP-013 EMP-014": "No employee bulk import/export endpoints or UI.",
     "EMP-008": "Salary can be overwritten and audited; effective-dated basic-salary history is not implemented.",

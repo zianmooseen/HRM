@@ -4,17 +4,23 @@
     <section class="billing-panel">
       <h2>Billing</h2>
       <p v-if="billingLoading">Loading billing status...</p>
-      <template v-else-if="billing?.company_subscription">
-        <p><strong>{{ billing.company_subscription.plan?.name || 'Current plan' }}</strong></p>
-        <p class="muted">
-          {{ label(billing.company_subscription.status) }}
-          <span v-if="billing.company_subscription.current_period_ends_on">
-            until {{ billing.company_subscription.current_period_ends_on }}
-          </span>
-        </p>
-        <p class="muted">{{ billing.billing_invoices.length }} recent invoice{{ billing.billing_invoices.length === 1 ? '' : 's' }}</p>
+      <template v-else-if="billing">
+        <template v-if="billing.company_subscription">
+          <p><strong>{{ billing.company_subscription.plan?.name || 'Current plan' }}</strong></p>
+          <p class="muted">
+            {{ label(billing.company_subscription.status) }}
+            <span v-if="billing.company_subscription.current_period_ends_on">
+              until {{ billing.company_subscription.current_period_ends_on }}
+            </span>
+          </p>
+        </template>
+        <p v-else class="muted">No subscription assigned yet.</p>
+        <ul v-if="billing.billing_invoices.length" class="invoice-list">
+          <li v-for="invoice in billing.billing_invoices" :key="invoice.id">
+            <a :href="api.url(`/billing/invoices/${invoice.id}/download`)" download>Download invoice {{ invoice.invoice_number }}</a>
+          </li>
+        </ul>
       </template>
-      <p v-else class="muted">No subscription assigned yet.</p>
     </section>
     <p v-if="loading">Loading company...</p>
     <ActionFormPanel v-else v-model:open="forms.company" action-label="Edit company" :busy="saving" @create="resetCompany" @cancel="resetCompany">
@@ -105,6 +111,15 @@
 <script setup lang="ts">
 definePageMeta({ middleware: ['auth'] })
 
+interface BillingSummary {
+  company_subscription: {
+    plan?: { name: string } | null
+    status: string
+    current_period_ends_on: string | null
+  } | null
+  billing_invoices: { id: number, invoice_number: string }[]
+}
+
 const api = useApiClient()
 const auth = useAuthStore()
 const scope = useOrganizationScopeStore()
@@ -115,14 +130,14 @@ const saved = ref(false)
 const error = ref('')
 const form = reactive<any>({})
 const savedCompany = ref<Record<string, any>>({})
-const billing = ref<any | null>(null)
+const billing = ref<BillingSummary | null>(null)
 const billingLoading = ref(true)
 
 onMounted(async () => {
   try {
     const [companyResponse, billingResponse] = await Promise.all([
       api.get<{ company: any }>('/company'),
-      api.get<{ company_subscription: any, billing_invoices: any[] }>('/billing/current'),
+      api.get<BillingSummary>('/billing/current'),
     ])
     Object.assign(form, companyResponse.data.company)
     savedCompany.value = { ...companyResponse.data.company }
@@ -181,6 +196,11 @@ function resetCompany() {
 .billing-panel h2,
 .billing-panel p {
   margin: 0;
+}
+
+.invoice-list {
+  margin: 0;
+  padding-inline-start: 1.25rem;
 }
 
 .muted {

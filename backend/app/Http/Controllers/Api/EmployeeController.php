@@ -35,9 +35,11 @@ class EmployeeController extends Controller
     {
         $company = $this->company($request, 'employees.view');
 
-        $employees = $company->employees()
+        $query = Employee::query()->where('company_id', $company->id)
             ->with(['branch', 'department', 'jobTitle', 'manager', 'governmentProfile'])
             ->when($request->query('status'), fn ($query, $status) => $query->where('status', $status))
+            ->when($request->query('branch_id'), fn ($query, $branchId) => $query->where('branch_id', (int) $branchId))
+            ->when($request->query('department_id'), fn ($query, $departmentId) => $query->where('department_id', (int) $departmentId))
             ->when($request->query('contract_expiring_days'), function ($query, $days): void {
                 // Feature flow step 1: contract expiry filters power dashboard reminders without client-side date guessing.
                 $today = CarbonImmutable::today();
@@ -46,16 +48,28 @@ class EmployeeController extends Controller
                     ->whereNotNull('contract_end_date')
                     ->whereBetween('contract_end_date', [$today->toDateString(), $today->addDays((int) $days)->toDateString()]);
             })
-            ->when($request->query('search'), function ($query, $search): void {
-                $query->where(function ($inner) use ($search): void {
-                    $inner
-                        ->where('employee_code', 'like', "%{$search}%")
-                        ->orWhere('display_name', 'like', "%{$search}%")
-                        ->orWhere('work_email', 'like', "%{$search}%");
-                });
-            })
-            ->orderBy('display_name')
-            ->get();
+            ->when($request->query('search'), fn ($query, $search) => $this->filterDirectorySearch($query, (string) $search));
+
+        $this->access->scopeEmployees($query, $request->user(), 'employees.view');
+        $query->orderBy('display_name')->orderBy('id');
+
+        $shouldPaginate = ($request->query->has('page') || $request->query->has('per_page')) && ! $request->query('wps_status');
+        if ($shouldPaginate) {
+            $perPage = min(max((int) $request->query('per_page', 25), 1), 200);
+            $paginator = $query->paginate($perPage);
+
+            return $this->success('Employees retrieved.', [
+                'employees' => EmployeeResource::collection($paginator->getCollection()),
+                'meta' => [
+                    'current_page' => $paginator->currentPage(),
+                    'per_page' => $paginator->perPage(),
+                    'total' => $paginator->total(),
+                    'last_page' => $paginator->lastPage(),
+                ],
+            ]);
+        }
+
+        $employees = $query->get();
 
         if ($request->query('wps_status')) {
             $employees = $employees
@@ -74,8 +88,47 @@ class EmployeeController extends Controller
         }
 
         return $this->success('Employees retrieved.', [
-            'employees' => EmployeeResource::collection($employees->filter(fn ($employee) => $this->access->canAccessEmployee($request->user(), $employee, 'employees.view'))->values()),
+            'employees' => EmployeeResource::collection($employees),
         ]);
+    }
+
+    public function lookup(Request $request): JsonResponse
+    {
+        $company = $this->company($request, 'employees.view');
+        $input = $request->validate(['search' => ['nullable', 'string', 'max:120'], 'manager_for' => ['nullable', 'integer', 'min:1']]);
+        $query = Employee::query()->where('company_id', $company->id);
+        $this->access->scopeEmployees($query, $request->user(), 'employees.view');
+
+        if (isset($input['manager_for'])) {
+            $subject = (clone $query)->findOrFail($input['manager_for']);
+            // UNION visits each ID once, including in a damaged reporting graph.
+            $query->whereRaw('employees.id not in (
+                with recursive reports(id) as (
+                    select id from employees where company_id = ? and id = ?
+                    union
+                    select employees.id from employees join reports on employees.manager_employee_id = reports.id
+                    where employees.company_id = ?
+                ) select id from reports
+            )', [$company->id, $subject->id, $company->id]);
+        }
+
+        if (isset($input['search']) && trim($input['search']) !== '') {
+            $this->filterDirectorySearch($query, trim($input['search']));
+        }
+
+        return $this->success('Employee options retrieved.', [
+            'employees' => $query->orderBy('display_name')->orderBy('id')->limit(40)
+                ->get(['id', 'display_name', 'employee_code']),
+        ]);
+    }
+
+    private function filterDirectorySearch(\Illuminate\Database\Eloquent\Builder $query, string $search): void
+    {
+        $pattern = '%'.strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
+        $query->where(fn ($inner) => $inner
+            ->whereRaw("employee_code LIKE ? ESCAPE '!'", [$pattern])
+            ->orWhereRaw("display_name LIKE ? ESCAPE '!'", [$pattern])
+            ->orWhereRaw("work_email LIKE ? ESCAPE '!'", [$pattern]));
     }
 
     public function store(StoreEmployeeRequest $request): JsonResponse

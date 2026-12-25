@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\BillingInvoice;
 use App\Models\Branch;
 use App\Models\CompanySubscription;
 use App\Models\PlatformClient;
@@ -288,6 +289,27 @@ class ClientTenancyTest extends TestCase
         $this->withHeader('Origin', 'http://localhost:3000')->postJson('/api/login', $this->login('alpha'))->assertOk();
         $this->getJson('/api/billing/current')->assertOk()->assertJsonPath('data.company_subscription.plan.code', 'growth');
         $this->getJson('/api/organization-scope')->assertOk()->assertJsonCount(1, 'data.companies')->assertJsonPath('data.companies.0.id', $alpha->company_id);
+    }
+
+    public function test_central_invoice_download_is_company_scoped_for_separate_client_database_sessions(): void
+    {
+        $alpha = $this->client('alpha');
+        $beta = $this->client('beta');
+        $invoice = BillingInvoice::create([
+            'company_id' => $alpha->company_id, 'invoice_number' => 'ALPHA-QA-INVOICE',
+            'issue_date' => '2026-06-01', 'due_date' => '2026-06-25', 'subtotal' => '299.25', 'total_amount' => '299.25',
+        ]);
+        $url = '/api/billing/invoices/'.$invoice->id.'/download';
+        Sanctum::actingAs($this->platformAdmin);
+        $this->get($url.'?scope_company_id='.$alpha->company_id.'&scope_branch_id=99999')->assertDownload();
+        $this->getJson($url.'?scope_company_id='.$beta->company_id)->assertNotFound();
+
+        Auth::forgetGuards();
+        $this->withHeader('Origin', 'http://localhost:3000')->postJson('/api/login', $this->login('beta'))->assertOk();
+        $this->getJson($url)->assertNotFound();
+        $this->getJson($url.'?scope_company_id='.$alpha->company_id)->assertForbidden();
+        $this->assertSame($this->centralConnection, DB::getDefaultConnection());
+        $this->assertNull(app(TenantDatabaseManager::class)->current());
     }
 
     public function test_restoring_one_client_leaves_another_unchanged_and_revokes_old_sessions(): void

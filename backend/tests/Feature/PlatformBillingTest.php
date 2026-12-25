@@ -160,6 +160,37 @@ class PlatformBillingTest extends TestCase
         $this->assertSame(2, AuditLog::query()->where('action', 'company_subscription.superseded')->count());
     }
 
+    public function test_operator_can_record_a_yearly_replacement_without_rewriting_monthly_invoice_history(): void
+    {
+        [$company, $monthlyPlan] = $this->platformBillingFixture();
+        $monthly = $this->subscription($company, $monthlyPlan, 'active');
+        $monthly->update(['current_period_starts_on' => '2026-06-01', 'current_period_ends_on' => '2026-06-30']);
+        $priorInvoice = $this->invoice($company);
+        $priorInvoice->update(['company_subscription_id' => $monthly->id]);
+        $yearlyPlan = SubscriptionPlan::query()->create([
+            'name' => 'Growth yearly', 'code' => 'growth-yearly', 'billing_cycle' => 'yearly', 'price' => '4990.00',
+            'status' => 'active',
+        ]);
+
+        $replacementId = $this->postJson("/api/platform/billing/companies/{$company->id}/subscription", [
+            'subscription_plan_id' => $yearlyPlan->id, 'status' => 'active', 'starts_on' => '2026-07-01',
+            'current_period_starts_on' => '2026-07-01', 'current_period_ends_on' => '2027-06-30',
+        ])->assertCreated()
+            ->assertJsonPath('data.company_subscription.plan.billing_cycle', 'yearly')
+            ->assertJsonPath('data.company_subscription.current_period_ends_on', '2027-06-30')
+            ->json('data.company_subscription.id');
+
+        $this->postJson("/api/platform/billing/companies/{$company->id}/invoices", [
+            'company_subscription_id' => $replacementId, 'invoice_number' => 'SYNTHETIC-YEARLY',
+            'issue_date' => '2026-07-01', 'due_date' => '2026-07-15', 'subtotal' => '4990.00',
+            'total_amount' => '4990.00', 'currency' => 'AED', 'status' => 'open',
+        ])->assertCreated()->assertJsonPath('data.billing_invoice.total_amount', '4990.00');
+
+        $this->assertSame('cancelled', $monthly->fresh()->status);
+        $this->assertSame($monthly->id, $priorInvoice->fresh()->company_subscription_id);
+        $this->assertSame('499.00', $priorInvoice->fresh()->total_amount);
+    }
+
     public function test_repeated_invoice_payment_preserves_original_reference_timestamp_and_audit(): void
     {
         [$company] = $this->platformBillingFixture();

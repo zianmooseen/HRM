@@ -4,9 +4,8 @@ from __future__ import annotations
 import base64
 import json
 import os
-import platform
 from pathlib import Path
-import re
+import shlex
 import shutil
 import socket
 import signal
@@ -29,6 +28,10 @@ def database_environment(database):
 
 
 class TenancyRuntime:
+    front_controller = ROOT / 'automation/tenancy_front_controller.php'
+    upload_limit = '2m'
+    serve_nuxt_assets = False
+
     def __init__(self, run_id, state, port=18085):
         self.state, self.port = Path(state), port
         self.state.mkdir(mode=0o700, parents=True, exist_ok=False)
@@ -36,12 +39,10 @@ class TenancyRuntime:
             (self.state / 'storage' / name).mkdir(parents=True)
         (self.state / 'barriers').mkdir()
         self.database = 'hrm_ten001_' + run_id
-        self.container = 'hrm-ten001-nginx-' + run_id
         self.url = f'http://localhost:{port}'
         self.fpm_port = int(os.environ.get('HRM_QA_FPM_PORT', port + 1000))
         self.frontend_port = int(os.environ.get('HRM_QA_NUXT_PORT', port + 1))
         self.processes, self.handles = [], []
-        self.container_started = False
         self.env = dict(os.environ, APP_ENV='local', APP_DEBUG='false', APP_NAME='TEN001 Synthetic QA',
             APP_KEY='base64:' + base64.b64encode(os.urandom(32)).decode(),
             **database_environment(self.database), BCRYPT_ROUNDS='4',
@@ -77,6 +78,15 @@ class TenancyRuntime:
         return process
 
     def start(self):
+        self.nginx = os.environ.get('HRM_QA_NGINX') or shutil.which('nginx')
+        if not self.nginx:
+            raise RuntimeError('Native Nginx is required for the loopback-only QA runtime.')
+        nginx_build = subprocess.run([self.nginx, '-V'], capture_output=True, text=True, check=True, timeout=10).stderr
+        configure = nginx_build.partition('configure arguments:')[2]
+        conf_path = next((arg.split('=', 1)[1] for arg in shlex.split(configure) if arg.startswith('--conf-path=')), '')
+        parameters = Path(conf_path).with_name('fastcgi_params') if conf_path else Path('/usr/local/nginx/conf/fastcgi_params')
+        if not parameters.is_file():
+            raise RuntimeError('The native Nginx installation lacks its packaged fastcgi_params file.')
         for port in (self.port, self.fpm_port, self.frontend_port):
             with socket.socket() as probe:
                 probe.bind(('127.0.0.1', port))
@@ -117,30 +127,46 @@ php_admin_value[error_log] = {self.state}/php-error.log
             subprocess.run(['node', '--input-type=module', '-e', build], cwd=ROOT / 'frontend',
                 env=self.env, stdout=log, stderr=subprocess.STDOUT, timeout=240, check=True)
         self.spawn(['node', str(self.state / 'output/server/index.mjs')], 'nuxt.log', ROOT / 'frontend')
-        linux = platform.system() == 'Linux'
-        upstream_host = '127.0.0.1' if linux else 'host.docker.internal'
-        listen = f'127.0.0.1:{self.port}' if linux else '8080'
-        network = ['--network', 'host'] if linux else ['-p', f'127.0.0.1:{self.port}:8080']
-        (self.state / 'nginx.conf').write_text(f'''log_format ten001 '$msec $request_method $uri $status $request_time $upstream_response_time $http_x_ten001_barrier $http_x_ten001_company $request_id $upstream_connect_time $upstream_header_time $upstream_status';
+        for name in ('client_body', 'proxy', 'fastcgi', 'uwsgi', 'scgi'):
+            (self.state / name).mkdir()
+        assets = f'''location /_nuxt/ {{
+        root "{self.state}/output/public";
+        try_files $uri =404;
+    }}''' if self.serve_nuxt_assets else ''
+        config = self.state / 'nginx.conf'
+        config.write_text(f'''daemon off;
+worker_processes 1;
+pid "{self.state}/nginx.pid";
+error_log "{self.state}/nginx-error.log";
+events {{ worker_connections 1024; }}
+http {{
+include "{parameters.with_name('mime.types')}";
+client_body_temp_path "{self.state}/client_body";
+proxy_temp_path "{self.state}/proxy";
+fastcgi_temp_path "{self.state}/fastcgi";
+uwsgi_temp_path "{self.state}/uwsgi";
+scgi_temp_path "{self.state}/scgi";
+log_format ten001 '$msec $request_method $uri $status $request_time $upstream_response_time $http_x_ten001_barrier $http_x_ten001_company $request_id $upstream_connect_time $upstream_header_time $upstream_status';
 map $http_upgrade $ten001_connection {{ default upgrade; '' close; }}
 server {{
-    listen {listen};
+    listen 127.0.0.1:{self.port};
     server_name localhost;
-    client_max_body_size 2m;
-    access_log /dev/stdout ten001;
+    client_max_body_size {self.upload_limit};
+    access_log "{self.state}/nginx.log" ten001;
     add_header X-HRM-QA-Request-ID $request_id always;
     location ~ ^/(api/|sanctum/) {{
-        include fastcgi_params;
-        fastcgi_pass {upstream_host}:{self.fpm_port};
+        include "{parameters}";
+        fastcgi_pass 127.0.0.1:{self.fpm_port};
         fastcgi_param HTTP_X_HRM_QA_REQUEST_ID $request_id;
         fastcgi_read_timeout 65s;
-        fastcgi_param SCRIPT_FILENAME {ROOT}/automation/tenancy_front_controller.php;
+        fastcgi_param SCRIPT_FILENAME "{self.front_controller}";
         fastcgi_param SCRIPT_NAME /index.php;
         fastcgi_param SERVER_PORT {self.port};
         fastcgi_param HTTP_PROXY "";
     }}
+    {assets}
     location / {{
-        proxy_pass http://{upstream_host}:{self.frontend_port};
+        proxy_pass http://127.0.0.1:{self.frontend_port};
         proxy_set_header X-HRM-QA-Request-ID $request_id;
         proxy_set_header Host $http_host;
         proxy_set_header X-Forwarded-Proto http;
@@ -150,16 +176,13 @@ server {{
         proxy_read_timeout 90s;
     }}
 }}
+}}
 ''')
-        subprocess.run(['docker', 'run', '-d', '--rm', '--pull=never', '--name', self.container,
-            *network, '--mount',
-            f'type=bind,src={self.state}/nginx.conf,dst=/etc/nginx/conf.d/default.conf,readonly',
-            QA_PROFILE['nginx_image']], check=True, capture_output=True, text=True, timeout=60)
-        self.container_started = True
+        self.spawn([self.nginx, '-c', str(config), '-p', str(self.state)], 'nginx-startup.log', ROOT)
         deadline = time.monotonic() + 180
         while time.monotonic() < deadline:
             if any(process.poll() is not None for process in self.processes):
-                raise RuntimeError('PHP-FPM or Nuxt stopped during startup; inspect isolated runtime logs.')
+                raise RuntimeError('Nginx, PHP-FPM or Nuxt stopped during startup; inspect isolated runtime logs.')
             try:
                 with urlopen(self.url + '/login', timeout=10) as response:
                     ready = response.status == 200
@@ -176,17 +199,13 @@ server {{
         admin = subprocess.run(['docker', 'compose', '-f', str(ROOT / 'docker-compose.testing.yml'), '-p', 'hrm-qa',
             'exec', '-T', 'postgres', 'psql', '-U', QA_PROFILE['postgres_user'], '-d', 'postgres', '-Atc', 'SHOW server_version'],
             check=True, capture_output=True, text=True, timeout=20).stdout.strip()
-        nginx = subprocess.run(['docker', 'exec', self.container, 'nginx', '-v'],
+        nginx = subprocess.run([self.nginx, '-v'],
             check=True, capture_output=True, text=True, timeout=20)
         return {'postgresql': admin, 'nginx': nginx.stderr.strip(), 'fpm_pool_workers': 4,
                 'php': subprocess.check_output(['php', '-r', 'echo PHP_VERSION;'], text=True),
-                'runtime': 'Nginx container -> native PHP-FPM (fpm-fcgi), four static workers; isolated Nuxt production build'}
+                'runtime': 'Native Nginx -> loopback PHP-FPM (fpm-fcgi), four static workers; isolated Nuxt production build'}
 
     def stop(self, cleanup=True):
-        if self.container_started:
-            logs = subprocess.run(['docker', 'logs', self.container], capture_output=True, text=True, timeout=20)
-            (self.state / 'nginx.log').write_text(logs.stdout + logs.stderr)
-            subprocess.run(['docker', 'stop', '-t', '3', self.container], capture_output=True, timeout=20)
         for process in reversed(self.processes):
             if process.poll() is None:
                 os.killpg(process.pid, signal.SIGTERM)

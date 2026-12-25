@@ -6,6 +6,7 @@ use App\Models\CompanySubscription;
 use App\Models\Document;
 use App\Models\Employee;
 use App\Models\LeaveType;
+use App\Models\PayrollPeriod;
 use App\Models\Permission;
 use App\Models\PlatformClient;
 use App\Models\Role;
@@ -77,7 +78,7 @@ if (($argv[1] ?? '') !== 'setup') {
     throw new RuntimeException('Expected setup or cleanup.');
 }
 $fixture = PostgresTenancyFixture::create(getenv('DB_DATABASE'));
-$fixture['version'] = 'qa-2026-12-06-v2';
+$fixture['version'] = 'qa-2026-12-06-v3';
 $fixture['business_now'] = '2026-12-06T12:00:00+04:00';
 $fixture['accounts'] = [];
 $password = Str::random(40);
@@ -121,6 +122,16 @@ foreach ($fixture['companies'] as $alias => &$info) {
         $info['branch_ids'] = Branch::orderBy('id')->pluck('id')->all();
         $foreignBranch = Branch::forceCreate(['id' => $alias === 'A' ? 9101 : 9102, 'company_id' => $info['company_id'], 'name' => 'QA exclusive '.$alias, 'code' => 'QA-'.$alias, 'status' => 'active']);
         $info['foreign_branch_id'] = $foreignBranch->id;
+        if ($alias === 'B') {
+            // Like the foreign employee and branch probes, keep this outside
+            // the normal ID range of records created during either suite.
+            $foreignPayroll = PayrollPeriod::forceCreate([
+                'id' => 9202, 'company_id' => $info['company_id'],
+                'period_start' => '2094-01-01', 'period_end' => '2094-01-31',
+                'pay_date' => '2094-02-01', 'status' => 'draft', 'created_by' => $admin->id,
+            ]);
+            $info['foreign_payroll_period_id'] = $foreignPayroll->id;
+        }
         $info['leave_types'] = LeaveType::pluck('id', 'code')->all();
         $info['documents'] = Document::get(['id', 'employee_id'])->toArray();
         foreach ($fixture['accounts'] as $key => &$account) {

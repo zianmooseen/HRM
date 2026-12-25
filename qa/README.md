@@ -4,13 +4,12 @@ Read `CODEX-QA-PROMPT.md` and the untouched 352-row `scenarios.json` baseline. `
 
 ## Install and run
 
-Requires installed backend/frontend dependencies, Node 22, Python 3.9+, PHP 8.5 with PDO PostgreSQL and native PHP-FPM, and Docker (Docker Desktop on macOS or native Linux Docker). The disposable profile in `qa/runtime.json` defaults to loopback PostgreSQL port 55433 and browser port 18185. Existing application services and `.env` files are not used or reset.
+Requires installed backend/frontend dependencies, Node 22, Python 3.9+, PHP 8.5 with PDO PostgreSQL, native PHP-FPM and native Nginx, and Docker for the dedicated PostgreSQL service. Install Nginx using `brew install nginx` on macOS or `sudo apt-get install nginx` on Debian/Ubuntu. There is no need to start the packaged Nginx service. The disposable profile in `qa/runtime.json` defaults to loopback PostgreSQL port 55433 and browser port 18185. Existing application services and `.env` files are not used or reset.
 
 From repository root:
 
 ```sh
 docker compose -f docker-compose.testing.yml -p hrm-qa up -d --wait postgres
-docker pull nginx:1.28-alpine
 cd qa
 npm ci
 npx playwright install chromium firefox webkit
@@ -31,7 +30,7 @@ python3 timing-summary.py "$qa_evidence/browser-1"
 
 Each invocation provisions its own tenants and records its exit status and source digests in `environment.json`. Keep all three results, including failures, and use the per-stage JSON and JUnit rather than the aggregate dashboard. The `Isolated release QA` workflow can run on GitHub Actions without deploying the candidate.
 
-Set `HRM_QA_PG_PORT` and `HRM_QA_PG_PASSWORD` consistently for the Compose service, browser runner and PHPUnit when overriding the dedicated profile. The host, database names and QA role stay guarded. To change the disposable PostgreSQL password on an existing volume, use a freshly provisioned QA volume or update the QA role on that service. `HRM_QA_HTTP_PORT`, `HRM_QA_NUXT_PORT`, `HRM_QA_FPM_PORT`, `HRM_QA_PHP_FPM` and `HRM_QA_TMPDIR` allow separate runtime ports and paths. On macOS choose a temporary root shared with Docker Desktop. Linux uses the host network and binds Nginx to loopback. The legacy Selenium runner accepts separate staging-only ports and a fresh database name matching `hrm_browser_test_<16 hex characters>` through `HRM_QA_SELENIUM_*` variables.
+Set `HRM_QA_PG_PORT` and `HRM_QA_PG_PASSWORD` consistently for the Compose service, browser runner and PHPUnit when overriding the dedicated profile. The host, database names and QA role stay guarded. To change the disposable PostgreSQL password on an existing volume, use a freshly provisioned QA volume or update the QA role on that service. `HRM_QA_HTTP_PORT`, `HRM_QA_NUXT_PORT`, `HRM_QA_FPM_PORT`, `HRM_QA_PHP_FPM`, `HRM_QA_NGINX` and `HRM_QA_TMPDIR` allow separate runtime ports, executables and paths. On both platforms Nginx, Nuxt and PHP-FPM use direct loopback connections. The legacy Selenium runner accepts separate QA ports and a fresh database name matching `hrm_browser_test_<16 hex characters>` through `HRM_QA_SELENIUM_*` variables.
 
 The runner allocates a unique central PostgreSQL database and two independent tenant databases on the separate QA service. It uses real provisioning, reused demo/dashboard fixtures, distinct company markers, overlapping ID 7001, exclusive foreign IDs, Arabic names, private synthetic document bytes, wage/leave histories, active/trial subscriptions, and platform/admin/HR/payroll/department/branch/custom/employee users. Random per-run passwords, app key, storage and session states live in a private temporary directory. The browser instance uses Nginx → native PHP-FPM and an isolated Nuxt production build, with unchanged routes, authorization, CSRF and rate limits. No live billing/email/cloud API is called. Storage is private local disk and mail an array sink: this is not S3/email/payment integration certification.
 

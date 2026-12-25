@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import statistics
 
-ROUTES = {'/api/login', '/api/organization-scope', '/platform/companies', '/api/employees/7001'}
+ROUTES = {'/api/login', '/api/organization-scope', '/platform/companies', '/api/employees', '/api/employees/7001'}
 
 
 def percentile(values, percentile):

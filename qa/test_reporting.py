@@ -1,5 +1,5 @@
 """Regression tests for truthful aggregation, not for application behavior."""
-import importlib.util,json,pathlib,tempfile,unittest,contextlib,io,csv
+import importlib.util,json,os,pathlib,subprocess,sys,tempfile,unittest,contextlib,io,csv
 SPEC=importlib.util.spec_from_file_location('qa_report',pathlib.Path(__file__).with_name('report.py'))
 report=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(report)
 
@@ -46,5 +46,19 @@ class ReportingContract(unittest.TestCase):
   with contextlib.redirect_stdout(io.StringIO()):report.main()
   result={r['id']:r for r in json.loads((report.OUT/'scenario-results.json').read_text())}
   self.assertEqual('FAIL',result['E2E-001']['status'])
+
+class EvidenceSanitization(unittest.TestCase):
+ def test_request_error_headers_are_removed_from_json_and_text(self):
+  with tempfile.TemporaryDirectory(prefix='hrm-qa-sanitize-') as directory:
+   root=pathlib.Path(directory)
+   message='Call log:\n  - cookie: synthetic-session\n    x-xsrf-token: synthetic-csrf\n  - GET /api/employees/7001'
+   (root/'error.json').write_text(json.dumps({'error':{'message':message}},indent=2))
+   (root/'error.log').write_text(message)
+   subprocess.run([sys.executable,str(pathlib.Path(__file__).with_name('sanitize.py'))],check=True,
+    capture_output=True,text=True,env=dict(os.environ,QA_STATE=str(root/'state'),QA_REPORT_DIR=str(root)))
+   for content in ((root/'error.log').read_text(),json.loads((root/'error.json').read_text())['error']['message']):
+    self.assertNotIn('synthetic-session',content)
+    self.assertNotIn('synthetic-csrf',content)
+    self.assertIn('/api/employees/7001',content)
 
 if __name__=='__main__':unittest.main()

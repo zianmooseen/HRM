@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Own only uniquely allocated synthetic databases and local runtime processes."""
-import argparse, hashlib, json, os, pathlib, platform, shutil, subprocess, sys, tempfile, time, uuid
+import argparse, hashlib, json, os, pathlib, shutil, subprocess, sys, tempfile, time, uuid
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'automation'))
 from hrm_automation.tenancy_runtime import QA_PROFILE, TenancyRuntime
 
 class Runtime(TenancyRuntime):
+    front_controller = ROOT / 'qa/front-controller.php'
+    upload_limit = '25m'
+    serve_nuxt_assets = True
+
     def __init__(self, run_id):
-        # Docker Desktop shares /tmp. The user's macOS-specific TMPDIR may be outside its share list.
-        default_root = '/tmp' if platform.system() == 'Darwin' else tempfile.gettempdir()
-        temporary_root = pathlib.Path(os.environ.get('HRM_QA_TMPDIR', default_root)).resolve()
+        temporary_root = pathlib.Path(os.environ.get('HRM_QA_TMPDIR', tempfile.gettempdir())).resolve()
         super().__init__(run_id, temporary_root / ('hrm-playwright-' + run_id), int(os.environ.get('HRM_QA_HTTP_PORT', QA_PROFILE['browser_port'])))
         self.env.update(QA_BROWSER_RUN='1', APP_DEBUG='false')
         (self.state/'runtime.json').write_text(json.dumps({'base_url': self.url}))
@@ -19,15 +21,6 @@ class Runtime(TenancyRuntime):
     def fixtures(self):
         self.php('setup')
         return json.loads((self.state/'qa-fixture.json').read_text())
-    def start(self):
-        super().start()
-        config = self.state/'nginx.conf'
-        subprocess.run(['docker','cp',str(self.state/'output/public')+'/.',self.container+':/usr/share/nginx/html'],check=True,capture_output=True)
-        text=config.read_text().replace(str(ROOT/'automation/tenancy_front_controller.php'),str(ROOT/'qa/front-controller.php'))
-        text=text.replace('client_max_body_size 2m','client_max_body_size 25m')
-        text=text.replace('    location / {','    location /_nuxt/ { root /usr/share/nginx/html; try_files $uri =404; }\n    location / {')
-        config.write_text(text)
-        subprocess.run(['docker','exec',self.container,'nginx','-s','reload'],check=True,capture_output=True)
 
 def main():
     parser=argparse.ArgumentParser()
@@ -90,7 +83,7 @@ def main():
         except Exception as exc: metadata['cleanup']='BLOCKED: '+type(exc).__name__
         metadata.update(runtime_seconds=round(time.monotonic()-started,3),stages=codes)
         if (runtime.state/'browser-versions.json').exists(): metadata['browser_versions']=json.loads((runtime.state/'browser-versions.json').read_text())
-        for name in ['nginx.log','fpm-access.log','nuxt-timings.jsonl','laravel-timings.jsonl']:
+        for name in ['nginx.log','nginx-error.log','nginx-startup.log','fpm-access.log','nuxt-timings.jsonl','laravel-timings.jsonl']:
             if (runtime.state/name).exists():shutil.copy2(runtime.state/name,folder/name)
         (folder/'environment.json').write_text(json.dumps(metadata,indent=2))
         # Sanitizes browser traces before producing shareable reports.

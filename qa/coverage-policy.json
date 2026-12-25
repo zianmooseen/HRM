@@ -64,8 +64,8 @@
     "WPS-008 WPS-009 WPS-010": "No real provider sandbox or callback adapter. Manual status/proof tests cannot establish actual transfer reconciliation.",
     "INT-008": "No representative prior encrypted backup fixture or restore acceptance criteria supplied.",
     "INT-009": "No representative prior production-version snapshot supplied; clean migrations are covered separately.",
-    "E2E-004": "Complete sick-leave-to-payslip acceptance is blocked by the observed PAY-007 guaranteed-wage calculation mismatch. Partial stored-deduction regressions pass.",
-    "REP-006": "Current-year compliance report acceptance is blocked by observed EMI-013/QA-CALC-003 rule-default defects; no correct statutory target can currently be certified."
+    "E2E-004": "The guaranteed-wage and stored-deduction checks cover separate segments. To verify the full workflow, seed prior approved sick leave and a guaranteed allowance in a synthetic tenant; submit, approve, run payroll, and reconcile the persisted pay tier, deduction and employee payslip against the selected policy version.",
+    "REP-006": "The 2026 threshold and contribution regression checks the rule response. To verify report acceptance, use a synthetic employer and a reporting period with a confirmed applicable rule. Compare the visible report and exported workforce totals and contribution exposure to a hand-calculated fixture."
   },
   "NOT_APPLICABLE": {
     "TEN-012 INT-002": "No tenant-aware queue job implementations exist in this checkout; PHP-FPM and same-process cleanup are covered separately.",

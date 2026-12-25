@@ -15,3 +15,14 @@ P95 uses the nearest-rank method and is the maximum in these small samples. Lara
 Run `python3 qa/timing-summary.py <evidence-dir>` against a fresh `qa/run.py --evidence-dir` invocation. The Nginx access log appends the generated request ID, upstream connection time, upstream header time and upstream status. FPM access entries associate the same ID with a worker PID and request duration. Nuxt and Laravel record arrival and completion with that ID. Laravel records framework boot, tenant entry and restoration, and PostgreSQL query count and duration. No SQL text, credentials, cookies, authorization headers or request bodies are written by the timing hooks.
 
 The previous full run showed TEN-003 stall after login on `/api/organization-scope`, with Nginx 499 and 13.951 seconds upstream. E2E-001 stopped at `/platform/companies`, with Nginx 499 and 43.560 seconds upstream. Those historical logs cannot attribute either wait to a component. The instrumented focused probe did not reproduce either stall. On recurrence, compare the last arrival/completion marker and the upstream connection/header timestamps for the same request ID before attributing the delay or changing application behavior.
+
+### Instrumented macOS Docker Desktop comparison
+
+The first full instrumented run reproduced the connection failure on two different employee calls. Nginx logged HTTP 499 after the browser's existing 15-second request deadline. Both requests show an absent upstream connection time, absent upstream header time, and no corresponding PHP-FPM or Laravel timing entry. The Nginx worker selected the upstream but did not complete the connection before the browser disconnected. Laravel tenant resolution and PostgreSQL never handled those requests.
+
+| Request | Request ID | Nginx elapsed | Upstream connect / header | PHP-FPM / Laravel entry |
+| --- | --- | ---: | --- | --- |
+| `GET /api/employees/7001` | `8ddcc2cd1ead60e5c00835826f6609ca` | 14.997 s | none / none | none / none |
+| `POST /api/employees` | `2c87254d762349d053c285f22d0eceeb` | 14.996 s | none / none | none / none |
+
+The affected path in that run was containerized Nginx to host PHP-FPM through `host.docker.internal`. The direct-loopback candidate removes that forwarding hop from both PHP-FPM and Nuxt connections. The trace establishes where these two stalls occurred. The older failures lack connection timestamps, and the exact reason the old connection failed is still unconfirmed. Browser deadlines, FastCGI read timeout and Nuxt proxy read timeout are unchanged. Short 499s under one second can occur when a browser page closes with background requests still pending. Keep them distinct from test failures and deadline-length aborts.

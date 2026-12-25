@@ -20,9 +20,11 @@ test('EMP-004 @completion same employee code is independently usable in both ten
  }finally{for(let i=0;i<ids.length;i++)await api(i?other:context,i?'B.admin':'A.admin','/employees/'+ids[i],'DELETE');await other.close();}
 });
 test('TEN-007 @completion @security foreign-only payroll export cannot return another tenant data',async({context,browser},info)=>{
- await note(info,['Create a payroll period only in company B','Verify the same numeric ID is absent in A','Attempt A export of that ID','Require denial, then verify B period unchanged']);
+ await note(info,['Read the fixture payroll period seeded only in company B','Verify the same numeric ID is absent in A','Attempt A export of that ID','Require denial, then verify B period unchanged']);
  const b=await browser.newContext({baseURL:process.env.QA_BASE_URL,storageState:{cookies:[],origins:[]}});
- try{await login(await b.newPage(),'B.admin');const r=await api(b,'B.admin','/payroll-periods','POST',{period_start:'2094-01-01',period_end:'2094-01-31',pay_date:'2094-02-01'});expect(r.status()).toBe(201);const id=(await r.json()).data.payroll_period.id;
+ try{await login(await b.newPage(),'B.admin');const id=manifest.companies.B.foreign_payroll_period_id;
+  const own=await api(b,'B.admin','/payroll-periods/'+id);expect(own.status()).toBe(200);
+  const period=(await own.json()).data.payroll_period;expect(period.id).toBe(id);expect(period.status).toBe('draft');
   expect((await api(context,'A.admin','/payroll-periods/'+id)).status()).toBe(404);
   const denied=await api(context,'A.admin','/payroll-periods/'+id+'/wps-export','POST');expect([403,404]).toContain(denied.status());
   expect((await (await api(b,'B.admin','/payroll-periods/'+id)).json()).data.payroll_period.status).toBe('draft');

@@ -8,18 +8,26 @@ for private in state.parent.glob('hrm-playwright-*/qa-fixture.json'):
  fixture=json.loads(private.read_text())
  secrets.update(a['password'] for group in ['accounts','companies','disabled_accounts'] for a in fixture.get(group,{}).values() if 'password' in a)
 sensitive={'cookie','set-cookie','authorization','x-xsrf-token','x-csrf-token'}
+header_line=re.compile(r'(?im)(^\s*(?:[-*]\s*)?(?:cookie|set-cookie|authorization|x-xsrf-token|x-csrf-token)\s*:[ \t]*)[^\r\n]+')
+
+def redact_text(text):
+ for secret in secrets:text=text.replace(secret,'[REDACTED]')
+ return header_line.sub(r'\g<1>[REDACTED]',text)
+
 def scrub(value):
  if isinstance(value,list):return [scrub(v) for v in value]
  if isinstance(value,dict):
   if str(value.get('name','')).lower() in sensitive and 'value' in value:return {**value,'value':'[REDACTED]'}
   return {k:('[REDACTED]' if k.lower() in {'password','access_token','refresh_token'} else [{**c,'value':'[REDACTED]'} for c in v] if k.lower()=='cookies' and isinstance(v,list) else scrub(v)) for k,v in value.items()}
  if isinstance(value,str):
-  for secret in secrets:value=value.replace(secret,'[REDACTED]')
+  return redact_text(value)
  return value
 def clean(data):
  try:text=data.decode('utf8')
  except UnicodeDecodeError:return data
- for secret in secrets:text=text.replace(secret,'[REDACTED]')
+ text=redact_text(text)
+ try:return json.dumps(scrub(json.loads(text)),ensure_ascii=False).encode()
+ except (ValueError,TypeError):pass
  lines=[]
  for line in text.splitlines():
   try:line=json.dumps(scrub(json.loads(line)),ensure_ascii=False)

@@ -70,14 +70,13 @@ jobs:
           php-version: '8.5'
           extensions: mbstring, pdo_pgsql, pgsql, pdo_sqlite
           coverage: none
-      - run: sudo apt-get install -y php8.5-fpm
+      - run: sudo apt-get install -y php8.5-fpm nginx
       - run: composer install --no-interaction --working-dir=backend
       - run: npm ci --prefix frontend
       - run: npm ci --prefix qa
       - working-directory: qa
         run: npx playwright install --with-deps chromium firefox webkit
       - run: docker compose -f docker-compose.testing.yml -p hrm-qa up -d --wait postgres
-      - run: docker pull nginx:1.28-alpine
       - name: Three consecutive complete runs
         working-directory: qa
         run: |

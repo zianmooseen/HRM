@@ -28,6 +28,15 @@ class ResetHostedTestDataTest extends TestCase
         $this->artisan('test-data:reset', ['--force' => true, '--confirm' => 'yes'])->assertFailed();
     }
 
+    public function test_reset_refuses_production_before_inspecting_maintenance_or_data(): void
+    {
+        $this->app['env'] = 'production';
+        $this->mock(MaintenanceMode::class)->shouldNotReceive('active');
+
+        $this->artisan('test-data:reset', ['--force' => true, '--confirm' => 'RESET_DISPOSABLE_HOSTED_TEST_DATA'])
+            ->expectsOutputToContain('disposable nonproduction environment')->assertFailed();
+    }
+
     public function test_reset_requires_maintenance_before_reading_or_changing_data(): void
     {
         $this->mock(MaintenanceMode::class)->shouldReceive('active')->andReturn(false);

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Own only uniquely allocated synthetic databases and local runtime processes."""
-import argparse, hashlib, json, os, pathlib, shutil, subprocess, sys, tempfile, time, uuid
+import argparse, hashlib, json, os, pathlib, shutil, signal, subprocess, sys, tempfile, time, uuid
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'automation'))
 from hrm_automation.tenancy_runtime import QA_PROFILE, TenancyRuntime
@@ -21,6 +21,22 @@ class Runtime(TenancyRuntime):
     def fixtures(self):
         self.php('setup')
         return json.loads((self.state/'qa-fixture.json').read_text())
+
+    def preflight(self, project=None):
+        super().preflight()
+        if not (ROOT/'qa/node_modules/@playwright/test/package.json').is_file():
+            raise RuntimeError('Install Playwright with npm ci --prefix qa.')
+        engine = {'chromium': 'chromium', 'mobile-chromium': 'chromium', 'firefox': 'firefox', 'webkit': 'webkit'}
+        selected = [engine[project]] if project in engine else list(set(engine.values()))
+        probe = """
+            import {existsSync} from 'node:fs';
+            import * as browsers from 'playwright';
+            const missing = process.argv.slice(1).filter(name => !existsSync(browsers[name].executablePath()));
+            if (missing.length) process.exit(1);
+        """
+        if subprocess.run(['node', '--input-type=module', '-e', probe, *selected], cwd=ROOT/'qa',
+                          capture_output=True, timeout=10).returncode:
+            raise RuntimeError('Install browser binaries in qa with npx playwright install chromium firefox webkit.')
 
 def main():
     parser=argparse.ArgumentParser()
@@ -43,7 +59,13 @@ def main():
       'integrations':{'storage':'private isolated local disk, not an S3 sandbox','mail':'array sink; no delivery claim','billing':'manual local ledger; no live provider calls','queues':'sync; no tenant-aware jobs implemented'}}
     env=dict(runtime.env,QA_STATE=str(runtime.state),QA_BASE_URL=runtime.url,QA_REPORT_DIR=str(folder))
     codes=[]
+    setup_attempted=False
+    def interrupt(_signal, _frame):
+        raise KeyboardInterrupt()
+    signal.signal(signal.SIGTERM, interrupt)
     try:
+        runtime.preflight(a.project)
+        setup_attempted=True
         fixture=runtime.fixtures(); metadata['fixture_version']=fixture['version']
         runtime.start(); metadata.update(runtime.versions())
         (folder/'environment.json').write_text(json.dumps(metadata,indent=2))
@@ -68,8 +90,14 @@ def main():
             if a.project: command+=['--project',a.project]
             print('Running',stage,flush=True)
             with (folder/(stage+'.log')).open('w') as log:
-                result=subprocess.run(command,cwd=ROOT/'qa',env=dict(env,QA_STAGE=stage),stdout=log,stderr=subprocess.STDOUT)
-            codes.append({'stage':stage,'code':result.returncode,'command':' '.join(command)})
+                process=subprocess.Popen(command,cwd=ROOT/'qa',env=dict(env,QA_STAGE=stage),stdout=log,
+                                         stderr=subprocess.STDOUT,start_new_session=True)
+                runtime.processes.append(process)
+                code=process.wait()
+            codes.append({'stage':stage,'code':code,'command':' '.join(command)})
+    except KeyboardInterrupt:
+        metadata['runtime_blocker']='Interrupted'
+        print('QA was interrupted. Removing owned processes and disposable databases.',file=sys.stderr)
     except Exception as exc:
         metadata['runtime_blocker']=type(exc).__name__
         if isinstance(exc,subprocess.CalledProcessError):
@@ -77,8 +105,9 @@ def main():
             print('Runtime command failed; inspect private runtime logs.',file=sys.stderr)
         else: print(type(exc).__name__,str(exc)[:150],file=sys.stderr)
     finally:
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
         try:
-            runtime.stop(cleanup=not a.keep_fixtures)
+            runtime.stop(cleanup=setup_attempted and not a.keep_fixtures)
             metadata['cleanup']='retained' if a.keep_fixtures else 'owned databases and processes removed'
         except Exception as exc: metadata['cleanup']='BLOCKED: '+type(exc).__name__
         metadata.update(runtime_seconds=round(time.monotonic()-started,3),stages=codes)
@@ -87,8 +116,11 @@ def main():
             if (runtime.state/name).exists():shutil.copy2(runtime.state/name,folder/name)
         (folder/'environment.json').write_text(json.dumps(metadata,indent=2))
         # Sanitizes browser traces before producing shareable reports.
-        subprocess.run([sys.executable,str(ROOT/'qa/sanitize.py')],env=env,cwd=ROOT)
-        if not a.evidence_dir:
+        sanitized=subprocess.run([sys.executable,str(ROOT/'qa/sanitize.py')],env=env,cwd=ROOT).returncode == 0
+        if not sanitized:
+            metadata['runtime_blocker']='EvidenceSanitizationFailed'
+            (folder/'environment.json').write_text(json.dumps(metadata,indent=2))
+        if not a.evidence_dir and sanitized:
             subprocess.run([sys.executable,str(ROOT/'qa/report.py')],cwd=ROOT)
     return 1 if any(c['code'] for c in codes) or 'runtime_blocker' in metadata or metadata['cleanup'].startswith('BLOCKED') else 0
 if __name__=='__main__': raise SystemExit(main())

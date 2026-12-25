@@ -2,6 +2,8 @@
 
 Run this rehearsal for the exact candidate SHA in a separate staging environment. Use synthetic users and sanitized backups in an isolated platform database and at least two independent tenant databases. Give both tenants overlapping employee IDs and different record values. Use staging-only storage, sessions, cache, provisioner credentials and subscription settings. Record the operator, SHA, environment versions, UTC timestamps and linked evidence for each step.
 
+Use the [DigitalOcean host and service instructions](deployment-digitalocean.md), [runtime settings](production-configuration.md) and [backup and recovery runbook](backup-and-recovery.md). Match production's Ubuntu, Nginx, PHP-FPM, PostgreSQL, Node and private storage topology. Give staging independent TLS certificates, access rules, backups and monitoring. Alerts should cover Nginx error rate, FPM and Nuxt readiness, PostgreSQL availability and connections, scheduler last run, durable cleanup failures and backup age. Configure access/error log rotation before load testing.
+
 ## Entry checks
 
 1. Confirm the deployment target, database hosts and names, tenant identity UUIDs, cache namespace, cookie domains and S3 bucket/account are staging values. Check that staging cannot reach production databases or write to a production bucket. Disable outbound delivery or route it to staging recipients.
@@ -10,8 +12,8 @@ Run this rehearsal for the exact candidate SHA in a separate staging environment
 
 ## Upgrade and rollback
 
-1. Put staging into application maintenance and drain requests and workers. Pause scheduled tasks. Preserve one tenant that was already paused and record its session version.
-2. Deploy the candidate using the normal staging equivalent of [the deployment script](../scripts/deploy-production.sh). Run platform migrations, then `php artisan clients:upgrade --force`. Verify the expected migrations for each tenant, application schema isolation and the existing paused tenant flag. Keep staging paused if any migration fails.
+1. Drain staging requests and workers and pause scheduled tasks before deployment. Preserve one tenant that was already paused and record its session version.
+2. Run the staging promotion workflow. It enters shared application maintenance, migrates the platform and runs `php artisan clients:upgrade --force` before activating and checking the candidate. Verify tenant migration batches, schema isolation and the existing paused tenant. Rehearse an injected migration or service failure on a disposable copy and confirm the application stays in maintenance until recovery.
 3. Reconcile employee IDs and values, payroll counts and totals, tenant identity and document metadata against the inventory. Verify a current employee version can be saved and that resubmitting the older version yields HTTP 409 with no state or audit change. Check that sessions issued before the migration are revoked where expected.
 4. Rehearse rollback while staging is paused. Restore the prior application release and its compatible platform, tenant and storage snapshots together if schema changes prevent a code-only rollback. Rebuild caches, restart services, then verify both tenants and the previously paused tenant again. Check that the restored document bytes match and unrelated tenant data is unchanged. Record the rollback time and any writes lost between snapshot and restore. Reapply the candidate before completing the remaining checks.
 
@@ -19,6 +21,7 @@ Run this rehearsal for the exact candidate SHA in a separate staging environment
 
 1. In separate browser profiles, sign into tenants A and B over HTTPS, including the company selector if identifiers overlap. Check `/api/me` and identical employee URLs retain their own tenant and data. Alternate requests several times, then log out tenant A and confirm tenant B is still signed in. Verify expired and revoked cookies fail, writes without CSRF are rejected and proxy/session/cache layers do not serve one tenant's authenticated response to another.
 2. Upload distinct synthetic PDFs to each tenant through the normal UI or API. Verify persistence in the designated private S3 bucket with independent object identifiers and compare authorized downloads by SHA-256. Check anonymous access and access using the other tenant's session. Confirm S3 Public Access Block and IAM limits independently of application authorization. Verify signed-link expiry if the deployment uses signed links. Delete one test document through the application and verify the remaining document is still available to its owner only.
+3. Rehearse storage deletion retry using an isolated staging credential that temporarily lacks the designated object's delete permission. Check that the deleted metadata is inaccessible immediately, that recovery is recorded, and that cleanup succeeds after restoring the dedicated permission. Record the retry result and verify the other tenant's object is unchanged.
 
 ## Concurrent and scheduled operations
 

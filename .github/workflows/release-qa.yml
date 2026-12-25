@@ -2,13 +2,14 @@ name: Isolated release QA
 
 on:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 jobs:
   backend-and-unit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -25,6 +26,7 @@ jobs:
           coverage: none
       - run: composer install --no-interaction --working-dir=backend
       - run: docker compose -f docker-compose.testing.yml -p hrm-qa up -d --wait postgres
+      - run: bash scripts/check-project.sh --postgres
       - name: Laravel SQLite and PostgreSQL
         working-directory: backend
         env:
@@ -37,11 +39,18 @@ jobs:
           mkdir -p "$RUNNER_TEMP/hrm-qa-evidence"
           php -d memory_limit=512M vendor/bin/phpunit --log-junit "$RUNNER_TEMP/hrm-qa-evidence/sqlite.xml"
           php -d memory_limit=512M vendor/bin/phpunit -c phpunit.postgres.xml --log-junit "$RUNNER_TEMP/hrm-qa-evidence/postgres.xml"
-      - name: Frontend unit tests
+      - name: Frontend unit, lint and type checks
         working-directory: frontend
+        shell: bash
         run: |
           npm ci
-          node --experimental-strip-types --test tests/*.test.mjs tests/*.test.ts
+          npx nuxt prepare
+          mkdir -p "$RUNNER_TEMP/hrm-qa-evidence"
+          result=0
+          npm run test 2>&1 | tee "$RUNNER_TEMP/hrm-qa-evidence/frontend-unit.log" || result=1
+          npm run lint 2>&1 | tee "$RUNNER_TEMP/hrm-qa-evidence/frontend-lint.log" || result=1
+          npm run typecheck 2>&1 | tee "$RUNNER_TEMP/hrm-qa-evidence/frontend-typecheck.log" || result=1
+          exit "$result"
       - name: Python units and report checks
         run: |
           python -m pip install -r automation/requirements.txt
@@ -53,6 +62,8 @@ jobs:
         with:
           name: hrm-unit-and-postgres
           path: ${{ runner.temp }}/hrm-qa-evidence/
+      - if: always()
+        run: docker compose -f docker-compose.testing.yml -p hrm-qa down --volumes
 
   browser:
     runs-on: ubuntu-26.04
@@ -70,7 +81,7 @@ jobs:
           php-version: '8.5'
           extensions: mbstring, pdo_pgsql, pgsql, pdo_sqlite
           coverage: none
-      - run: sudo apt-get install -y php8.5-fpm nginx
+      - run: sudo apt-get update && sudo apt-get install -y php8.5-fpm nginx
       - run: composer install --no-interaction --working-dir=backend
       - run: npm ci --prefix frontend
       - run: npm ci --prefix qa
@@ -85,13 +96,25 @@ jobs:
             npm run qa -- --evidence-dir "$RUNNER_TEMP/hrm-browser-$attempt" || result=1
           done
           exit "$result"
+      - name: Collect sanitized browser evidence
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/hrm-safe-browser"
+          shopt -s nullglob
+          for candidate in "$RUNNER_TEMP"/hrm-browser-*; do
+            [[ -f "$candidate/sanitization.json" ]] || continue
+            output="$RUNNER_TEMP/hrm-safe-browser/${candidate##*/}"
+            mkdir "$output"
+            cp "$candidate"/environment.json "$candidate"/sanitization.json "$output/"
+            for evidence in "$candidate"/required-tests.json "$candidate"/*.log "$candidate"/*.jsonl "$candidate"/*-junit.xml; do
+              [[ ! -f "$evidence" ]] || cp "$evidence" "$output/"
+            done
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: hrm-browser-release-evidence
-          path: |
-            ${{ runner.temp }}/hrm-browser-*/environment.json
-            ${{ runner.temp }}/hrm-browser-*/required-tests.json
-            ${{ runner.temp }}/hrm-browser-*/*.log
-            ${{ runner.temp }}/hrm-browser-*/*.jsonl
-            ${{ runner.temp }}/hrm-browser-*/*-junit.xml
+          path: ${{ runner.temp }}/hrm-safe-browser/
+      - if: always()
+        run: docker compose -f docker-compose.testing.yml -p hrm-qa down --volumes

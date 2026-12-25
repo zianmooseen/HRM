@@ -77,25 +77,53 @@ class TenancyRuntime:
         self.processes.append(process)
         return process
 
-    def start(self):
+    def preflight(self):
+        for tool in ('php', 'composer', 'node', 'npm'):
+            if not shutil.which(tool):
+                raise RuntimeError(f'Install {tool} and add it to PATH before running isolated QA.')
+        if not (ROOT / 'backend/vendor/autoload.php').is_file():
+            raise RuntimeError('Install backend packages with composer install --working-dir=backend.')
+        if not (ROOT / 'frontend/node_modules/@nuxt/kit/package.json').is_file():
+            raise RuntimeError('Install frontend packages with npm ci --prefix frontend.')
+        node = subprocess.check_output(['node', '--version'], text=True, timeout=10).strip()
+        if tuple(map(int, node.removeprefix('v').split('.')[:2])) < (22, 12):
+            raise RuntimeError('Install Node 22.12 or newer before running isolated QA.')
+        database = subprocess.run(['php', str(ROOT / 'qa/runtime-check.php')], capture_output=True, text=True, timeout=15)
+        if database.returncode:
+            raise RuntimeError(database.stderr.strip() or 'QA PostgreSQL preflight failed.')
+        self.postgres_version = database.stdout.strip()
         self.nginx = os.environ.get('HRM_QA_NGINX') or shutil.which('nginx')
         if not self.nginx:
             raise RuntimeError('Native Nginx is required for the loopback-only QA runtime.')
         nginx_build = subprocess.run([self.nginx, '-V'], capture_output=True, text=True, check=True, timeout=10).stderr
         configure = nginx_build.partition('configure arguments:')[2]
         conf_path = next((arg.split('=', 1)[1] for arg in shlex.split(configure) if arg.startswith('--conf-path=')), '')
-        parameters = Path(conf_path).with_name('fastcgi_params') if conf_path else Path('/usr/local/nginx/conf/fastcgi_params')
-        if not parameters.is_file():
-            raise RuntimeError('The native Nginx installation lacks its packaged fastcgi_params file.')
-        for port in (self.port, self.fpm_port, self.frontend_port):
+        self.fastcgi_parameters = Path(conf_path).with_name('fastcgi_params') if conf_path else Path('/usr/local/nginx/conf/fastcgi_params')
+        if not self.fastcgi_parameters.is_file() or not self.fastcgi_parameters.with_name('mime.types').is_file():
+            raise RuntimeError('The native Nginx installation lacks packaged fastcgi_params or mime.types.')
+        ports = (self.port, self.fpm_port, self.frontend_port)
+        if len(set(ports)) != 3 or any(not 1024 <= port <= 65535 for port in ports):
+            raise RuntimeError('Configure distinct unprivileged QA ports for Nginx, Nuxt and PHP-FPM.')
+        for port in ports:
             with socket.socket() as probe:
-                probe.bind(('127.0.0.1', port))
+                try:
+                    # Match the server's restart behavior while still rejecting a live listener.
+                    probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                    probe.bind(('127.0.0.1', port))
+                    probe.listen(1)
+                except OSError as exc:
+                    raise RuntimeError(f'QA port {port} is unavailable. Stop its owner or set an alternate HRM_QA_*_PORT.') from exc
         php_prefix = Path(shutil.which('php') or '/usr/bin/php').resolve().parent.parent
-        fpm = os.environ.get('HRM_QA_PHP_FPM') or shutil.which('php-fpm') or next((str(path) for path in [
+        self.fpm = os.environ.get('HRM_QA_PHP_FPM') or shutil.which('php-fpm') or next((str(path) for path in [
             php_prefix / 'sbin/php-fpm', *sorted(Path('/usr/sbin').glob('php-fpm8.*'), reverse=True),
         ] if path.is_file()), '')
-        if not fpm:
+        if not self.fpm or not shutil.which(self.fpm):
             raise RuntimeError('PHP-FPM executable is unavailable; this suite does not fall back to artisan serve.')
+
+    def start(self):
+        if not hasattr(self, 'postgres_version'):
+            self.preflight()
+        parameters = self.fastcgi_parameters
         (self.state / 'fpm.conf').write_text(f'''[global]
 pid = {self.state}/fpm.pid
 error_log = {self.state}/fpm-error.log
@@ -112,7 +140,7 @@ php_admin_value[memory_limit] = 256M
 php_admin_flag[log_errors] = on
 php_admin_value[error_log] = {self.state}/php-error.log
 ''')
-        self.spawn([fpm, '-F', '-y', str(self.state / 'fpm.conf')], 'fpm.log', ROOT / 'backend')
+        self.spawn([self.fpm, '-F', '-y', str(self.state / 'fpm.conf')], 'fpm.log', ROOT / 'backend')
         # Build through the installed Nuxt API with output overrides only. The app's
         # checked-in config and any existing .output directory are left untouched.
         build = '''
@@ -196,25 +224,32 @@ server {{
         raise RuntimeError('Nginx/PHP-FPM/Nuxt readiness timed out; inspect isolated runtime logs.')
 
     def versions(self):
-        admin = subprocess.run(['docker', 'compose', '-f', str(ROOT / 'docker-compose.testing.yml'), '-p', 'hrm-qa',
-            'exec', '-T', 'postgres', 'psql', '-U', QA_PROFILE['postgres_user'], '-d', 'postgres', '-Atc', 'SHOW server_version'],
-            check=True, capture_output=True, text=True, timeout=20).stdout.strip()
         nginx = subprocess.run([self.nginx, '-v'],
             check=True, capture_output=True, text=True, timeout=20)
-        return {'postgresql': admin, 'nginx': nginx.stderr.strip(), 'fpm_pool_workers': 4,
+        return {'postgresql': self.postgres_version, 'nginx': nginx.stderr.strip(), 'fpm_pool_workers': 4,
                 'php': subprocess.check_output(['php', '-r', 'echo PHP_VERSION;'], text=True),
                 'runtime': 'Native Nginx -> loopback PHP-FPM (fpm-fcgi), four static workers; isolated Nuxt production build'}
 
     def stop(self, cleanup=True):
-        for process in reversed(self.processes):
-            if process.poll() is None:
-                os.killpg(process.pid, signal.SIGTERM)
+        errors = []
+        try:
+            for process in reversed(self.processes):
                 try:
-                    process.wait(timeout=10)
-                except subprocess.TimeoutExpired:
-                    os.killpg(process.pid, signal.SIGKILL)
-                    process.wait(timeout=5)
-        for handle in self.handles:
-            handle.close()
-        if cleanup:
-            self.php('cleanup')
+                    if process.poll() is None:
+                        os.killpg(process.pid, signal.SIGTERM)
+                        try:
+                            process.wait(timeout=10)
+                        except subprocess.TimeoutExpired:
+                            os.killpg(process.pid, signal.SIGKILL)
+                            process.wait(timeout=5)
+                except ProcessLookupError:
+                    continue
+                except (OSError, subprocess.TimeoutExpired) as exc:
+                    errors.append(type(exc).__name__)
+        finally:
+            for handle in self.handles:
+                handle.close()
+            if cleanup:
+                self.php('cleanup')
+        if errors:
+            raise RuntimeError('One or more QA processes did not stop: ' + ', '.join(errors))

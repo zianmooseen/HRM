@@ -66,8 +66,8 @@ class IsolatedDemoClientsSeeder extends Seeder
         foreach (['demo' => 'Demo UAE Company', 'retail' => 'Gulf Retail Test LLC', 'logistics' => 'Northern Logistics Test FZE'] as $code => $name) {
             $client = app(ProvisionClient::class)->register([
                 'client_code' => $code, 'company_name' => $name, 'country' => 'AE', 'emirate' => 'Dubai',
-                'admin_name' => 'Company Admin', 'admin_username' => env('SEED_COMPANY_ADMIN_USERNAME', 'com.admin'),
-                'admin_email' => 'com.admin@example.local', 'admin_password' => $this->hostedPassword ?? env('SEED_COMPANY_ADMIN_PASSWORD', 'com.admin'),
+                'admin_name' => 'Company Admin', 'admin_username' => config('seeding.company_admin_username', 'com.admin'),
+                'admin_email' => 'com.admin@example.local', 'admin_password' => $this->hostedPassword ?? config('seeding.company_admin_password', 'com.admin'),
                 'subscription_plan_id' => $plan->id,
             ], $admin);
             if ($client->provisioning_status !== 'ready') {
@@ -75,7 +75,7 @@ class IsolatedDemoClientsSeeder extends Seeder
             }
             app(TenantDatabaseManager::class)->run($client, function () use ($client) {
                 $this->call([DemoDataSeeder::class, DashboardScenarioSeeder::class]);
-                $actor = User::where('username', env('SEED_COMPANY_ADMIN_USERNAME', 'com.admin'))->firstOrFail();
+                $actor = User::where('username', config('seeding.company_admin_username', 'com.admin'))->firstOrFail();
                 $request = Request::create('/demo-seeder');
                 $request->setUserResolver(fn () => $actor);
                 foreach (['daily' => 'Event setup assistant', 'hourly' => 'Warehouse support'] as $basis => $name) {

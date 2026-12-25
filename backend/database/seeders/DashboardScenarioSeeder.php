@@ -69,9 +69,9 @@ class DashboardScenarioSeeder extends Seeder
         if (! app(\App\Services\Tenancy\TenantDatabaseManager::class)->current() && ! \App\Services\Tenancy\SchemaLayout::legacyTestSchema()) {
             throw new \RuntimeException('HR scenarios must be seeded inside a client database.');
         }
-        $admin = User::query()->where('username', env('SEED_COMPANY_ADMIN_USERNAME', 'com.admin'))->first();
+        $admin = User::query()->where('username', config('seeding.company_admin_username', 'com.admin'))->first();
         $client = app(\App\Services\Tenancy\TenantDatabaseManager::class)->current();
-        $company = $client ? Company::findOrFail($client->company_id) : Company::query()->where('name', env('SEED_COMPANY_NAME', 'Demo UAE Company'))->first();
+        $company = $client ? Company::findOrFail($client->company_id) : Company::query()->where('name', config('seeding.company_name', 'Demo UAE Company'))->first();
 
         if (! $admin || ! $company) {
             return;

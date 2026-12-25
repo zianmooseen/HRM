@@ -19,6 +19,11 @@ class ResetHostedTestData extends Command
 
     public function handle(): int
     {
+        if (! app()->environment(['local', 'testing', 'staging'])) {
+            $this->error('Reset refused. Hosted test data can only be reset in a disposable nonproduction environment.');
+
+            return self::FAILURE;
+        }
         if (! $this->option('force') || $this->option('confirm') !== 'RESET_DISPOSABLE_HOSTED_TEST_DATA') {
             $this->error('Reset refused. Supply --force --confirm=RESET_DISPOSABLE_HOSTED_TEST_DATA only for disposable test data.');
 
@@ -76,7 +81,7 @@ class ResetHostedTestData extends Command
                 'platform_username' => $administrator?->username ?? 'sys.admin',
                 'platform_password' => $administrator ? 'unchanged' : $password,
                 'test_client_password' => $password,
-                'test_client_usernames' => [env('SEED_COMPANY_ADMIN_USERNAME', 'com.admin'), 'emp.aisha', 'hr.manager', 'payroll.manager', 'department.manager', 'employee.demo'],
+                'test_client_usernames' => [config('seeding.company_admin_username', 'com.admin'), 'emp.aisha', 'hr.manager', 'payroll.manager', 'department.manager', 'employee.demo'],
             ];
             $writeManifest = function () use ($manifestPath, &$manifest) {
                 if (file_put_contents($manifestPath, json_encode($manifest, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR), LOCK_EX) === false || ! chmod($manifestPath, 0600)) {

@@ -4,7 +4,7 @@ Read `CODEX-QA-PROMPT.md` and the untouched 352-row `scenarios.json` baseline. `
 
 ## Install and run
 
-Requires installed backend/frontend dependencies, Node 22, Python 3.9+, PHP 8.5 with PDO PostgreSQL, native PHP-FPM and native Nginx, and Docker for the dedicated PostgreSQL service. Install Nginx using `brew install nginx` on macOS or `sudo apt-get install nginx` on Debian/Ubuntu. There is no need to start the packaged Nginx service. The disposable profile in `qa/runtime.json` defaults to loopback PostgreSQL port 55433 and browser port 18185. Existing application services and `.env` files are not used or reset.
+Requires installed backend/frontend dependencies, Node 22.12+, Python 3.9+, PHP 8.5 with PDO PostgreSQL, native PHP-FPM and native Nginx, and Docker for the dedicated PostgreSQL service. Install Nginx using `brew install nginx` on macOS or `sudo apt-get install nginx` on Debian/Ubuntu. There is no need to start the packaged Nginx service. The disposable profile in `qa/runtime.json` defaults to loopback PostgreSQL port 55433 and browser port 18185. Existing application services and `.env` files are not used or reset. Run `bash scripts/check-project.sh --postgres` from the repository root to check PHP, Node, Composer, configuration conventions and the QA database owner before starting a suite.
 
 From repository root:
 
@@ -48,7 +48,7 @@ npm run qa -- --project chromium
 npm run qa -- --grep @completion --stage completion
 ```
 
-Use `--keep-fixtures` for manual review. The runner prints no credentials. Direct `npm test` requires the guarded `QA_STATE`/`QA_BASE_URL` environment established by the runtime; the suite refuses arbitrary URLs. Fixture cleanup refuses non-QA databases and seed IDs; per-test-created employee records are soft-deleted after assertions. All uniquely allocated databases are removed at final teardown. Source files and production data are never reset. Stop only the test database when finished:
+Use `--keep-fixtures` for manual review. The runner prints no credentials. Direct `npm test` requires the guarded `QA_STATE`/`QA_BASE_URL` environment established by the runtime; the suite refuses arbitrary URLs. Fixture cleanup refuses non-QA databases, databases outside the expected role ownership, and seed IDs. Per-test-created employee records are soft-deleted after assertions. The runner tears down its processes and owned databases after normal exit or an interrupt. If a hard process kill interrupts the host, use the private state and guarded cleanup command for that run ID. Source files and production data are never reset. Stop only the test database when finished:
 
 ```sh
 docker compose -f ../docker-compose.testing.yml -p hrm-qa stop postgres

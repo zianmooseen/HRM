@@ -42,7 +42,7 @@ class DemoDataSeeder extends Seeder
         if (! app(\App\Services\Tenancy\TenantDatabaseManager::class)->current() && ! \App\Services\Tenancy\SchemaLayout::legacyTestSchema()) {
             throw new \RuntimeException('HR demo data must be seeded inside a client database.');
         }
-        $admin = User::query()->where('username', env('SEED_COMPANY_ADMIN_USERNAME', 'com.admin'))->first();
+        $admin = User::query()->where('username', config('seeding.company_admin_username', 'com.admin'))->first();
 
         if (! $admin) {
             return;
@@ -50,9 +50,9 @@ class DemoDataSeeder extends Seeder
 
         $client = app(\App\Services\Tenancy\TenantDatabaseManager::class)->current();
         $company = $client ? Company::findOrFail($client->company_id) : Company::query()->firstOrCreate(
-            ['name' => env('SEED_COMPANY_NAME', 'Demo UAE Company')],
+            ['name' => config('seeding.company_name', 'Demo UAE Company')],
             [
-                'legal_name' => env('SEED_COMPANY_LEGAL_NAME', 'Demo UAE Company LLC'),
+                'legal_name' => config('seeding.company_legal_name', 'Demo UAE Company LLC'),
                 'country' => 'AE',
                 'emirate' => 'Dubai',
                 'default_currency' => 'AED',

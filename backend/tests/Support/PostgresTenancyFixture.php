@@ -32,7 +32,10 @@ class PostgresTenancyFixture
             throw new RuntimeException('TEN-001 requires the disposable loopback QA PostgreSQL profile.');
         }
 
-        return self::connect('postgres', $profile);
+        $admin = self::connect('postgres', $profile);
+        hrmQaAssertDisposableDatabase($admin, $profile);
+
+        return $admin;
     }
 
     public static function create(string $database): array
@@ -161,10 +164,14 @@ class PostgresTenancyFixture
         if (! preg_match('/\Ahrm_ten001_[a-f0-9]{16}\z/', $database)) {
             throw new RuntimeException('Cleanup refused a non-TEN-001 database.');
         }
-        $exists = $admin->prepare('SELECT 1 FROM pg_database WHERE datname = ?');
+        $exists = $admin->prepare("SELECT CASE WHEN pg_get_userbyid(datdba) = current_user THEN 'yes' ELSE 'no' END AS owned FROM pg_database WHERE datname = ?");
         $exists->execute([$database]);
-        if (! $exists->fetchColumn()) {
+        $owner = $exists->fetch(PDO::FETCH_ASSOC);
+        if (! $owner) {
             return;
+        }
+        if ($owner['owned'] !== 'yes') {
+            throw new RuntimeException('Cleanup refused a central database with an unexpected owner.');
         }
         $central = self::connection($database);
         $clients = $central->query("SELECT to_regclass('public.platform_clients')")->fetchColumn()
@@ -174,6 +181,13 @@ class PostgresTenancyFixture
             if ($name !== $database && ! preg_match('/\Ahrm_client_[a-f0-9]{32}\z/', $name)) {
                 throw new RuntimeException('Cleanup refused an unmanaged client database.');
             }
+            $exists->execute([$name]);
+            $owner = $exists->fetch(PDO::FETCH_ASSOC);
+            if ($owner && $owner['owned'] !== 'yes') {
+                throw new RuntimeException('Cleanup refused a client database with an unexpected owner.');
+            }
+        }
+        foreach ([...$clients, $database] as $name) {
             $admin->exec('DROP DATABASE IF EXISTS "'.$name.'" WITH (FORCE)');
         }
     }

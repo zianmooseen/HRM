@@ -1,0 +1,54 @@
+name: Reset isolated disposable staging data
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Enter RESET_DISPOSABLE_STAGING
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: hrm-release-promotion
+  cancel-in-progress: false
+
+jobs:
+  reset:
+    if: inputs.confirmation == 'RESET_DISPOSABLE_STAGING'
+    environment: disposable-staging
+    runs-on: ubuntu-latest
+    env:
+      DROPLET_HOST: ${{ secrets.DROPLET_HOST }}
+      DROPLET_USER: ${{ secrets.DROPLET_USER }}
+      DROPLET_PORT: ${{ secrets.DROPLET_PORT || '22' }}
+      DROPLET_SSH_KEY: ${{ secrets.DROPLET_SSH_KEY }}
+      DROPLET_KNOWN_HOSTS: ${{ secrets.DROPLET_KNOWN_HOSTS }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+    steps:
+      - name: Reset only the separately marked disposable staging host
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          [[ $DROPLET_HOST =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ && $DROPLET_USER =~ ^[a-zA-Z_][a-zA-Z0-9_-]*$ && $DROPLET_PORT =~ ^[1-9][0-9]{0,4}$ ]]
+          [[ $DEPLOY_PATH =~ ^(/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*)+$ && -n $DROPLET_SSH_KEY && -n $DROPLET_KNOWN_HOSTS ]]
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          umask 077
+          printf '%s\n' "$DROPLET_SSH_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$DROPLET_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          ssh -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o GlobalKnownHostsFile=/dev/null \
+            -o "UserKnownHostsFile=$ssh_dir/known_hosts" -p "$DROPLET_PORT" -i "$ssh_dir/key" "$DROPLET_USER@$DROPLET_HOST" bash -s -- "$DEPLOY_PATH" <<'REMOTE'
+          set -Eeuo pipefail
+          root=$1
+          [[ $(cat "$root/shared/deployment-target") == staging ]]
+          [[ $(cat "$root/shared/disposable-test-data") == RESET_DISPOSABLE_STAGING ]]
+          exec 9> "$root/.deployment.lock"
+          flock --nonblock 9
+          cd "$root/current/backend"
+          php artisan config:deployment-preflight --expected-environment=staging
+          php artisan down
+          php artisan test-data:reset --force --confirm=RESET_DISPOSABLE_HOSTED_TEST_DATA
+          php artisan up
+          REMOTE

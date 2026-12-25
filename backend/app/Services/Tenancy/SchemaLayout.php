@@ -18,7 +18,7 @@ class SchemaLayout
         'attendance_records', 'documents', 'leave_request_status_events', 'employee_terminations', 'employee_service_periods',
         'public_holidays', 'attendance_correction_requests', 'wps_payroll_batches', 'wps_payroll_batch_items',
         'wps_compliance_alerts', 'mohre_establishments', 'company_wps_settings', 'employee_government_profiles',
-        'wps_transfer_proofs', 'temporary_workers', 'temporary_worker_entries',
+        'wps_transfer_proofs', 'temporary_workers', 'temporary_worker_entries', 'storage_cleanup_tasks',
     ];
 
     public static function legacyTestSchema(): bool

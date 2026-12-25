@@ -7,6 +7,9 @@ use App\Models\Employee;
 use App\Models\LeavePayCalculationItem;
 use App\Models\LeaveRequest;
 use App\Models\PayrollPeriod;
+use Brick\Math\BigDecimal;
+use Brick\Math\BigRational;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 
 class PayrollCalculator
@@ -14,10 +17,10 @@ class PayrollCalculator
     public function calculateEmployee(Employee $employee, PayrollPeriod $period): array
     {
         $items = [];
-        $grossPay = 0.0;
-        $totalDeductions = 0.0;
+        $grossPay = BigDecimal::zero();
+        $totalDeductions = BigDecimal::zero();
         $hasProfileBasicSalary = $employee->basic_salary !== null;
-        $basicSalary = (float) ($employee->basic_salary ?? 0);
+        $basicSalary = BigDecimal::of($employee->basic_salary ?? 0);
 
         $start = CarbonImmutable::parse($period->period_start)->startOfDay();
         $end = CarbonImmutable::parse($period->period_end)->startOfDay();
@@ -28,32 +31,21 @@ class PayrollCalculator
             $employmentEnd = CarbonImmutable::parse($employee->contract_end_date)->min($end);
         }
         $policy = CompanyComplianceSetting::where('company_id', $employee->company_id)->value('payroll_day_divisor') ?: 'calendar_30';
-        $fraction = 0.0;
-        if ($employmentStart->lte($employmentEnd) && in_array($employee->status, ['active', 'on_leave', 'terminated'], true)) {
-            $month = $start->startOfMonth();
-            while ($month->lte($end)) {
-                $windowStart = $employmentStart->max($month);
-                $windowEnd = $employmentEnd->min($month->endOfMonth()->startOfDay());
-                if ($windowStart->lte($windowEnd)) {
-                    $divisor = $this->dayDivisor($month, $policy);
-                    $days = $this->paidDays($windowStart, $windowEnd, $policy);
-                    $fraction += $windowStart->equalTo($month) && $windowEnd->equalTo($month->endOfMonth()->startOfDay())
-                        ? 1.0 : min(1.0, $days / $divisor);
-                }
-                $month = $month->addMonth();
-            }
-        }
+        $fraction = in_array($employee->status, ['active', 'on_leave', 'terminated'], true)
+            ? $this->monthlyFraction($employmentStart, $employmentEnd, $policy)
+            : BigRational::zero();
 
-        if ($fraction > 0 && $basicSalary > 0) {
+        if ($fraction->isPositive() && $basicSalary->isPositive()) {
             // Feature flow step 1: salary follows the employed window, including the final partial month.
+            $amount = $fraction->multipliedBy($basicSalary)->toScale(2, RoundingMode::HalfUp);
             $items[] = [
                 'salary_component_id' => null,
                 'label' => 'Basic Salary',
                 'type' => 'earning',
-                'amount' => round($basicSalary * $fraction, 2),
+                'amount' => $amount->toFloat(),
                 'metadata_json' => ['source' => 'employees.basic_salary'],
             ];
-            $grossPay += round($basicSalary * $fraction, 2);
+            $grossPay = $grossPay->plus($amount);
         }
 
         $employee->salaryComponents()
@@ -62,10 +54,10 @@ class PayrollCalculator
             ->whereDate('effective_from', '<=', $period->period_end)
             ->where(fn ($query) => $query->whereNull('effective_to')->orWhereDate('effective_to', '>=', $period->period_start))
             ->get()
-            ->each(function ($assignment) use (&$items, &$grossPay, &$totalDeductions, $hasProfileBasicSalary, $fraction, $start, $end): void {
+            ->each(function ($assignment) use (&$items, &$grossPay, &$totalDeductions, $hasProfileBasicSalary, $fraction, $start, $end, $employmentStart, $employmentEnd, $policy): void {
                 $component = $assignment->salaryComponent;
 
-                if (! $component || $component->status !== 'active' || $fraction <= 0) {
+                if (! $component || $component->status !== 'active' || $fraction->isZero()) {
                     return;
                 }
 
@@ -74,18 +66,28 @@ class PayrollCalculator
                     return;
                 }
 
-                if (! $component->is_recurring && ! CarbonImmutable::parse($assignment->effective_from)->betweenIncluded($start, $end)) {
+                $assignmentStart = CarbonImmutable::parse($assignment->effective_from);
+                if (! $component->is_recurring && ! $assignmentStart->betweenIncluded($start, $end)) {
                     return;
                 }
 
+                $componentFraction = BigRational::one();
+                if ($component->is_recurring) {
+                    $assignmentEnd = $assignment->effective_to ? CarbonImmutable::parse($assignment->effective_to) : $employmentEnd;
+                    $componentFraction = $this->monthlyFraction($employmentStart->max($assignmentStart), $employmentEnd->min($assignmentEnd), $policy);
+                    if ($componentFraction->isZero()) {
+                        return;
+                    }
+                }
+
                 $type = $component->type === 'deduction' ? 'deduction' : 'earning';
-                $amount = round((float) $assignment->amount * ($component->is_recurring ? $fraction : 1), 2);
+                $amount = $componentFraction->multipliedBy($assignment->amount)->toScale(2, RoundingMode::HalfUp);
 
                 $items[] = [
                     'salary_component_id' => $component->id,
                     'label' => $component->name,
                     'type' => $type,
-                    'amount' => $amount,
+                    'amount' => $amount->toFloat(),
                     'metadata_json' => [
                         'source' => 'employee_salary_components',
                         'assignment_id' => $assignment->id,
@@ -94,9 +96,9 @@ class PayrollCalculator
                 ];
 
                 if ($type === 'deduction') {
-                    $totalDeductions += $amount;
+                    $totalDeductions = $totalDeductions->plus($amount);
                 } else {
-                    $grossPay += $amount;
+                    $grossPay = $grossPay->plus($amount);
                 }
             });
 
@@ -107,17 +109,22 @@ class PayrollCalculator
         foreach ($unpaidLeaves as $leave) {
             $date = CarbonImmutable::parse($leave->start_date)->max($employmentStart);
             $last = CarbonImmutable::parse($leave->end_date)->min($employmentEnd);
-            $amount = 0.0;
+            $daysByDivisor = [];
             while ($date->lte($last)) {
                 if ($policy !== 'working_days' || ! $date->isWeekend()) {
-                    $amount += (float) ($employee->monthly_salary ?? $basicSalary) / $this->dayDivisor($date, $policy);
+                    $divisor = $this->dayDivisor($date, $policy);
+                    $daysByDivisor[$divisor] = ($daysByDivisor[$divisor] ?? 0) + 1;
                 }
                 $date = $date->addDay();
             }
-            $amount = round($amount, 2);
+            $unpaidFraction = BigRational::zero();
+            foreach ($daysByDivisor as $divisor => $days) {
+                $unpaidFraction = $unpaidFraction->plus(BigRational::ofFraction($days, $divisor));
+            }
+            $amount = $unpaidFraction->multipliedBy($employee->monthly_salary ?? $basicSalary)->toScale(2, RoundingMode::HalfUp);
             $items[] = ['salary_component_id' => null, 'label' => 'Unpaid leave deduction', 'type' => 'deduction',
-                'amount' => $amount, 'metadata_json' => ['source' => 'leave_requests', 'leave_request_id' => $leave->id, 'payroll_day_divisor' => $policy]];
-            $totalDeductions += $amount;
+                'amount' => $amount->toFloat(), 'metadata_json' => ['source' => 'leave_requests', 'leave_request_id' => $leave->id, 'payroll_day_divisor' => $policy]];
+            $totalDeductions = $totalDeductions->plus($amount);
         }
 
         $leaveItems = LeavePayCalculationItem::query()
@@ -133,16 +140,16 @@ class PayrollCalculator
             ->whereHas('leaveRequest', fn ($q) => $q->where('status', 'approved'))
             ->lockForUpdate()->get();
         foreach ($leaveItems as $leaveItem) {
-            $amount = (float) $leaveItem->deduction_amount;
+            $amount = BigDecimal::of($leaveItem->deduction_amount);
             $items[] = [
                 'salary_component_id' => null,
                 'label' => 'Sick leave deduction',
                 'type' => 'deduction',
-                'amount' => $amount,
+                'amount' => $amount->toFloat(),
                 'metadata_json' => ['source' => 'leave_pay_calculation_items', 'leave_pay_calculation_item_id' => $leaveItem->id,
                     'rule_snapshot' => $leaveItem->rule_snapshot_json],
             ];
-            $totalDeductions += $amount;
+            $totalDeductions = $totalDeductions->plus($amount);
         }
 
         $employee->terminations()
@@ -159,9 +166,9 @@ class PayrollCalculator
                     'Other final settlement earnings' => ['field' => 'other_earnings_amount', 'type' => 'earning'],
                     'Final settlement deductions' => ['field' => 'deductions_amount', 'type' => 'deduction'],
                 ] as $label => $config) {
-                    $amount = (float) $termination->{$config['field']};
+                    $amount = BigDecimal::of($termination->{$config['field']});
 
-                    if ($amount <= 0) {
+                    if ($amount->isNegativeOrZero()) {
                         continue;
                     }
 
@@ -169,7 +176,7 @@ class PayrollCalculator
                         'salary_component_id' => null,
                         'label' => $label,
                         'type' => $config['type'],
-                        'amount' => $amount,
+                        'amount' => $amount->toFloat(),
                         'metadata_json' => [
                             'source' => 'employee_terminations',
                             'termination_id' => $termination->id,
@@ -179,18 +186,18 @@ class PayrollCalculator
                     ];
 
                     if ($config['type'] === 'deduction') {
-                        $totalDeductions += $amount;
+                        $totalDeductions = $totalDeductions->plus($amount);
                     } else {
-                        $grossPay += $amount;
+                        $grossPay = $grossPay->plus($amount);
                     }
                 }
             });
 
         // Feature flow step 3: generated payslips keep the exact component snapshot used by payroll.
         return [
-            'gross_pay' => $grossPay,
-            'total_deductions' => $totalDeductions,
-            'net_pay' => $grossPay - $totalDeductions,
+            'gross_pay' => $grossPay->toFloat(),
+            'total_deductions' => $totalDeductions->toFloat(),
+            'net_pay' => $grossPay->minus($totalDeductions)->toFloat(),
             'items' => $items,
             'snapshot' => [
                 'employee_id' => $employee->id,
@@ -199,10 +206,36 @@ class PayrollCalculator
                 'payroll_day_divisor' => $policy,
                 'employment_start' => $employmentStart->toDateString(),
                 'employment_end' => $employmentEnd->toDateString(),
-                'salary_fraction' => $fraction,
+                'salary_fraction' => $fraction->toFloat(),
                 'items' => $items,
             ],
         ];
+    }
+
+    private function monthlyFraction(CarbonImmutable $start, CarbonImmutable $end, string $policy): BigRational
+    {
+        $fraction = BigRational::zero();
+        if ($start->gt($end)) {
+            return $fraction;
+        }
+
+        for ($month = $start->startOfMonth(); $month->lte($end); $month = $month->addMonth()) {
+            $monthEnd = $month->endOfMonth()->startOfDay();
+            $windowStart = $start->max($month);
+            $windowEnd = $end->min($monthEnd);
+
+            if ($windowStart->equalTo($month) && $windowEnd->equalTo($monthEnd)) {
+                $fraction = $fraction->plus(1);
+
+                continue;
+            }
+
+            $divisor = $this->dayDivisor($month, $policy);
+            $days = min($divisor, $this->paidDays($windowStart, $windowEnd, $policy));
+            $fraction = $fraction->plus(BigRational::ofFraction($days, $divisor))->simplified();
+        }
+
+        return $fraction;
     }
 
     private function dayDivisor(CarbonImmutable $date, string $policy): int

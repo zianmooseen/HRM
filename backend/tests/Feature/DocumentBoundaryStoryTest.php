@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\Document;
+use App\Models\StorageCleanupTask;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -123,5 +125,91 @@ class DocumentBoundaryStoryTest extends StoryTestCase
     public static function filenames(): array
     {
         return [['proof.png'], ['scan copy.png'], ['résumé.png'], ['إثبات راتب.png']];
+    }
+
+    public function test_failed_delete_is_retried_after_the_document_is_inaccessible(): void
+    {
+        $document = $this->existingDocument();
+        $disk = \Mockery::mock(FilesystemAdapter::class);
+        $disk->shouldReceive('delete')->with($document->path)->twice()->andReturn(false, true);
+        Storage::shouldReceive('disk')->with('local')->andReturn($disk);
+
+        $this->deleteJson('/api/documents/'.$document->id)->assertOk();
+        $this->getJson('/api/documents/'.$document->id.'/download')->assertNotFound();
+        $this->deleteJson('/api/documents/'.$document->id)->assertNotFound();
+        $this->assertDatabaseCount('storage_cleanup_tasks', 1);
+        $this->assertDatabaseHas('storage_cleanup_tasks', ['status' => 'pending', 'attempts' => 1]);
+        $this->assertSame(1, AuditLog::where('action', 'document.deleted')->count());
+
+        $this->travel(2)->minutes();
+        $this->artisan('storage:cleanup-private')->assertSuccessful();
+        $this->artisan('storage:cleanup-private')->assertSuccessful();
+        $this->assertDatabaseHas('storage_cleanup_tasks', ['status' => 'completed', 'attempts' => 2, 'last_error_type' => null]);
+        $this->assertNotNull(StorageCleanupTask::firstOrFail()->completed_at);
+    }
+
+    public function test_storage_cleanup_has_a_terminal_status_after_five_failures(): void
+    {
+        $document = $this->existingDocument();
+        $disk = \Mockery::mock(FilesystemAdapter::class);
+        $disk->shouldReceive('delete')->with($document->path)->times(5)->andReturn(false);
+        Storage::shouldReceive('disk')->with('local')->andReturn($disk);
+
+        $this->deleteJson('/api/documents/'.$document->id)->assertOk();
+        for ($attempt = 1; $attempt <= 5; $attempt++) {
+            $this->travel(32)->minutes();
+            $this->artisan('storage:cleanup-private')->assertSuccessful();
+        }
+
+        $this->assertDatabaseHas('storage_cleanup_tasks', ['status' => 'failed', 'attempts' => 5, 'completed_at' => null]);
+    }
+
+    public function test_failed_deletion_audit_rolls_back_metadata_and_storage_task(): void
+    {
+        $document = $this->existingDocument();
+        Storage::fake('local')->put($document->path, 'synthetic PDF');
+        $event = 'eloquent.creating: '.AuditLog::class;
+        AuditLog::getEventDispatcher()->listen($event, function (AuditLog $log): void {
+            if ($log->action === 'document.deleted') {
+                throw new \RuntimeException('Injected audit failure.');
+            }
+        });
+        try {
+            $this->deleteJson('/api/documents/'.$document->id)->assertStatus(500);
+        } finally {
+            AuditLog::getEventDispatcher()->forget($event);
+        }
+
+        $this->assertSame('active', $document->fresh()->status);
+        $this->assertDatabaseCount('storage_cleanup_tasks', 0);
+        Storage::disk('local')->assertExists($document->path);
+    }
+
+    public function test_read_failure_returns_an_api_error_before_sending_file_headers(): void
+    {
+        $document = $this->existingDocument();
+        $disk = \Mockery::mock(FilesystemAdapter::class)->makePartial();
+        $disk->shouldReceive('exists')->with($document->path)->once()->andReturn(true);
+        $disk->shouldReceive('mimeType')->with($document->path)->zeroOrMoreTimes()->andReturn('application/pdf');
+        $disk->shouldReceive('size')->with($document->path)->zeroOrMoreTimes()->andReturn(6);
+        $disk->shouldReceive('readStream')->with($document->path)->zeroOrMoreTimes()->andReturn(null);
+        Storage::shouldReceive('disk')->with('local')->andReturn($disk);
+
+        $this->getJson('/api/documents/'.$document->id.'/download')->assertStatus(503)->assertJsonPath('success', false);
+    }
+
+    public function test_private_download_streams_original_bytes(): void
+    {
+        $document = $this->existingDocument();
+        Storage::fake('local')->put($document->path, 'synthetic PDF bytes');
+
+        $this->get('/api/documents/'.$document->id.'/download')->assertOk()->assertStreamedContent('synthetic PDF bytes');
+    }
+
+    private function existingDocument(): Document
+    {
+        return Document::create(['company_id' => $this->company->id, 'employee_id' => $this->employee->id,
+            'document_type' => 'contract', 'disk' => 'local', 'path' => 'private/document.pdf', 'original_file_name' => 'document.pdf',
+            'mime_type' => 'application/pdf', 'title' => 'Synthetic contract', 'size_bytes' => 6, 'status' => 'active', 'uploaded_by' => $this->actor->id]);
     }
 }

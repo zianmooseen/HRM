@@ -6,6 +6,7 @@ use App\Models\Branch;
 use App\Models\CompanySubscription;
 use App\Models\PlatformClient;
 use App\Models\Role;
+use App\Models\StorageCleanupTask;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
 use App\Services\Tenancy\ClientLoginDirectory;
@@ -22,6 +23,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Mockery;
@@ -112,6 +114,33 @@ class ClientTenancyTest extends TestCase
         $this->getJson('/api/branches')->assertOk()->assertJsonPath('data.branches.0.name', 'Beta only');
         $this->postJson('/api/logout')->assertOk();
         $this->getJson('/api/me')->assertUnauthorized();
+    }
+
+    public function test_private_storage_cleanup_uses_the_task_tenant_and_preserves_paused_clients(): void
+    {
+        $alpha = $this->client('alpha');
+        $beta = $this->client('beta');
+        $disk = Storage::fake('local');
+        foreach ([$alpha, $beta] as $client) {
+            $path = 'private/'.$client->uuid.'/fixture.pdf';
+            $disk->put($path, 'synthetic');
+            app(TenantDatabaseManager::class)->run($client, function () use ($client, $path): void {
+                $task = StorageCleanupTask::create(['company_id' => $client->company_id, 'disk' => 'local', 'path' => $path, 'available_at' => now()]);
+                $this->assertSame(1, $task->id);
+            });
+        }
+        $beta->update(['maintenance_at' => now()]);
+
+        $this->artisan('storage:cleanup-private')->assertSuccessful();
+
+        $disk->assertMissing('private/'.$alpha->uuid.'/fixture.pdf');
+        $disk->assertExists('private/'.$beta->uuid.'/fixture.pdf');
+        $tenancy = app(TenantDatabaseManager::class);
+        $this->assertSame($this->centralConnection, DB::getDefaultConnection());
+        $this->assertNull($tenancy->current());
+        $this->assertFalse(Schema::hasTable('storage_cleanup_tasks'));
+        $tenancy->run($alpha, fn () => $this->assertSame('completed', StorageCleanupTask::findOrFail(1)->status));
+        $tenancy->run($beta, fn () => $this->assertSame('pending', StorageCleanupTask::findOrFail(1)->status), provisioning: true);
     }
 
     public function test_client_users_cannot_access_platform_even_with_a_local_super_admin_role(): void

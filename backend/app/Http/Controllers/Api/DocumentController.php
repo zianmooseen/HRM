@@ -9,12 +9,12 @@ use App\Models\Document;
 use App\Models\Employee;
 use App\Services\Audit\AuditLogger;
 use App\Services\Auth\CompanyAccess;
+use App\Services\Storage\PrivateFileResponse;
 use App\Services\Storage\PrivateStorageCleanup;
 use App\Services\Storage\PrivateUpload;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DocumentController extends Controller
@@ -26,6 +26,7 @@ class DocumentController extends Controller
         private readonly AuditLogger $audit,
         private readonly PrivateUpload $uploads,
         private readonly PrivateStorageCleanup $cleanup,
+        private readonly PrivateFileResponse $files,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -95,9 +96,7 @@ class DocumentController extends Controller
         $this->ensureOwned($document, $company->id);
         $this->ensureSelfEmployee($request, $document->employee_id);
 
-        abort_unless(Storage::disk($document->disk)->exists($document->path), 404, 'Document file was not found.');
-
-        return Storage::disk($document->disk)->download($document->path, $document->original_file_name);
+        return $this->files->make($document->disk, $document->path, $document->original_file_name, $document->mime_type);
     }
 
     public function preview(Request $request, Document $document): StreamedResponse
@@ -107,11 +106,7 @@ class DocumentController extends Controller
         $this->ensureSelfEmployee($request, $document->employee_id);
 
         abort_unless(str_starts_with((string) $document->mime_type, 'image/'), 422, 'Only image documents can be previewed.');
-        abort_unless(Storage::disk($document->disk)->exists($document->path), 404, 'Document file was not found.');
-
-        return Storage::disk($document->disk)->response($document->path, $document->original_file_name, [
-            'Content-Type' => $document->mime_type,
-        ], 'inline');
+        return $this->files->make($document->disk, $document->path, $document->original_file_name, $document->mime_type, inline: true);
     }
 
     public function destroy(Request $request, Document $document): JsonResponse

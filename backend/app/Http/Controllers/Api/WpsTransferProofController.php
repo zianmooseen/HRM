@@ -11,6 +11,7 @@ use App\Models\WpsTransferProof;
 use App\Services\Audit\AuditLogger;
 use App\Services\Auth\CompanyAccess;
 use App\Services\Payroll\WpsComplianceService;
+use App\Services\Storage\PrivateFileResponse;
 use App\Services\Storage\PrivateStorageCleanup;
 use App\Services\Storage\PrivateUpload;
 use Illuminate\Http\JsonResponse;
@@ -29,6 +30,7 @@ class WpsTransferProofController extends Controller
         private readonly WpsComplianceService $compliance,
         private readonly PrivateUpload $uploads,
         private readonly PrivateStorageCleanup $cleanup,
+        private readonly PrivateFileResponse $files,
     ) {}
 
     public function store(StoreWpsTransferProofRequest $request, WpsPayrollBatch $batch): JsonResponse
@@ -106,16 +108,16 @@ class WpsTransferProofController extends Controller
             $proof = $batch->proofs()->where('company_id', $company->id)->where('payroll_period_id', $batch->payroll_period_id)
                 ->lockForUpdate()->findOrFail($proof->id);
 
-            if ($proof->status === $data['status']) {
-                return $proof;
-            }
-
-            abort_unless(in_array($proof->status, ['uploaded', 'needs_review'], true), 409, 'This transfer proof has already been reviewed.');
+            $sameStatus = $proof->status === $data['status'];
+            abort_unless($sameStatus || in_array($proof->status, ['uploaded', 'needs_review'], true), 409, 'This transfer proof has already been reviewed.');
             if ($data['status'] === 'verified') {
                 $valid = $proof->disk || $proof->path
                     ? $proof->disk && $proof->path && Storage::disk($proof->disk)->exists($proof->path)
                     : filled($proof->provider_reference) || filled($proof->transaction_reference);
                 abort_unless($valid, 409, 'A transfer proof file or external reference is required to verify this proof.');
+            }
+            if ($sameStatus) {
+                return $proof;
             }
 
             $before = $proof->toArray();
@@ -140,11 +142,12 @@ class WpsTransferProofController extends Controller
     {
         $company = $this->company($request, 'salary_transfers.view');
         abort_unless($proof->company_id === $company->id, 403, 'You are not authorized to perform this action.');
-        abort_unless($proof->disk && $proof->path && Storage::disk($proof->disk)->exists($proof->path), 404);
+        abort_unless($proof->disk && $proof->path, 404);
+        $response = $this->files->make($proof->disk, $proof->path, $proof->original_file_name, $proof->mime_type);
 
         $this->audit->log($request, 'wps_transfer_proof.downloaded', $proof);
 
-        return Storage::disk($proof->disk)->download($proof->path, $proof->original_file_name);
+        return $response;
     }
 
     private function company(Request $request, string $permission)

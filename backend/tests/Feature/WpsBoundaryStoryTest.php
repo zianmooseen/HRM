@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\Company;
 use App\Models\AuditLog;
+use App\Models\Company;
 use App\Models\PayrollPeriod;
 use App\Models\WpsPayrollBatch;
 use Illuminate\Filesystem\FilesystemAdapter;
@@ -94,6 +94,42 @@ class WpsBoundaryStoryTest extends StoryTestCase
         $this->assertDatabaseMissing('audit_logs', ['action' => 'wps_transfer_proof.verified']);
     }
 
+    public function test_repeated_proof_decision_is_idempotent_and_second_proof_cannot_downgrade_batch(): void
+    {
+        $batch = $this->batch();
+        $first = $this->postJson('/api/wps-payroll-batches/'.$batch->id.'/proofs', [
+            'proof_type' => 'manual_reference', 'transaction_reference' => 'QA-FIRST',
+        ])->assertCreated()->json('data.wps_transfer_proof.id');
+        $url = '/api/wps-transfer-proofs/'.$first.'/verify';
+        $this->postJson($url, ['status' => 'verified'])->assertOk();
+        $this->postJson($url, ['status' => 'verified'])->assertOk();
+        $this->postJson($url, ['status' => 'rejected', 'notes' => 'Conflicting final decision'])->assertConflict();
+        $this->assertSame(1, AuditLog::where('action', 'wps_transfer_proof.verified')->where('auditable_id', $first)->count());
+
+        $second = $this->postJson('/api/wps-payroll-batches/'.$batch->id.'/proofs', [
+            'proof_type' => 'manual_reference', 'transaction_reference' => 'QA-SECOND',
+        ])->assertCreated()->json('data.wps_transfer_proof.id');
+        $this->postJson('/api/wps-transfer-proofs/'.$second.'/verify', ['status' => 'rejected', 'notes' => 'Receipt did not match'])->assertOk();
+        $this->assertSame('verified', $batch->fresh()->proof_status);
+    }
+
+    public function test_missing_private_file_cannot_be_marked_as_verified(): void
+    {
+        Storage::fake('local');
+        $batch = $this->batch();
+        $proof = $batch->proofs()->create(['company_id' => $this->company->id, 'payroll_period_id' => $batch->payroll_period_id,
+            'proof_type' => 'bank_confirmation', 'status' => 'uploaded', 'disk' => 'local', 'path' => 'missing.pdf', 'uploaded_by' => $this->actor->id]);
+        $this->postJson('/api/wps-transfer-proofs/'.$proof->id.'/verify', ['status' => 'verified'])->assertConflict();
+        $this->assertSame('uploaded', $proof->fresh()->status);
+        $this->assertDatabaseMissing('audit_logs', ['action' => 'wps_transfer_proof.verified']);
+
+        Storage::disk('local')->put($proof->path, 'synthetic proof bytes');
+        $this->postJson('/api/wps-transfer-proofs/'.$proof->id.'/verify', ['status' => 'verified'])->assertOk();
+        Storage::disk('local')->delete($proof->path);
+        $this->postJson('/api/wps-transfer-proofs/'.$proof->id.'/verify', ['status' => 'verified'])->assertConflict();
+        $this->assertSame(1, AuditLog::where('action', 'wps_transfer_proof.verified')->where('auditable_id', $proof->id)->count());
+    }
+
     private function exportablePeriod(): PayrollPeriod
     {
         $this->company->update(['mohre_establishment_number' => 'MOHRE-FIXTURE', 'wps_bank_name' => 'Fixture bank',
@@ -126,5 +162,26 @@ class WpsBoundaryStoryTest extends StoryTestCase
         WpsPayrollBatch::findOrFail($id)->update(['status' => 'submitted']);
         $this->postJson($path)->assertUnprocessable();
         $this->assertSame('submitted', WpsPayrollBatch::findOrFail($id)->status);
+    }
+
+    public function test_generation_rolls_back_batch_items_and_period_status_if_audit_fails(): void
+    {
+        $period = $this->exportablePeriod();
+        $event = 'eloquent.creating: '.AuditLog::class;
+        AuditLog::getEventDispatcher()->listen($event, function (AuditLog $log): void {
+            if ($log->action === 'wps_payroll_batch.generated') {
+                throw new \RuntimeException('Injected audit failure.');
+            }
+        });
+        try {
+            $this->postJson('/api/payroll-periods/'.$period->id.'/wps-export')->assertStatus(500);
+        } finally {
+            AuditLog::getEventDispatcher()->forget($event);
+        }
+
+        $this->assertDatabaseCount('wps_payroll_batches', 0);
+        $this->assertDatabaseCount('wps_payroll_batch_items', 0);
+        $this->assertSame('not_started', $period->fresh()->wps_status);
+        $this->assertDatabaseMissing('audit_logs', ['action' => 'wps_payroll_batch.generated']);
     }
 }

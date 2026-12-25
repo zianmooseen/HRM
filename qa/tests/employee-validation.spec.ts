@@ -1,4 +1,4 @@
-import { test, expect, api, budget, note } from '../support/fixtures.js';
+import { test, expect, api, budget, note, trackEmployee } from '../support/fixtures.js';
 import { randomUUID } from 'node:crypto';
 import type { Locator, Page } from '@playwright/test';
 
@@ -56,10 +56,11 @@ test('HRM-013 duplicate create code focuses its linked error and can be correcte
     await page.getByTestId('employee-submit').click();
     await expect(page).toHaveURL(/\/employees\/\d+$/);
     id = Number(new URL(page.url()).pathname.split('/').pop());
+    trackEmployee(context, 'A', id, code);
     const rows = (await (await api(context, 'A.admin', '/employees?search=' + code)).json()).data.employees;
     expect(rows).toHaveLength(1);
     expect(rows[0].phone).toBe('0501234567');
-  } finally { if (id) await api(context, 'A.admin', '/employees/' + id, 'DELETE'); }
+  } finally { if (id) trackEmployee(context, 'A', id, code); }
 });
 
 test('HRM-013 multiple server errors retain IBAN help, dates and valid zero compensation', async ({ page, context }, info) => {
@@ -99,10 +100,11 @@ test('HRM-013 multiple server errors retain IBAN help, dates and valid zero comp
     await page.getByTestId('employee-submit').click();
     await expect(page).toHaveURL(/\/employees\/\d+$/);
     id = Number(new URL(page.url()).pathname.split('/').pop());
+    trackEmployee(context, 'A', id, code);
     const employee = (await (await api(context, 'A.admin', '/employees/' + id)).json()).data.employee;
     expect(employee.basic_salary).toBe('0.00');
     expect(employee.contract_end_date).toBe('2026-11-10');
-  } finally { if (id) await api(context, 'A.admin', '/employees/' + id, 'DELETE'); }
+  } finally { if (id) trackEmployee(context, 'A', id, code); }
 });
 
 test('HRM-013 edit errors are linked and failed validation preserves the employee version', async ({ page, context }, info) => {
@@ -134,5 +136,5 @@ test('HRM-013 edit errors are linked and failed validation preserves the employe
     const updated = (await (await api(context, 'A.admin', '/employees/' + original.id)).json()).data.employee;
     expect(updated.phone).toBe('Unsaved phone');
     expect(updated.version).toBe(original.version + 1);
-  } finally { await api(context, 'A.admin', '/employees/' + original.id, 'DELETE'); }
+  } finally { trackEmployee(context, 'A', original.id, original.employee_code); }
 });

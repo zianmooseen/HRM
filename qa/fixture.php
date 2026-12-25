@@ -66,11 +66,26 @@ if (($argv[1] ?? '') === 'cleanup-records') {
     $f = json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
     $entries = json_decode($argv[2] ?? '[]', true, flags: JSON_THROW_ON_ERROR);
     foreach ($entries as $entry) {
-        if (! in_array($entry['alias'], ['A', 'B'], true) || ! is_int($entry['id']) || in_array($entry['id'], $f['companies'][$entry['alias']]['employee_ids'], true)) {
+        if (! in_array($entry['alias'] ?? null, ['A', 'B'], true) || ! is_int($entry['id'] ?? null) || $entry['id'] <= 0
+            || ! is_string($entry['code'] ?? null) || $entry['code'] === ''
+            || in_array($entry['id'], $f['companies'][$entry['alias']]['employee_ids'], true)) {
             throw new RuntimeException('Cleanup refused a seed or unknown record.');
         }
-        $client = PlatformClient::findOrFail($f['companies'][$entry['alias']]['client_id']);
-        app(TenantDatabaseManager::class)->run($client, fn () => Employee::whereKey($entry['id'])->delete());
+        $company = $f['companies'][$entry['alias']];
+        $client = PlatformClient::findOrFail($company['client_id']);
+        app(TenantDatabaseManager::class)->run($client, function () use ($entry, $company): void {
+            $query = Employee::query()->whereKey($entry['id'])->where('company_id', $company['company_id']);
+            $employee = $query->first();
+            if (! $employee) {
+                return;
+            }
+            if ($employee->employee_code !== $entry['code']) {
+                throw new RuntimeException('Cleanup refused a record with a different employee code.');
+            }
+            if ($employee->delete() !== true || $query->exists()) {
+                throw new RuntimeException('Tracked employee was not removed from the active fixture.');
+            }
+        });
     }
     exit;
 }

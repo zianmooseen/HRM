@@ -1,7 +1,27 @@
-import { test, expect, api, manifest, login } from '../support/fixtures.js';
+import { test, expect, api, cleanupEmployees, manifest, login, trackEmployee } from '../support/fixtures.js';
 import { randomUUID } from 'node:crypto';
 
 const payload = (extra = {}) => ({ employee_code: 'HRM003-' + randomUUID().slice(0, 8), first_name: 'Salary', last_name: 'Regression', status: 'draft', ...extra });
+
+test('HRM-031 employee salary inputs submit fractional amounts and preserve cents', async ({ page, context }) => {
+  const data = payload();
+  await page.goto('/employees/create');
+  await page.waitForFunction(() => Boolean((document.querySelector('#__nuxt') as HTMLElement & { __vue_app__?: unknown })?.__vue_app__));
+  await page.getByTestId('employee-code').fill(data.employee_code);
+  await page.getByTestId('employee-first-name').fill(data.first_name);
+  await page.getByTestId('employee-last-name').fill(data.last_name);
+  await page.getByLabel('Basic salary', { exact: true }).fill('1000.50');
+  await page.getByLabel('Monthly package estimate', { exact: true }).fill('9000.99');
+  expect(await page.getByLabel('Basic salary', { exact: true }).evaluate((input: HTMLInputElement) => input.validity.valid)).toBe(true);
+  const created = page.waitForResponse(response => new URL(response.url()).pathname === '/api/employees' && response.request().method() === 'POST');
+  await page.getByTestId('employee-submit').click();
+  const response = await created;
+  expect(response.status()).toBe(201);
+  const employee = (await response.json()).data.employee;
+  const persisted = await api(context, 'A.admin', `/employees/${employee.id}`);
+  expect(persisted.status()).toBe(200);
+  expect((await persisted.json()).data.employee).toMatchObject({ basic_salary: '1000.50', monthly_salary: '9000.99' });
+});
 
 test('HRM-003 authorized salary creation UI and existing updates', async ({ page, context }) => {
   await page.goto('/employees/create');
@@ -19,14 +39,14 @@ test('HRM-003 authorized salary creation UI and existing updates', async ({ page
     expect(update.status()).toBe(200);
     expect((await update.json()).data.employee.basic_salary).toBe('9000.00');
   } finally {
-    expect((await api(context, 'A.admin', url, 'DELETE')).status()).toBe(200);
+    cleanupEmployees(context);
     expect((await api(context, 'A.admin', url)).status()).toBe(404);
   }
 });
 
 test.describe('HR salary restrictions', () => {
   test.use({ accountKey: 'A.hr_manager' });
-  test('HRM-003 HR create form omits salary and creates an employee without it', async ({ page, browser }) => {
+  test('HRM-003 HR create form omits salary and creates an employee without it', async ({ page, browser, context }) => {
     const code = payload().employee_code;
     await page.goto('/employees/create');
     await expect(page.getByLabel('Basic salary', { exact: true })).toHaveCount(0);
@@ -41,6 +61,7 @@ test.describe('HR salary restrictions', () => {
     const created = await response;
     expect(created.status()).toBe(201);
     const employee = (await created.json()).data.employee;
+    trackEmployee(context, 'A', employee.id, code);
     try {
       expect(submitted).not.toHaveProperty('basic_salary');
       expect(submitted).not.toHaveProperty('monthly_salary');
@@ -52,7 +73,7 @@ test.describe('HR salary restrictions', () => {
       try {
         await login(await admin.newPage(), 'A.admin');
         const url = '/employees/' + employee.id;
-        expect((await api(admin, 'A.admin', url, 'DELETE')).status()).toBe(200);
+        cleanupEmployees(context);
         expect((await api(admin, 'A.admin', url)).status()).toBe(404);
       } finally {
         await admin.close();

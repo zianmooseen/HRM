@@ -1,14 +1,23 @@
-import {test as base,expect, Browser, BrowserContext, Page, APIResponse, TestInfo} from '@playwright/test';
+import {test as base,expect, BrowserContext, Page, APIResponse, Response, TestInfo} from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
-const created = new WeakMap<BrowserContext,Array<{alias:string,id:number}>>();
-export function trackEmployee(context:BrowserContext,alias:string,id:number) {
-  if(!Number.isInteger(id) || id<=0) return;
+const created = new WeakMap<BrowserContext,Array<{alias:string,id:number,code:string}>>();
+export function trackEmployee(context:BrowserContext,alias:string,id:number,code:string) {
+  if(!['A','B'].includes(alias) || !Number.isInteger(id) || id<=0 || typeof code!=='string' || !code) {
+    throw new Error('Employee cleanup requires a known tenant, record ID and exact fixture code.');
+  }
   const entries=created.get(context)||[];
   if(!entries.some(entry=>entry.alias===alias && entry.id===id)) {
-    entries.push({alias,id});
+    entries.push({alias,id,code});
     created.set(context,entries);
+  }
+}
+export function cleanupEmployees(context:BrowserContext) {
+  const entries=created.get(context)||[];
+  if(entries.length) {
+    execFileSync('php',['qa/fixture.php','cleanup-records',JSON.stringify(entries)],{cwd:path.resolve('..'),env:process.env});
+    created.delete(context);
   }
 }
 export const state=process.env.QA_STATE!;
@@ -55,8 +64,9 @@ export async function api(context:BrowserContext,key:string,url:string,method='G
   await budget(key);
   const cookies=await context.cookies();const xsrf=cookies.find(c=>c.name==='XSRF-TOKEN');
   const response=await context.request.fetch('/api'+url,{method,data,headers:{Accept:'application/json',Origin:process.env.QA_BASE_URL!,Referer:process.env.QA_BASE_URL!+'/',...(csrf&&xsrf?{'X-XSRF-TOKEN':decodeURIComponent(xsrf.value)}:{})}});
-  if(url==='/employees' && method==='POST' && response.status()===201) {
-    const entries=created.get(context)||[];entries.push({alias:key[0],id:(await response.json()).data.employee.id});created.set(context,entries);
+  if(url==='/employees' && method==='POST' && response.status()===201 && /^[AB]\./.test(key)) {
+    const employee=(await response.json()).data.employee;
+    trackEmployee(context,key[0],employee.id,employee.employee_code);
   }
   return response;
 }
@@ -84,16 +94,31 @@ export const test=base.extend<Options>({
    await testInfo.attach('browser-diagnostics',{body:JSON.stringify({errors,unexpected_server_errors:failures}),contentType:'application/json'});
    expect(errors,'Unhandled browser errors').toEqual([]); expect(failures,'Unexpected server failures').toEqual([]);
  },
- failureEvidence:[async({context},use,info)=>{
-   await use();
-   if(info.status!==info.expectedStatus && !context.pages().length) {
-     const p=await context.newPage();await p.setContent('<h1>API regression failure</h1><p></p>');
-     await p.locator('p').evaluate((e,title)=>e.textContent=title,info.title);
-     const file=info.outputPath('api-failure.png');await p.screenshot({path:file});
-     await info.attach('API failure screenshot',{path:file,contentType:'image/png'});
+ failureEvidence:[async({context,accountKey},use,info)=>{
+   const pending:Promise<unknown>[]=[];
+   const onResponse=(response:Response)=>{
+     if(!/^[AB]\./.test(accountKey) || response.status()!==201 || response.request().method()!=='POST'
+       || new URL(response.url()).pathname!=='/api/employees') return;
+     const capture=response.json().then(({data})=>trackEmployee(context,accountKey[0],data.employee.id,data.employee.employee_code));
+     // Settlement is checked at teardown, including when a test assertion throws.
+     capture.catch(()=>{});
+     pending.push(capture);
+   };
+   context.on('response',onResponse);
+   try {
+     await use();
+     if(info.status!==info.expectedStatus && !context.pages().length) {
+       const p=await context.newPage();await p.setContent('<h1>API regression failure</h1><p></p>');
+       await p.locator('p').evaluate((e,title)=>e.textContent=title,info.title);
+       const file=info.outputPath('api-failure.png');await p.screenshot({path:file});
+       await info.attach('API failure screenshot',{path:file,contentType:'image/png'});
+     }
+   } finally {
+     context.off('response',onResponse);
+     const results=await Promise.allSettled(pending);
+     cleanupEmployees(context);
+     expect(results.filter(result=>result.status==='rejected'),'Register all successful UI employee creations').toHaveLength(0);
    }
-   const entries=created.get(context)||[];
-   if(entries.length)execFileSync('php',['qa/fixture.php','cleanup-records',JSON.stringify(entries)],{cwd:path.resolve('..'),env:process.env});
  },{auto:true}],
 });
 export {expect};

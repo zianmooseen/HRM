@@ -50,3 +50,7 @@ The [scenario-coverage matrix](scenario-coverage-matrix.csv) records all 443 cat
 The added browser regressions cover HRM-005, 006, 007, 008, 009, 014, 015, 016, 017 and 018. All ten passed in each full attempt. They use authenticated browser contexts and real HTTP requests. The document cleanup test injects its failure at metadata persistence through a guarded QA-only front controller and checks both the metadata and stored file.
 
 Before production, close HRM-029, obtain three clean full browser results, verify the Linux and GitHub Actions path, and complete the [staging verification](../../docs/staging-verification.md) with representative tenant databases and cloud storage. See the [defect register](../../docs/defects/README.md) for each of the 21 original findings.
+
+## Remediation branch follow-up
+
+The full regression table above remains evidence for `73c0ac5`. See [final remediation results](final-remediation-results.md) for the later branch and its release decision. The staging rehearsal remains mandatory.

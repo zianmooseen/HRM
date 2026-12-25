@@ -38,3 +38,7 @@ All three fresh runs used clean commit `73c0ac5eb75736c1abf64f01110f227cd10e7dd1
 | GET `/platform/companies` | 2 | 248 / 276 / 223 ms | under 1 ms in all three | Nuxt 247.2 / 274.7 / 222.3 ms | — |
 
 The result verifies the local mitigation under the observed workloads. The Nginx package and network path both changed, and the historical proxy logs do not contain connect-phase measurements. The exact historical trigger remains unconfirmed. The results provide neither production latency targets nor private storage and staging benchmarks.
+
+## Remediation performance scope
+
+The directory regression verifies representative datasets containing 100, 1,000, 5,000 and 10,000 synthetic employees. The directory uses bounded pages and the manager lookup sends at most 40 matches. The isolated k6 workload in `qa/load` supports a two-user probe and progressive profiles. The full Ubuntu 4-vCPU, 8-GB topology and k6 measurements are pending. Historical proxy timings above apply to the earlier Phase 2 candidate.

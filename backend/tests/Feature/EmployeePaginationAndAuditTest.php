@@ -12,6 +12,7 @@ use App\Models\WpsPayrollBatch;
 use Database\Seeders\LegalRuleSeeder;
 use Database\Seeders\RoleAndPermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -113,6 +114,7 @@ class EmployeePaginationAndAuditTest extends TestCase
         Sanctum::actingAs($admin);
 
         $inserted = 0;
+        $measurements = [];
         foreach ([100, 1000, 5000, 10000] as $size) {
             foreach (array_chunk(range($inserted + 1, $size), 100) as $batch) {
                 Employee::query()->insert(array_map(fn ($index) => [
@@ -126,14 +128,34 @@ class EmployeePaginationAndAuditTest extends TestCase
             $child = Employee::where('employee_code', 'LOAD-2')->firstOrFail();
             $child->update(['manager_employee_id' => $subject->id]);
 
+            $connection = DB::connection();
+            $connection->flushQueryLog();
+            $connection->enableQueryLog();
+            $start = hrtime(true);
             $directory = $this->getJson('/api/employees?per_page=25')->assertOk()
                 ->assertJsonCount(25, 'data.employees')->assertJsonPath('data.meta.total', $size);
-            $this->assertLessThan(64000, strlen($directory->getContent()));
-            $lookup = $this->getJson('/api/employees/lookup?manager_for='.$subject->id)->assertOk()
-                ->assertJsonCount(40, 'data.employees')->json('data.employees');
+            $directoryMeasurement = ['ms' => round((hrtime(true) - $start) / 1_000_000, 2),
+                'bytes' => strlen($directory->getContent()), 'queries' => count($connection->getQueryLog())];
+            $this->assertLessThan(64000, $directoryMeasurement['bytes']);
+            $this->assertLessThan(30, $directoryMeasurement['queries']);
+            $connection->flushQueryLog();
+            $start = hrtime(true);
+            $response = $this->getJson('/api/employees/lookup?manager_for='.$subject->id)->assertOk()
+                ->assertJsonCount(40, 'data.employees');
+            $lookupMeasurement = ['ms' => round((hrtime(true) - $start) / 1_000_000, 2),
+                'bytes' => strlen($response->getContent()), 'queries' => count($connection->getQueryLog())];
+            $connection->disableQueryLog();
+            $connection->flushQueryLog();
+            $this->assertLessThan(30, $lookupMeasurement['queries']);
+            $lookup = $response->json('data.employees');
             $this->assertNotContains($subject->id, array_column($lookup, 'id'));
             $this->assertNotContains($child->id, array_column($lookup, 'id'));
             $this->assertSame(['id', 'display_name', 'employee_code'], array_keys($lookup[0]));
+            $measurements[] = ['employees' => $size, 'directory' => $directoryMeasurement, 'lookup' => $lookupMeasurement];
+        }
+
+        if ($path = getenv('HRM_QA_DIRECTORY_METRICS')) {
+            file_put_contents($path, json_encode(['database' => DB::connection()->getDriverName(), 'samples' => $measurements], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
         }
     }
 

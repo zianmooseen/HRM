@@ -1,4 +1,5 @@
-import type { ApiResponse, ApiSuccess } from '../../../shared/types/api'
+import type { ApiSuccess } from '../../../shared/types/api'
+import { apiRequestHeaders, readApiResponse, readXsrfCookie } from './api-transport'
 import { requiresCompanyScope, scopedApiUrl } from './organization-scope'
 
 export function useApiClient() {
@@ -24,44 +25,30 @@ export function useApiClient() {
     }
   }
 
-  function xsrfToken() {
-    if (import.meta.server) {
-      return null
-    }
-
-    const match = document.cookie
-      .split('; ')
-      .find((cookie) => cookie.startsWith('XSRF-TOKEN='))
-
-    return match ? decodeURIComponent(match.slice(match.indexOf('=') + 1)) : null
-  }
-
   async function request<T>(path: string, options: RequestInit = {}): Promise<ApiSuccess<T>> {
     if (scope.enabled && (!scope.ready || !scope.companyId) && requiresCompanyScope(path)) {
       throw { success: false, message: 'Select an available company before loading this page.' }
     }
-    const token = xsrfToken()
+    const token = import.meta.server ? null : readXsrfCookie(document.cookie)
     const isFormData = options.body instanceof FormData
     const { headers: optionHeaders, ...restOptions } = options
-    const response = await fetch(url(path), {
-      credentials: 'include',
-      ...restOptions,
-      headers: {
-        Accept: 'application/json',
-        ...serverHeaders(),
-        ...(!isFormData ? { 'Content-Type': 'application/json' } : {}),
-        ...(token ? { 'X-XSRF-TOKEN': token } : {}),
-        ...(optionHeaders || {}),
-      },
-    })
-
-    const contentType = response.headers.get('content-type') || ''
-    const isJson = contentType.includes('application/json')
-    const payload = (response.status === 204
-      ? { success: response.ok, message: '', data: undefined as T }
-      : isJson
-        ? await response.json()
-        : { success: false, message: `Unexpected response (${response.status}).` }) as ApiResponse<T>
+    let response: Response
+    try {
+      response = await fetch(url(path), {
+        credentials: 'include',
+        ...restOptions,
+        headers: apiRequestHeaders({
+          Accept: 'application/json',
+          ...serverHeaders(),
+          ...(!isFormData ? { 'Content-Type': 'application/json' } : {}),
+          ...(token ? { 'X-XSRF-TOKEN': token } : {}),
+        }, optionHeaders),
+      })
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') throw error
+      throw { success: false, message: 'Could not reach the server. Check your connection and try again.' }
+    }
+    const payload = await readApiResponse<T>(response)
 
     if (!response.ok || !payload.success) {
       throw payload

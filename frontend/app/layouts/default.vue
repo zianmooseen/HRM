@@ -324,7 +324,7 @@ watch(
         const key = sectionKey(group.label, section.label)
 
         if (next[key] === undefined) {
-          next[key] = Boolean(section.defaultOpen || isSectionActive(section))
+          next[key] = Boolean(('defaultOpen' in section && section.defaultOpen) || isSectionActive(section))
         }
 
         if (isSectionActive(section)) {

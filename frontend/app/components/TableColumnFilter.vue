@@ -24,12 +24,13 @@
 
 <script setup lang="ts">
 withDefaults(defineProps<{
-  modelValue: string
+  modelValue?: string
   label: string
   placeholder?: string
   type?: 'text' | 'date' | 'number'
   options?: Array<{ label: string, value: string }>
 }>(), {
+  modelValue: '',
   placeholder: '',
   type: 'text',
   options: () => [],

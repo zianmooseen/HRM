@@ -14,6 +14,7 @@ use App\Services\Payroll\WpsComplianceService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\DB;
 
 class WpsPayrollBatchController extends Controller
 {
@@ -75,35 +76,41 @@ class WpsPayrollBatchController extends Controller
         $this->ensureOwned($batch, $company->id);
 
         $data = $request->validated();
-        $before = $batch->toArray();
-        $transition = $this->compliance->transition($batch, $data['status'], $data['manual_override_reason'] ?? null);
 
-        // Feature flow step 2: status tracking mirrors the external WPS submission lifecycle without calling MoHRE directly.
-        $batch->update([
-            ...$transition,
-            'rejection_reason' => $data['status'] === 'rejected' ? ($data['rejection_reason'] ?? null) : null,
-            'failure_reason' => $data['status'] === 'failed' ? ($data['failure_reason'] ?? null) : null,
-            'bank_reference' => $data['bank_reference'] ?? $batch->bank_reference,
-            'provider_reference' => $data['provider_reference'] ?? $batch->provider_reference,
-            'response_filename' => $data['response_filename'] ?? $batch->response_filename,
-            'response_details_json' => $data['response_details'] ?? $batch->response_details_json,
-            'status_updated_by' => $request->user()->id,
-        ]);
-        $batch->payrollPeriod()->update([
-            'wps_status' => match ($data['status']) {
-                'generated' => 'file_generated',
-                'submitted' => 'submitted_to_provider',
-                'accepted' => 'accepted_by_provider',
-                'rejected' => 'rejected_by_provider',
-                default => $data['status'],
-            },
-            'locked_at' => in_array($data['status'], ['accepted', 'paid', 'manual_override'], true) ? now() : $batch->payrollPeriod?->locked_at,
-            'locked_by' => in_array($data['status'], ['accepted', 'paid', 'manual_override'], true) ? $request->user()->id : $batch->payrollPeriod?->locked_by,
-        ]);
-        $this->audit->log($request, 'wps_payroll_batch.status_updated', $batch, $before, $batch->fresh()->toArray());
+        $batch = DB::transaction(function () use ($request, $batch, $data): WpsPayrollBatch {
+            $locked = WpsPayrollBatch::query()->lockForUpdate()->findOrFail($batch->id);
+            $before = $locked->toArray();
+            $transition = $this->compliance->transition($locked, $data['status'], $data['manual_override_reason'] ?? null);
+
+            // Feature flow step 2: status tracking mirrors the external WPS submission lifecycle without calling MoHRE directly.
+            $locked->update([
+                ...$transition,
+                'rejection_reason' => $data['status'] === 'rejected' ? ($data['rejection_reason'] ?? null) : null,
+                'failure_reason' => $data['status'] === 'failed' ? ($data['failure_reason'] ?? null) : null,
+                'bank_reference' => $data['bank_reference'] ?? $locked->bank_reference,
+                'provider_reference' => $data['provider_reference'] ?? $locked->provider_reference,
+                'response_filename' => $data['response_filename'] ?? $locked->response_filename,
+                'response_details_json' => $data['response_details'] ?? $locked->response_details_json,
+                'status_updated_by' => $request->user()->id,
+            ]);
+            $locked->payrollPeriod()->update([
+                'wps_status' => match ($data['status']) {
+                    'generated' => 'file_generated',
+                    'submitted' => 'submitted_to_provider',
+                    'accepted' => 'accepted_by_provider',
+                    'rejected' => 'rejected_by_provider',
+                    default => $data['status'],
+                },
+                'locked_at' => in_array($data['status'], ['accepted', 'paid', 'manual_override'], true) ? now() : $locked->payrollPeriod?->locked_at,
+                'locked_by' => in_array($data['status'], ['accepted', 'paid', 'manual_override'], true) ? $request->user()->id : $locked->payrollPeriod?->locked_by,
+            ]);
+            $this->audit->log($request, 'wps_payroll_batch.status_updated', $locked, $before, $locked->fresh()->toArray());
+
+            return $locked->fresh(['payrollPeriod', 'items', 'mohreEstablishment', 'wpsProvider', 'proofs']);
+        });
 
         return $this->success('WPS payroll batch status updated.', [
-            'wps_payroll_batch' => new WpsPayrollBatchResource($batch->fresh(['payrollPeriod', 'items', 'mohreEstablishment', 'wpsProvider', 'proofs'])),
+            'wps_payroll_batch' => new WpsPayrollBatchResource($batch),
         ]);
     }
 

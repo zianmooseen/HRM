@@ -188,6 +188,14 @@ class AuditLogController extends Controller
             return $user->hasPermission('payroll.view');
         }
 
+        if (str_starts_with($log->action, 'employee_termination.')) {
+            return $user->hasPermission('payroll.view') || $user->hasPermission('employees.view_salary');
+        }
+
+        if (str_starts_with($log->action, 'wps_payroll_batch.') || str_starts_with($log->action, 'wps_transfer_proof.') || str_starts_with($log->action, 'wps_setting.')) {
+            return $user->hasPermission('salary_transfers.view');
+        }
+
         if (str_contains($log->action, 'salary')) {
             return $user->hasPermission('employees.view_salary');
         }

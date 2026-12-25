@@ -1,4 +1,4 @@
-import {test,expect,api,note,manifest} from '../support/fixtures.js';
+import {test,expect,api,note,trackEmployee} from '../support/fixtures.js';
 import {randomUUID} from 'node:crypto';
 
 async function ready(page:any,url:string) {
@@ -37,11 +37,11 @@ test('UI-005 @completion English core forms have left-to-right layout',async({pa
 test('UI-006 @completion Arabic employee input survives save display and refresh',async({page,context},info)=>{
  await note(info,['Fill employee create form with Arabic first and last names','Save through UI','Check displayed name and API fields','Refresh and compare again']);
  const code='QA-AR-'+randomUUID().slice(0,8);let id:number|undefined;
- try{await ready(page,'/employees/create');await fields(page,code,'ليلى','اختبار');id=await submit(page);
+ try{await ready(page,'/employees/create');await fields(page,code,'ليلى','اختبار');id=await submit(page);trackEmployee(context,'A',id);
   await expect(page.getByRole('heading').filter({hasText:'ليلى اختبار'})).toBeVisible();
   const e=(await (await api(context,'A.admin','/employees/'+id)).json()).data.employee;expect(e.first_name).toBe('ليلى');expect(e.last_name).toBe('اختبار');
   await page.reload();await expect(page.getByRole('heading').filter({hasText:'ليلى اختبار'})).toBeVisible();
- }finally{if(id)await api(context,'A.admin','/employees/'+id,'DELETE');}
+ }finally{if(id)trackEmployee(context,'A',id);}
 });
 test('UI-007 @completion keyboard completes required employee fields and submits',async({page,context},info)=>{
  await note(info,['Open create employee','Focus code then use keyboard input and Tab through required fields','Check focus and visible focus style','Submit using Enter and verify saved record']);
@@ -50,9 +50,9 @@ test('UI-007 @completion keyboard completes required employee fields and submits
   await page.keyboard.press('Tab');await expect(page.getByTestId('employee-first-name')).toBeFocused();
   expect(await page.getByTestId('employee-first-name').evaluate(e=>getComputedStyle(e).outlineStyle)).not.toBe('none');
   await page.keyboard.insertText('Keyboard');await page.keyboard.press('Tab');await expect(page.getByTestId('employee-last-name')).toBeFocused();await page.keyboard.insertText('Fixture');
-  await page.keyboard.press('Enter');await expect(page).toHaveURL(/\/employees\/\d+$/);id=Number(new URL(page.url()).pathname.split('/').pop());
+  await page.keyboard.press('Enter');await expect(page).toHaveURL(/\/employees\/\d+$/);id=Number(new URL(page.url()).pathname.split('/').pop());trackEmployee(context,'A',id);
   expect((await (await api(context,'A.admin','/employees/'+id)).json()).data.employee.employee_code).toBe(code);
- }finally{if(id)await api(context,'A.admin','/employees/'+id,'DELETE');}
+ }finally{if(id)trackEmployee(context,'A',id);}
 });
 test('UI-009 @completion server field error is associated with the duplicate code input',async({page},info)=>{
  await note(info,['Submit create employee using existing code QA-A-AR','Wait for visible server validation error','Require the invalid code input to expose aria-invalid and a referenced error message']);
@@ -64,15 +64,21 @@ test('UI-009 @completion server field error is associated with the duplicate cod
 });
 test('UI-010 @completion pending save prevents duplicate submission and persists once',async({page,context},info)=>{
  await note(info,['Hold the normal POST /employees request at the browser network boundary','Submit valid form','Check Saving/disabled control and dispatch a second click','Release and check exactly one saved employee']);
- const code='QA-WAIT-'+randomUUID().slice(0,8);let id:number|undefined;let posts=0;let release!:()=>void;
+ const code='QA-WAIT-'+randomUUID().slice(0,8);let id:number|undefined;let posts=0;let release!:()=>void;const pending:Promise<void>[]=[];
  const gate=new Promise<void>(r=>release=r);
+ const onResponse=(response:any)=>{
+  if(response.request().method()==='POST'&&/\/api\/employees(?:\?.*)?$/.test(response.url())&&response.status()===201){
+   pending.push((async()=>{try{const createdId=(await response.json())?.data?.employee?.id;if(Number.isInteger(createdId)){id=createdId;trackEmployee(context,'A',createdId);}}catch{}})());
+  }
+ };
+ page.on('response',onResponse);
  await page.route(/\/api\/employees(?:\?.*)?$/,async route=>{if(route.request().method()==='POST'){posts++;await gate;}await route.continue();});
  try{await ready(page,'/employees/create');await fields(page,code);await page.getByTestId('employee-submit').click();await expect.poll(()=>posts,{timeout:10_000}).toBe(1);
   await expect(page.getByTestId('employee-submit')).toBeDisabled();await expect(page.getByTestId('employee-submit')).toHaveText('Saving...');
   await page.getByTestId('employee-submit').evaluate((e:HTMLButtonElement)=>e.click());expect(posts).toBe(1);release();
-  await expect(page).toHaveURL(/\/employees\/\d+$/);id=Number(new URL(page.url()).pathname.split('/').pop());
+  await expect(page).toHaveURL(/\/employees\/\d+$/);id=Number(new URL(page.url()).pathname.split('/').pop());trackEmployee(context,'A',id);
   expect((await (await api(context,'A.admin','/employees?search='+code)).json()).data.employees).toHaveLength(1);
- }finally{release();if(id)await api(context,'A.admin','/employees/'+id,'DELETE');}
+ }finally{release();page.off('response',onResponse);await Promise.allSettled(pending);if(id)trackEmployee(context,'A',id);}
 });
 test('UI-011 @completion filtered empty list has a meaningful message and create action',async({page},info)=>{
  await note(info,['Open employee list','Filter by an impossible code','Check meaningful empty message and reachable create action']);
@@ -87,14 +93,14 @@ test('UI-012 @completion failed mutation shows an error and supports a successfu
  try{await ready(page,'/employees/create');await fields(page,code);await page.getByTestId('employee-submit').click();
   await expect(page.locator('form .error')).toBeVisible();await expect(page.getByTestId('employee-submit')).toBeEnabled();
   expect((await (await api(context,'A.admin','/employees?search='+code)).json()).data.employees).toHaveLength(0);
-  id=await submit(page);expect((await (await api(context,'A.admin','/employees?search='+code)).json()).data.employees).toHaveLength(1);
- }finally{if(id)await api(context,'A.admin','/employees/'+id,'DELETE');}
+  id=await submit(page);trackEmployee(context,'A',id);expect((await (await api(context,'A.admin','/employees?search='+code)).json()).data.employees).toHaveLength(1);
+ }finally{if(id)trackEmployee(context,'A',id);}
 });
 test('UI-013 @completion refresh and back never repeat employee creation',async({page,context},info)=>{
  await note(info,['Create employee via form','Reload detail page','Navigate to list then browser Back','Check one record and unchanged ID']);
  const code='QA-HIST-'+randomUUID().slice(0,8);let id:number|undefined;
- try{await ready(page,'/employees/create');await fields(page,code);id=await submit(page);await page.reload();
+ try{await ready(page,'/employees/create');await fields(page,code);id=await submit(page);trackEmployee(context,'A',id);await page.reload();
   await page.goto('/employees');await page.goBack();await expect(page).toHaveURL(new RegExp('/employees/'+id+'$'));
   const rows=(await (await api(context,'A.admin','/employees?search='+code)).json()).data.employees;expect(rows).toHaveLength(1);expect(rows[0].id).toBe(id);
- }finally{if(id)await api(context,'A.admin','/employees/'+id,'DELETE');}
+ }finally{if(id)trackEmployee(context,'A',id);}
 });

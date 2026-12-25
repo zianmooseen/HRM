@@ -33,7 +33,7 @@ export function useApiClient() {
       .split('; ')
       .find((cookie) => cookie.startsWith('XSRF-TOKEN='))
 
-    return match ? decodeURIComponent(match.split('=')[1]) : null
+    return match ? decodeURIComponent(match.slice(match.indexOf('=') + 1)) : null
   }
 
   async function request<T>(path: string, options: RequestInit = {}): Promise<ApiSuccess<T>> {
@@ -42,19 +42,26 @@ export function useApiClient() {
     }
     const token = xsrfToken()
     const isFormData = options.body instanceof FormData
+    const { headers: optionHeaders, ...restOptions } = options
     const response = await fetch(url(path), {
       credentials: 'include',
+      ...restOptions,
       headers: {
         Accept: 'application/json',
         ...serverHeaders(),
         ...(!isFormData ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { 'X-XSRF-TOKEN': token } : {}),
-        ...(options.headers || {}),
+        ...(optionHeaders || {}),
       },
-      ...options,
     })
 
-    const payload = (await response.json()) as ApiResponse<T>
+    const contentType = response.headers.get('content-type') || ''
+    const isJson = contentType.includes('application/json')
+    const payload = (response.status === 204
+      ? { success: response.ok, message: '', data: undefined as T }
+      : isJson
+        ? await response.json()
+        : { success: false, message: `Unexpected response (${response.status}).` }) as ApiResponse<T>
 
     if (!response.ok || !payload.success) {
       throw payload

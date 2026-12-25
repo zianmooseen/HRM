@@ -52,7 +52,7 @@ class DocumentController extends Controller
         $this->ensureSelfEmployee($request, $employee->id);
         $file = $request->file('file');
         $disk = config('filesystems.default', 'local');
-        $extension = $file->getClientOriginalExtension() ?: $file->extension();
+        $extension = $file->extension() ?: $file->getClientOriginalExtension();
         $path = $file->storeAs(
             "employee-documents/{$company->id}/{$employee->id}",
             (string) Str::uuid().'.'.$extension,
@@ -113,8 +113,7 @@ class DocumentController extends Controller
 
         return Storage::disk($document->disk)->response($document->path, $document->original_file_name, [
             'Content-Type' => $document->mime_type,
-            'Content-Disposition' => 'inline; filename="'.$document->original_file_name.'"',
-        ]);
+        ], 'inline');
     }
 
     public function destroy(Request $request, Document $document): JsonResponse
@@ -123,12 +122,17 @@ class DocumentController extends Controller
         $this->ensureOwned($document, $company->id);
 
         $before = $document->toArray();
-        Storage::disk($document->disk)->delete($document->path);
-        $document->update(['status' => 'deleted', 'deleted_by' => $request->user()->id]);
-        $document->delete();
+        $disk = $document->disk;
+        $path = $document->path;
 
-        // Feature flow step 2: deleting a sensitive employee document removes the file and keeps an audit record.
-        $this->audit->log($request, 'document.deleted', $document, $before, null);
+        // Feature flow step 2: commit metadata deletion and audit before removing the underlying file bytes.
+        DB::transaction(function () use ($request, $document, $before): void {
+            $document->update(['status' => 'deleted', 'deleted_by' => $request->user()->id]);
+            $document->delete();
+            $this->audit->log($request, 'document.deleted', $document, $before, null);
+        });
+
+        Storage::disk($disk)->delete($path);
 
         return $this->success('Document deleted.');
     }

@@ -3,6 +3,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 const created = new WeakMap<BrowserContext,Array<{alias:string,id:number}>>();
+export function trackEmployee(context:BrowserContext,alias:string,id:number) {
+  if(!Number.isInteger(id) || id<=0) return;
+  const entries=created.get(context)||[];
+  if(!entries.some(entry=>entry.alias===alias && entry.id===id)) {
+    entries.push({alias,id});
+    created.set(context,entries);
+  }
+}
 export const state=process.env.QA_STATE!;
 export const manifest=JSON.parse(fs.readFileSync(path.join(state,'qa-fixture.json'),'utf8'));
 export const account=(key:string)=>manifest.accounts[key];

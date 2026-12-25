@@ -68,6 +68,17 @@ class Handler extends ExceptionHandler
                     'message' => 'You are not authorized to perform this action.',
                 ], 403);
             }
+
+            if ($e instanceof HttpExceptionInterface && in_array($e->getStatusCode(), [405, 429, 503], true)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $e->getMessage() ?: match ($e->getStatusCode()) {
+                        405 => 'Method not allowed.',
+                        429 => 'Too many requests.',
+                        503 => 'Service unavailable.',
+                    },
+                ], $e->getStatusCode(), $e->getHeaders());
+            }
         }
 
         return parent::render($request, $e);

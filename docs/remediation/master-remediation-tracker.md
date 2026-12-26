@@ -34,6 +34,8 @@ The defect register already identifies HRM-030 as duplicate basic salary. HRM-05
 | HRM-051 | High | Prior settlement payments counted again | Three fail-before regressions reproduced overpayment, stale approval and audit rollback failure. | Payroll calculator, period and termination controllers | FIXED_VERIFIED | Settlement balance and rollback checks passed. | 2ef2d78. |
 | HRM-052 | High | Manual billing writes diverge from history | Five failing tests reproduced duplicate current subscriptions, duplicate payment edits and failed audit rollbacks. | Platform billing controller and ledger | FIXED_VERIFIED | 92 SQLite passes and four gated skips. | 3e3af56. Central payment-reference migration. |
 
+| HRM-053 | High | Tenant sessions fail after applying the Laravel advisory patch | Password verification runs against the central user with the same numeric ID before tenant resolution. | Sanctum configuration, `ResolveClientSession::handle()`, `ClientTenancyTest` | FIXED_VERIFIED | Two tests reproduced 401 after login. The focused run passed 26 tests with 281 assertions and four PostgreSQL-only skips. | [Defect report](../defects/hrm-053.md). Exact candidate PostgreSQL and browsers tracked in the release report. |
+
 | Phase | Status | Evidence and next work |
 | --- | --- | --- |
 | Business scenarios | PENDING | Reconcile the 443-row catalogue with approved requirements and actual implementations. |

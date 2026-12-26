@@ -117,6 +117,23 @@ class ClientTenancyTest extends TestCase
         $this->getJson('/api/me')->assertUnauthorized();
     }
 
+    public function test_a_tenant_password_change_revokes_only_that_tenant_session(): void
+    {
+        $alpha = $this->client('alpha');
+        $beta = $this->client('beta');
+        $tenancy = app(TenantDatabaseManager::class);
+        $this->withHeader('Origin', 'http://localhost:3000');
+
+        $this->postJson('/api/login', $this->login('alpha'))->assertOk();
+        $this->getJson('/api/me')->assertOk()->assertJsonPath('data.user.client_id', $alpha->id);
+        $tenancy->run($beta, fn () => User::firstOrFail()->update(['password' => 'New-beta-password-123']));
+        $this->getJson('/api/me')->assertOk()->assertJsonPath('data.user.client_id', $alpha->id);
+
+        $tenancy->run($alpha, fn () => User::firstOrFail()->update(['password' => 'New-alpha-password-123']));
+        $this->getJson('/api/me')->assertUnauthorized();
+        $this->assertSame($this->centralConnection, DB::getDefaultConnection());
+    }
+
     public function test_private_storage_cleanup_uses_the_task_tenant_and_preserves_paused_clients(): void
     {
         $alpha = $this->client('alpha');

@@ -8,6 +8,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\Http\Middleware\AuthenticateSession;
 
 class ResolveClientSession
 {
@@ -51,15 +52,23 @@ class ResolveClientSession
             abort_if($request->is('api/platform/*'), 403);
         }
 
+        $handle = function (Request $request) use ($login, $next) {
+            // Login validates fresh credentials. Existing sessions need the password
+            // check inside the selected database, where the session user ID belongs.
+            return ! $login && $request->attributes->get('sanctum')
+                ? app(AuthenticateSession::class)->handle($request, $next)
+                : $next($request);
+        };
+
         if (! $client && ! $login) {
-            return $next($request);
+            return $handle($request);
         }
         // 2. Discard cached guards: user 1 in one database is not user 1 in another.
         Auth::forgetGuards();
         try {
             return $client
-                ? $this->databases->run($client, fn () => $next($request))
-                : $next($request);
+                ? $this->databases->run($client, fn () => $handle($request))
+                : $handle($request);
         } finally {
             Auth::forgetGuards();
         }

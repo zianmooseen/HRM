@@ -185,3 +185,30 @@ test('HRM-018 PAY-013 browser payroll includes one-off earnings only in their pe
   expect((await payslip(context, person.id, '2027-06-01', '2027-06-30')).net_pay).toBe('9500.00');
   expect((await payslip(context, person.id, '2027-07-01', '2027-07-31')).net_pay).toBe('9000.00');
 });
+
+test('HRM-059 HR can read the departure while settlement amounts stay private', async ({ context, browser }) => {
+  const person = await employee(context);
+  const recorded = (await data(await api(context, admin, `/employees/${person.id}/termination`, 'POST', {
+    termination_date: '2027-01-15', termination_type: 'contract_end', other_earnings_amount: 100,
+  }), 201)).employee_termination;
+  expect(Number(recorded.final_settlement_amount)).toBeGreaterThan(100);
+
+  const hr = await browser.newContext({ baseURL: process.env.QA_BASE_URL, storageState: { cookies: [], origins: [] } });
+  try {
+    const page = await hr.newPage();
+    await login(page, 'A.hr_manager');
+    const history = (await data(await api(hr, 'A.hr_manager', `/employee-terminations?employee_id=${person.id}`), 200)).employee_terminations;
+    expect(history).toHaveLength(1);
+    expect(history[0]).toMatchObject({ id: recorded.id, termination_date: '2027-01-15' });
+    for (const field of ['basic_salary', 'final_settlement_amount', 'payment_reference', 'calculation_snapshot']) {
+      expect(history[0]).not.toHaveProperty(field);
+    }
+
+    await page.goto(`/employees/${person.id}`);
+    await expect(page.getByRole('heading', { name: 'Termination and Final Settlement' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: '2027-01-15', exact: true })).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: 'Final settlement', exact: true })).toHaveCount(0);
+  } finally {
+    await hr.close();
+  }
+});

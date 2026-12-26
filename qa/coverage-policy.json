@@ -21,7 +21,6 @@
     "ESS-007 NOT-001 NOT-002 NOT-003 NOT-004 NOT-005 NOT-006 NOT-007 NOT-008 NOT-010 E2E-010": "No notice delivery/preferences or application notification/email pipeline; Notifiable trait and seeded records do not establish delivery.",
     "INT-003 INT-005": "No payment/email integration or retry delivery implementation to exercise. Array mail sink is not integration coverage.",
     "ADM-009 DOC-013": "No company-notice delivery or document-expiry notification command/service; only WPS deadline monitoring is scheduled.",
-    "TEN-010": "No autocomplete implementation exists; scoped text search is tested as EMP-015.",
     "POL-001 POL-005 POL-009": "Employee creation does not initialize leave balance; accrual method is stored but monthly versus annual entitlement policy is not implemented. More-generous general company entitlement rules are absent.",
     "PAY-015": "No legal aggregate deduction cap enforcement exists; only a negative-net guard is implemented.",
     "COR-009 COR-010 E2E-003": "Attendance correction does not inspect payroll locks or drive draft payroll recalculation; payroll calculator does not consume attendance records.",
@@ -63,7 +62,6 @@
     "WPS-008 WPS-009 WPS-010": "No real provider sandbox or callback adapter. Manual status/proof tests cannot establish actual transfer reconciliation.",
     "INT-008": "No representative prior encrypted backup fixture or restore acceptance criteria supplied.",
     "INT-009": "No representative prior production-version snapshot supplied; clean migrations are covered separately.",
-    "E2E-004": "The guaranteed-wage and stored-deduction checks cover separate segments. To verify the full workflow, seed prior approved sick leave and a guaranteed allowance in a synthetic tenant; submit, approve, run payroll, and reconcile the persisted pay tier, deduction and employee payslip against the selected policy version.",
     "REP-006": "The 2026 threshold and contribution regression checks the rule response. To verify report acceptance, use a synthetic employer and a reporting period with a confirmed applicable rule. Compare the visible report and exported workforce totals and contribution exposure to a hand-calculated fixture."
   },
   "NOT_APPLICABLE": {
@@ -71,6 +69,9 @@
     "ATT-017": "Optional geolocation restrictions are not supported by this implementation.",
     "UI-004": "Optional Arabic locale/RTL mode absent; Arabic employee text is supported and tested separately.",
     "UI-008": "No modal-dialog UI in scope; expandable region focus/cancel is covered as QA-UI-001."
+  },
+  "MANUAL_REQUIRED": {
+    "TEN-010": "Tenant-scoped manager autocomplete is implemented. Create employees with the same display name and distinct codes in two synthetic tenants, sign in separately to each, and verify each manager search returns only its own tenant's code."
   },
   "required_projects": {
     "AUTH-001": [

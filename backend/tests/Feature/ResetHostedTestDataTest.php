@@ -92,7 +92,7 @@ class ResetHostedTestDataTest extends TestCase
             DB::connection('hosted_reset_old_client')->table('recovery_marker')->insert(['id' => 42]);
             Storage::disk('local')->put('companies/90/old-document.pdf', 'old file');
 
-            $this->app->instance('env', 'production');
+            $this->app->instance('env', 'staging');
             $this->artisan('test-data:reset', ['--force' => true, '--confirm' => 'RESET_DISPOSABLE_HOSTED_TEST_DATA'])->assertSuccessful();
 
             $files = File::files($directory);

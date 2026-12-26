@@ -39,6 +39,8 @@ The defect register already identifies HRM-030 as duplicate basic salary. HRM-05
 | HRM-054 | High | Future or inactive assignment cancels the current subscription | The manual assignment transaction superseded live rows before checking the replacement date and status. | Platform and company billing controllers and `PlatformBillingTest` | FIXED_VERIFIED | Reproduced both assignment variants. Focused SQLite verifies company-local activation boundary and preservation of history. | [Defect report](../defects/hrm-054.md). |
 | HRM-055 | Medium | Paid invoice creation discards payment reference | The create validator omitted an optional payment field. | Platform billing controller and form, `PlatformBillingTest` | FIXED_VERIFIED | API regression reproduced a discarded value. Paid creation, unpaid validation and idempotent repeat now pass. | [Defect report](../defects/hrm-055.md). |
 
+| HRM-056 | Medium | PostgreSQL reset success test configured production | The test invokes a correctly protected destructive reset with a production environment flag. | `ResetHostedTestDataTest` | IMPLEMENTED_PENDING_VERIFICATION | One positive-case failure and three passed refusal checks reproduced in a disposable PostgreSQL stack. The positive fixture now uses staging. | [Defect report](../defects/hrm-056.md). Production guard and refusal coverage retained. |
+
 | Phase | Status | Evidence and next work |
 | --- | --- | --- |
 | Business scenarios | PENDING | Reconcile the 443-row catalogue with approved requirements and actual implementations. |

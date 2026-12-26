@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { api, expect, login, manifest, note, test } from '../support/fixtures.js';
 
@@ -36,4 +37,40 @@ test('SUB-017 @regression download respects tenant and reconciles invoice dates 
   } finally {
     await tenantB.close();
   }
+});
+
+
+test.describe('Platform paid invoice creation', () => {
+  test.use({ accountKey: 'platform' });
+
+  test('HRM-055 @regression records the payment reference submitted on a paid invoice', async ({ context, page }) => {
+    const invoiceNumber = 'QA-PAID-' + randomUUID().slice(0, 12);
+    const reference = 'QA-TRANSFER-' + randomUUID().slice(0, 12);
+
+    await page.goto('/platform/billing');
+    await expect(page.getByText('QA-A-001', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Create invoice', exact: true }).click();
+    const form = page.getByRole('region', { name: 'Create invoice', exact: true });
+    await form.getByLabel('Company', { exact: true }).selectOption(String(manifest.companies.A.company_id));
+    await form.getByLabel('Invoice number').fill(invoiceNumber);
+    await form.getByLabel('Subtotal').fill('100');
+    await form.getByLabel('Total', { exact: true }).fill('100');
+    await expect(form.getByLabel('Payment reference')).toHaveCount(0);
+    await form.getByLabel('Status').selectOption('paid');
+    await form.getByLabel('Payment reference').fill(reference);
+
+    const [created] = await Promise.all([
+      page.waitForResponse(response => response.request().method() === 'POST'
+        && new URL(response.url()).pathname === `/api/platform/billing/companies/${manifest.companies.A.company_id}/invoices`),
+      form.getByRole('button', { name: 'Create invoice', exact: true }).click(),
+    ]);
+    expect(created.status()).toBe(201);
+    const invoice = (await created.json()).data.billing_invoice;
+    expect(invoice).toMatchObject({ invoice_number: invoiceNumber, status: 'paid', payment_reference: reference });
+
+    const list = await api(context, 'platform', '/platform/billing/invoices');
+    expect(list.status()).toBe(200);
+    const persisted = (await list.json()).data.billing_invoices.find((item: { id: number }) => item.id === invoice.id);
+    expect(persisted).toMatchObject({ invoice_number: invoiceNumber, status: 'paid', payment_reference: reference });
+  });
 });

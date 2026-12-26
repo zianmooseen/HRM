@@ -49,7 +49,7 @@ The defect register already identifies HRM-030 as duplicate basic salary. HRM-05
 | Phase | Status | Evidence and next work |
 | --- | --- | --- |
 | Business scenarios | PARTIAL | 443 catalogue rows reconciled, including invoice download and sickness approval through payroll. Unimplemented workflows, policy and external gaps remain. |
-| Database and tenancy | PARTIAL | Independent-process race, tenant-session and disposable reset evidence collected. Full exact-candidate PostgreSQL gate remains open. |
+| Database and tenancy | VERIFIED_LOCAL | Complete exact-candidate PostgreSQL suite passed 740 tests with two inapplicable PAT skips. Independent-process races, tenant sessions and disposable reset all passed. Hosted infrastructure checks remain open. |
 | Performance | PARTIAL | Directory and lookup measured at 100 through 10,000 employees. Reusable guarded k6 profile prepared, and isolated load-host rehearsal remains open. |
 | Regression | PENDING | Full suites and three consecutive browser acceptance runs require a clean candidate. |
 | Staging | BLOCKED_EXTERNAL | No staging resources or private storage sandbox supplied. Prepare local runbooks and configuration independently. |

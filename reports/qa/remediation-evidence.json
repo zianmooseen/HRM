@@ -54,8 +54,12 @@
       "evidence_commit": "5c8c455e9d1723ba666782fb3085175237334c5f"
     },
     "postgresql_complete": {
-      "status": "running",
-      "expected_instances": 742
+      "total": 742,
+      "passed": 740,
+      "failed": 0,
+      "skipped": 2,
+      "blocked": 0,
+      "assertions": 6245
     },
     "selenium_complete": {
       "status": "pending"
@@ -88,7 +92,7 @@
     "BLOCKED": 12
   },
   "coverage_support": {
-    "postgresql_commit": "63ec3f15dd6ddfec6487b0a005cf7a3c0826521c",
+    "postgresql_commit": "67cfd32c0af11c95c18f7926ee6fd773deda505b",
     "playwright_discovery_commit": "67cfd32c0af11c95c18f7926ee6fd773deda505b"
   },
   "targeted_regressions": {

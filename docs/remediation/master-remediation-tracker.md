@@ -1,6 +1,6 @@
 # HRM remediation tracker
 
-Initial remote main `4993e81aa727df8eb1971bfc64589561968da4f2`. Working branch `fix/hrm-complete-remediation`. Local QA only. Release candidate `67cfd32c0af11c95c18f7926ee6fd773deda505b`. Full acceptance remains open.
+Initial remote main `4993e81aa727df8eb1971bfc64589561968da4f2`. Working branch `fix/hrm-complete-remediation`. Local QA only. Runtime candidate `67cfd32c0af11c95c18f7926ee6fd773deda505b`. Browser certification revision `291110966ca307a0c951616a29f835cde7ef4243`. Full browser acceptance remains open.
 
 The defect register already identifies HRM-030 as duplicate basic salary. HRM-050 identifies recurring component proration in this workstream. Other provisional IDs retain their meanings. A dash means evidence remains to be gathered.
 

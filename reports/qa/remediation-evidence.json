@@ -62,12 +62,18 @@
       "assertions": 6245
     },
     "selenium_complete": {
-      "status": "pending"
+      "total": 100,
+      "passed": 96,
+      "failed": 0,
+      "skipped": 4,
+      "blocked": 0,
+      "owned_cleanup": "passed"
     },
     "playwright_complete": {
       "status": "pending",
       "required_consecutive_clean_runs": 3,
-      "discovered_instances_per_run": 374
+      "discovered_instances_per_run": 374,
+      "evidence_commit": "291110966ca307a0c951616a29f835cde7ef4243"
     },
     "playwright_focused": {
       "total": 7,
@@ -81,6 +87,14 @@
       "failed": 0,
       "skipped": 0,
       "assertions": 179
+    },
+    "playwright_selector_recheck": {
+      "evidence_commit": "291110966ca307a0c951616a29f835cde7ef4243",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "blocked": 0
     }
   },
   "coverage_dispositions": {
@@ -93,7 +107,7 @@
   },
   "coverage_support": {
     "postgresql_commit": "67cfd32c0af11c95c18f7926ee6fd773deda505b",
-    "playwright_discovery_commit": "67cfd32c0af11c95c18f7926ee6fd773deda505b"
+    "playwright_discovery_commit": "291110966ca307a0c951616a29f835cde7ef4243"
   },
   "targeted_regressions": {
     "tenant_sessions_postgresql": {
@@ -202,5 +216,16 @@
         }
       }
     ]
+  },
+  "browser_certification_commit": "291110966ca307a0c951616a29f835cde7ef4243",
+  "superseded_browser_attempt": {
+    "commit": "67cfd32c0af11c95c18f7926ee6fd773deda505b",
+    "total": 374,
+    "passed": 373,
+    "failed": 1,
+    "skipped": 0,
+    "blocked": 0,
+    "failure": "HRM-059 strict locator matched contract and settlement date cells",
+    "owned_cleanup": "passed"
   }
 }

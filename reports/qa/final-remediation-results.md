@@ -3,7 +3,8 @@
 **NO-GO for production.** The candidate includes the payroll, tenant, storage, and deployment repairs described below. Commercial promotion still requires complete candidate browser evidence, a staging recovery rehearsal, disposition of remaining frontend advisories, and an approved release scope for the open business scenarios.
 
 - Initial GitHub `main` commit `4993e81aa727df8eb1971bfc64589561968da4f2`
-- Release code tested `67cfd32c0af11c95c18f7926ee6fd773deda505b`
+- Runtime, database, package and Selenium code tested `67cfd32c0af11c95c18f7926ee6fd773deda505b`
+- Full Playwright certification revision `291110966ca307a0c951616a29f835cde7ef4243`. The difference consists of documentation and one browser test selector. Backend, frontend, deployment configuration and dependency locks are identical.
 - Local branch `fix/hrm-complete-remediation`
 - All runtime checks used disposable local fixtures. Production and staging resources were untouched.
 
@@ -24,6 +25,8 @@ Independent review also found early subscription supersession and lost paid-invo
 
 The last independent review reproduced a stale payment that could reopen a paid settlement, deductions that produced an unapprovable draft, cross-scope history with sensitive financial fields, and duplicate settlement creation. The release code now checks payment state under lock, validates settlement totals, applies scoped salary permissions and locks the employee before creating a settlement. The targeted SQLite run covered 63 tests and 295 assertions. The Chromium regression verified the authorized HR profile and response kept settlement amounts private. The PostgreSQL race returned one 201 and one 409 from independent PHP processes. It persisted one settlement, one matching audit event and a terminated employee. [HRM-057](../../docs/defects/hrm-057.md) · [HRM-058](../../docs/defects/hrm-058.md) · [HRM-059](../../docs/defects/hrm-059.md) · [HRM-060](../../docs/defects/hrm-060.md).
 
+The first full run passed 373 of 374 cases with no skips and recorded one strict locator failure in HRM-059 when the same departure date appeared in the contract and settlement tables. Its API redaction checks passed before the ambiguous locator. The assertion now targets the settlement table and passed on fresh Chromium fixtures. A first launch of the revised browser suite stopped before assertions because dependency copying was still in progress.
+
 The first paid-invoice browser case timed out while locating a Company combobox that was visible in the saved DOM. The corrected role selector preserved the assertions for the persisted reference, submission status and paid-only visibility. Four earlier PostgreSQL race tests also errored when a clean worktree lacked the output directory. The shared regression helper now creates that directory, and the workflow sends its evidence to the CI artifact location. The interruption of an earlier Selenium run produced 22 passes, 41 failures, 33 setup errors and four skips, followed by a Docker daemon cleanup error. Its obsolete, uniquely named synthetic stack was cleaned up after Docker became available. It provides no clean release result.
 
 ## Candidate verification
@@ -39,7 +42,7 @@ The first paid-invoice browser case timed out while locating a Company combobox 
 | Python QA evidence reporting and redaction | 6 | 6 | 0 | 0 | 0 | Carried forward from `5c8c455`. Python evidence reporting source was unchanged. |
 | Independent decimal fixtures | 13 | 13 | 0 | 0 | 0 | Carried forward from `5c8c455`. Fixture definitions and independent oracles were unchanged. |
 | Targeted Playwright Chromium | 7 | 7 | 0 | 0 | 0 | Includes HRM-055, HRM-059, E2E-001, E2E-004 and both TEN-003 directions |
-| Selenium | 100 | — | — | — | — | Pending full execution |
+| Selenium | 100 | 96 | 0 | 4 | 0 | Four inapplicable role/capability combinations. Disposable teardown passed. |
 | Complete Playwright 1 | 374 | — | — | — | — | Pending full execution |
 | Complete Playwright 2 | 374 | — | — | — | — | Pending full execution |
 | Complete Playwright 3 | 374 | — | — | — | — | Pending full execution |

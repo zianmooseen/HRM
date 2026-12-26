@@ -42,3 +42,16 @@ The result verifies the local mitigation under the observed workloads. The Nginx
 ## Remediation performance scope
 
 The directory regression verifies representative datasets containing 100, 1,000, 5,000 and 10,000 synthetic employees. The directory uses bounded pages and the manager lookup sends at most 40 matches. The isolated k6 workload in `qa/load` supports a two-user probe and progressive profiles. The full Ubuntu 4-vCPU, 8-GB topology and k6 measurements are pending. Historical proxy timings above apply to the earlier Phase 2 candidate.
+
+### Employee directory and manager lookup
+
+The PostgreSQL 16.14 integration run at `63ec3f15dd6ddfec6487b0a005cf7a3c0826521c` measured actual request handling against a single synthetic company. The directory returned 25 employees and pagination metadata. Manager lookup returned 40 compact options and excluded invalid candidates. Each row is one local observation, including application processing and PostgreSQL round trips.
+
+| Employees | Directory time | Directory bytes | Directory queries | Manager time | Manager bytes | Manager queries |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 90.64 ms | 24,784 | 7 | 18.11 ms | 2,872 | 2 |
+| 1,000 | 69.09 ms | 24,786 | 4 | 21.91 ms | 2,872 | 2 |
+| 5,000 | 68.43 ms | 24,787 | 4 | 37.52 ms | 2,872 | 2 |
+| 10,000 | 106.38 ms | 24,788 | 4 | 42.70 ms | 2,872 | 2 |
+
+These samples demonstrate bounded responses and query counts for the new endpoint paths. Capacity, tail latency under concurrent traffic, database locks, worker utilization, host memory and private object storage require the isolated staging load rehearsal. The [guarded k6 workload](../../qa/load/README.md) documents its fixture and measurement requirements.

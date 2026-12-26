@@ -1,0 +1,111 @@
+{
+  "initial_commit": "4993e81aa727df8eb1971bfc64589561968da4f2",
+  "candidate_commit": "5c8c455e9d1723ba666782fb3085175237334c5f",
+  "release_recommendation": "NO-GO",
+  "scope": "isolated local verification",
+  "candidate_suites": {
+    "sqlite": {
+      "total": 734,
+      "passed": 702,
+      "failed": 0,
+      "skipped": 32,
+      "assertions": 4971
+    },
+    "frontend_unit": {
+      "total": 38,
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0
+    },
+    "frontend_lint": {
+      "status": "passed",
+      "errors": 0,
+      "warnings": 36
+    },
+    "frontend_typecheck": {
+      "status": "passed"
+    },
+    "frontend_build": {
+      "status": "passed"
+    },
+    "release_archive": {
+      "status": "passed",
+      "sha256_verified": true
+    },
+    "python_unit": {
+      "total": 23,
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0
+    },
+    "python_reporting": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "independent_decimal_fixtures": {
+      "total": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    "postgresql_complete": {
+      "status": "pending"
+    },
+    "selenium_complete": {
+      "status": "pending"
+    },
+    "playwright_complete": {
+      "status": "pending",
+      "required_consecutive_clean_runs": 3
+    }
+  },
+  "coverage_dispositions": {
+    "AUTOMATED_MAPPING": 277,
+    "NOT_IMPLEMENTED": 120,
+    "NEEDS_SPECIFICATION": 27,
+    "MANUAL_REQUIRED": 1,
+    "NOT_APPLICABLE": 6,
+    "BLOCKED": 12
+  },
+  "coverage_support": {
+    "postgresql_commit": "63ec3f15dd6ddfec6487b0a005cf7a3c0826521c",
+    "playwright_discovery_commit": "304bf93b1a5fb16616e9de1243f4a86d61035407"
+  },
+  "targeted_regressions": {
+    "tenant_sessions_postgresql": {
+      "total": 28,
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "assertions": 941
+    },
+    "billing_postgresql": {
+      "total": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "assertions": 91
+    },
+    "disposable_staging_reset_postgresql": {
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "assertions": 63
+    },
+    "sick_pay_invoice_tenant_chromium": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "external_gates": [
+    "protected Linux CI and staging promotion",
+    "private object storage and tenant restore",
+    "load host and supported provider sandboxes",
+    "approved scope and policies for remaining business workflows"
+  ]
+}

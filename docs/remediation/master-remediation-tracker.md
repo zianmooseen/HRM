@@ -1,6 +1,6 @@
 # HRM remediation tracker
 
-Initial remote main `4993e81aa727df8eb1971bfc64589561968da4f2`. Working branch `fix/hrm-complete-remediation`. Local QA only. Candidate certification is pending.
+Initial remote main `4993e81aa727df8eb1971bfc64589561968da4f2`. Working branch `fix/hrm-complete-remediation`. Local QA only. Release candidate `5c8c455e9d1723ba666782fb3085175237334c5f`. Full acceptance remains open.
 
 The defect register already identifies HRM-030 as duplicate basic salary. HRM-050 identifies recurring component proration in this workstream. Other provisional IDs retain their meanings. A dash means evidence remains to be gathered.
 
@@ -10,7 +10,7 @@ The defect register already identifies HRM-030 as duplicate basic salary. HRM-05
 | HRM-026 | Medium | Intermittent browser navigation | Prior Docker Desktop connection stalls stopped before Laravel. Native loopback passed targeted runs. | `qa/run.py`, timing hooks | ALREADY_FIXED_VERIFIED | Native-loopback focused rerun passed both TEN-003 directions and E2E-001. | Historical Docker Desktop trigger remains unconfirmed. |
 | HRM-029 | Medium | Test fixtures linger after cleanup | UI-010 now registers synthetic rows. Other UI paths require review. | `qa/support/fixtures.ts`, `qa/fixture.php`, browser tests | FIXED_VERIFIED | Focused Chromium case injected 429 and exercised guarded cleanup after an exception. The previously failing exact-list checks passed. | Full-suite gate remains separate. |
 | HRM-030 | High | Duplicate basic salary | Profile basic salary takes precedence over legacy `BASIC` earnings when set. | `PayrollCalculator`, demo seeders, `PayrollBoundaryStoryTest` | ALREADY_FIXED_VERIFIED | Base salary and regeneration regressions passed on SQLite and PostgreSQL. | 4993e81. |
-| HRM-031 | High | Fractional monetary input | Native numeric input precision varies by page. | Nuxt forms and backend requests | IMPLEMENTED_PENDING_VERIFICATION | SQLite currency boundary cases passed. Browser rerun in progress after adding hydration readiness. | 2992be2, 95b0882. Same schema monetary limits. |
+| HRM-031 | High | Fractional monetary input | Native numeric input precision varies by page. | Nuxt forms and backend requests | FIXED_VERIFIED | SQLite currency boundary cases passed. Focused Chromium rerun passed after adding hydration readiness. | 2992be2, 95b0882. Same schema monetary limits. |
 | HRM-032 | Medium | Unbounded employee directory | Consumer inventory pending. | Employee API, Nuxt directory and lookup | FIXED_VERIFIED | Scoped pagination, bounded manager lookup and 100 to 10,000 employee fixtures passed. Chromium hierarchy passed. | 95b0882. Legacy full-list clients and WPS readiness retain their compatible response. |
 | HRM-033 | Medium | Production CORS defaults | Missing frontend URL defaults to localhost. | `backend/config/cors.php`, deployment preflight | FIXED_VERIFIED | Missing or malformed hosted origins fail preflight. Configuration tests passed. | 2992be2. Hosted rehearsal pending. |
 | HRM-034 | Medium | Trusted proxy configuration | Application middleware has no explicit proxy configuration. | Middleware and production configuration | FIXED_VERIFIED | Direct and explicitly trusted hops produced the expected IP and HTTPS scheme. | 2992be2. Real load-balancer configuration pending. |
@@ -39,13 +39,13 @@ The defect register already identifies HRM-030 as duplicate basic salary. HRM-05
 | HRM-054 | High | Future or inactive assignment cancels the current subscription | The manual assignment transaction superseded live rows before checking the replacement date and status. | Platform and company billing controllers and `PlatformBillingTest` | FIXED_VERIFIED | Reproduced both assignment variants. Focused SQLite verifies company-local activation boundary and preservation of history. | [Defect report](../defects/hrm-054.md). |
 | HRM-055 | Medium | Paid invoice creation discards payment reference | The create validator omitted an optional payment field. | Platform billing controller and form, `PlatformBillingTest` | FIXED_VERIFIED | API regression reproduced a discarded value. Paid creation, unpaid validation and idempotent repeat now pass. | [Defect report](../defects/hrm-055.md). |
 
-| HRM-056 | Medium | PostgreSQL reset success test configured production | The test invokes a correctly protected destructive reset with a production environment flag. | `ResetHostedTestDataTest` | IMPLEMENTED_PENDING_VERIFICATION | One positive-case failure and three passed refusal checks reproduced in a disposable PostgreSQL stack. The positive fixture now uses staging. | [Defect report](../defects/hrm-056.md). Production guard and refusal coverage retained. |
+| HRM-056 | Medium | PostgreSQL reset success test configured production | The test invokes a correctly protected destructive reset with a production environment flag. | `ResetHostedTestDataTest` | FIXED_VERIFIED | One positive-case failure and three passed refusal checks reproduced in a disposable PostgreSQL stack. The corrected staging fixture passed all four tests with 63 assertions. | [Defect report](../defects/hrm-056.md). Production guard and refusal coverage retained. |
 
 | Phase | Status | Evidence and next work |
 | --- | --- | --- |
-| Business scenarios | PENDING | Reconcile the 443-row catalogue with approved requirements and actual implementations. |
-| Database and tenancy | PENDING | Run independent-process PostgreSQL checks on the release candidate. |
-| Performance | PENDING | Prepare and measure a guarded synthetic workload. |
+| Business scenarios | PARTIAL | 443 catalogue rows reconciled, including invoice download and sickness approval through payroll. Unimplemented workflows, policy and external gaps remain. |
+| Database and tenancy | PARTIAL | Independent-process race, tenant-session and disposable reset evidence collected. Full exact-candidate PostgreSQL gate remains open. |
+| Performance | PARTIAL | Directory and lookup measured at 100 through 10,000 employees. Reusable guarded k6 profile prepared, and isolated load-host rehearsal remains open. |
 | Regression | PENDING | Full suites and three consecutive browser acceptance runs require a clean candidate. |
 | Staging | BLOCKED_EXTERNAL | No staging resources or private storage sandbox supplied. Prepare local runbooks and configuration independently. |
-| Final independent review | PENDING | Review change groups and unresolved scope against this tracker. |
+| Final independent review | PARTIAL | Independent reviewer identified both billing regressions. Session middleware and billing corrections have targeted evidence. Final acceptance and staging remain open. |

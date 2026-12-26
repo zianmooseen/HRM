@@ -140,5 +140,63 @@
     "private object storage and tenant restore",
     "load host and supported provider sandboxes",
     "approved scope and policies for remaining business workflows"
-  ]
+  ],
+  "directory_measurements": {
+    "engine": "PostgreSQL 16.14",
+    "scope": "Single local diagnostic request per fixture size",
+    "samples": [
+      {
+        "employees": 100,
+        "directory": {
+          "ms": 68.04,
+          "bytes": 24784,
+          "queries": 7
+        },
+        "lookup": {
+          "ms": 24.23,
+          "bytes": 2872,
+          "queries": 2
+        }
+      },
+      {
+        "employees": 1000,
+        "directory": {
+          "ms": 47.23,
+          "bytes": 24786,
+          "queries": 4
+        },
+        "lookup": {
+          "ms": 17.46,
+          "bytes": 2872,
+          "queries": 2
+        }
+      },
+      {
+        "employees": 5000,
+        "directory": {
+          "ms": 71.8,
+          "bytes": 24787,
+          "queries": 4
+        },
+        "lookup": {
+          "ms": 33.44,
+          "bytes": 2872,
+          "queries": 2
+        }
+      },
+      {
+        "employees": 10000,
+        "directory": {
+          "ms": 51.9,
+          "bytes": 24788,
+          "queries": 4
+        },
+        "lookup": {
+          "ms": 28.88,
+          "bytes": 2872,
+          "queries": 2
+        }
+      }
+    ]
+  }
 }

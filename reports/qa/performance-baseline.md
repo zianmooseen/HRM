@@ -45,13 +45,13 @@ The directory regression verifies representative datasets containing 100, 1,000,
 
 ### Employee directory and manager lookup
 
-The PostgreSQL 16.14 integration run at `63ec3f15dd6ddfec6487b0a005cf7a3c0826521c` measured actual request handling against a single synthetic company. The directory returned 25 employees and pagination metadata. Manager lookup returned 40 compact options and excluded invalid candidates. Each row is one local observation, including application processing and PostgreSQL round trips.
+The PostgreSQL 16.14 integration run at `67cfd32c0af11c95c18f7926ee6fd773deda505b` measured request handling against one synthetic company on December 26, 2026. The directory returned 25 employees and pagination metadata. Manager lookup returned 40 compact options and excluded invalid candidates. Each row is one local observation, including application processing and PostgreSQL round trips.
 
 | Employees | Directory time | Directory bytes | Directory queries | Manager time | Manager bytes | Manager queries |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | 90.64 ms | 24,784 | 7 | 18.11 ms | 2,872 | 2 |
-| 1,000 | 69.09 ms | 24,786 | 4 | 21.91 ms | 2,872 | 2 |
-| 5,000 | 68.43 ms | 24,787 | 4 | 37.52 ms | 2,872 | 2 |
-| 10,000 | 106.38 ms | 24,788 | 4 | 42.70 ms | 2,872 | 2 |
+| 100 | 68.04 ms | 24,784 | 7 | 24.23 ms | 2,872 | 2 |
+| 1,000 | 47.23 ms | 24,786 | 4 | 17.46 ms | 2,872 | 2 |
+| 5,000 | 71.80 ms | 24,787 | 4 | 33.44 ms | 2,872 | 2 |
+| 10,000 | 51.90 ms | 24,788 | 4 | 28.88 ms | 2,872 | 2 |
 
-These samples demonstrate bounded responses and query counts for the new endpoint paths. Capacity, tail latency under concurrent traffic, database locks, worker utilization, host memory and private object storage require the isolated staging load rehearsal. The [guarded k6 workload](../../qa/load/README.md) documents its fixture and measurement requirements.
+These samples demonstrate bounded responses and query counts. Capacity, tail latency under concurrent traffic, database locks, worker utilization, host memory and private object storage remain staging checks. The [guarded k6 workload](../../qa/load/README.md) documents the synthetic fixtures and required measurements.

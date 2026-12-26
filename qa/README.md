@@ -79,6 +79,8 @@ cd ../qa
 npm run report
 ```
 
+The PostgreSQL process tests create their concurrency evidence directory on demand. Set `HRM_QA_EVIDENCE_DIR` to store the synthetic evidence in a per-run directory. The release workflow places it in the same artifact as the JUnit files. Without an override, the tests write to `reports/qa/raw`.
+
 The backend JUnit is generated independently; browser setup never resets that database. All tests use disposable PostgreSQL central data. Existing legacy feature tests use a combined schema and some tenancy regressions use SQLite tenant fixtures; only the dedicated PostgreSQL tenant classes and real browser fixtures establish actual PostgreSQL tenant evidence. See the previous focused TEN-001 runbook for same-process cleanup scope. The new leave-approval race uses two independent PHP CLI Laravel processes and real PostgreSQL tenants, not FPM or queue workers. No queue-worker coverage is claimed because tenant-aware jobs are absent.
 
 `merge-backend.py` documents the exact original/recheck files used for this report and retains the latest result by exact class/test name. A fresh run should use its own report directory or deliberately update that input list; running `report.py` alone consumes the existing merged `backend-junit.xml` and does not execute PHPUnit. Preserve raw failures when rechecking fixtures. The primary full browser manifest is under `reports/qa/runs/primary/`; root `environment.json` describes the later focused workflow rerun. `concurrency-evidence.json` records the separate FPM and CLI barriers and persisted results.

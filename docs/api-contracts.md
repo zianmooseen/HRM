@@ -825,7 +825,10 @@ Rules:
 - Results are compliance guidance and should be reviewed before final settlement.
 - Termination records persist the gratuity snapshot, final settlement amount, payment status, and update the employee to `terminated`.
 - Termination closes the active employee service period; later gratuity estimates for rehired employees use the latest service period start.
-- Marking a final settlement paid requires payroll approval permission and stores payment reference/date.
+- Termination history follows employee scope. Settlement amounts, the calculation snapshot and payment details require the scoped `employees.view_salary` permission. HR staff with scoped `employees.update` can record a departure using stored compensation. Explicit financial overrides also require scoped salary access.
+- A duplicate termination for an already terminated employee returns HTTP 409. Rehire continues to permit a later, separate departure.
+- Termination settlement deductions cannot exceed settlement earnings. The API returns a field-level HTTP 422. Legacy unreconciled records return a payroll validation error before an invalid draft is generated.
+- Marking a final settlement paid requires scoped `payroll.approve`. `paid_amount` is cumulative. A stale or incompatible payment returns HTTP 409, and an amount above the recorded settlement total returns HTTP 422. An identical replay preserves its original payment date, reference and audit event.
 - Termination creation and payment recording create audit logs.
 
 Every write endpoint must validate input, authorize server-side, and write audit logs for sensitive changes.

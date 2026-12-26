@@ -219,7 +219,7 @@
               <option value="other">Other</option>
             </select>
           </label>
-          <label>
+          <label v-if="canViewSettlementFinancials">
             Basic salary override
             <input v-model.number="terminationForm.basic_salary" type="number" min="0" step="0.01" max="9999999999.99">
           </label>
@@ -227,19 +227,19 @@
             Unpaid leave days
             <input v-model.number="terminationForm.unpaid_leave_days" type="number" min="0" step="0.5">
           </label>
-          <label>
+          <label v-if="canViewSettlementFinancials">
             Leave encashment
             <input v-model.number="terminationForm.leave_encashment_amount" type="number" min="0" step="0.01">
           </label>
-          <label>
+          <label v-if="canViewSettlementFinancials">
             Notice paid
             <input v-model.number="terminationForm.notice_paid_amount" type="number" min="0" step="0.01">
           </label>
-          <label>
+          <label v-if="canViewSettlementFinancials">
             Other earnings
             <input v-model.number="terminationForm.other_earnings_amount" type="number" min="0" step="0.01">
           </label>
-          <label>
+          <label v-if="canViewSettlementFinancials">
             Deductions
             <input v-model.number="terminationForm.deductions_amount" type="number" min="0" step="0.01">
           </label>
@@ -258,16 +258,16 @@
           <tr>
             <th>Date</th>
             <th>Type</th>
-            <th>Gratuity</th>
-            <th>Final settlement</th>
+            <th v-if="canViewSettlementFinancials">Gratuity</th>
+            <th v-if="canViewSettlementFinancials">Final settlement</th>
             <th>Status</th>
             <th></th>
           </tr>
           <tr class="column-filter-row">
             <th><TableColumnFilter v-model="terminationColumnFilters.date" label="Filter termination date" type="date" /></th>
             <th><TableColumnFilter v-model="terminationColumnFilters.type" label="Filter termination type" /></th>
-            <th><TableColumnFilter v-model="terminationColumnFilters.gratuity" label="Filter gratuity amount" /></th>
-            <th><TableColumnFilter v-model="terminationColumnFilters.settlement" label="Filter settlement amount" /></th>
+            <th v-if="canViewSettlementFinancials"><TableColumnFilter v-model="terminationColumnFilters.gratuity" label="Filter gratuity amount" /></th>
+            <th v-if="canViewSettlementFinancials"><TableColumnFilter v-model="terminationColumnFilters.settlement" label="Filter settlement amount" /></th>
             <th><TableColumnFilter v-model="terminationColumnFilters.status" label="Filter termination status" /></th>
             <th></th>
           </tr>
@@ -276,12 +276,12 @@
           <tr v-for="termination in filteredTerminations" :key="termination.id">
             <td>{{ termination.termination_date }}</td>
             <td>{{ label(termination.termination_type) }}</td>
-            <td>{{ termination.gratuity_amount }}</td>
-            <td>{{ termination.final_settlement_amount }}</td>
+            <td v-if="canViewSettlementFinancials">{{ termination.gratuity_amount }}</td>
+            <td v-if="canViewSettlementFinancials">{{ termination.final_settlement_amount }}</td>
             <td>{{ label(termination.status) }}</td>
             <td>
               <button
-                v-if="auth.hasPermission('payroll.approve') && termination.status !== 'paid'"
+                v-if="auth.hasPermission('payroll.approve') && termination.final_settlement_amount != null && termination.status !== 'paid'"
                 type="button"
                 class="secondary"
                 @click="markTerminationPaid(termination)"
@@ -463,6 +463,9 @@ const auth = useAuthStore()
 const loading = ref(true)
 const error = ref('')
 const employee = ref<any>(null)
+const canViewSettlementFinancials = computed(() =>
+  auth.hasPermission('employees.view_salary') && employee.value && Object.hasOwn(employee.value, 'basic_salary'),
+)
 const documents = ref<EmployeeDocument[]>([])
 const documentsLoading = ref(false)
 const documentError = ref('')
@@ -578,9 +581,9 @@ interface EmployeeTermination {
   termination_date: string
   last_working_date: string
   termination_type: string
-  gratuity_amount: string
-  final_settlement_amount: string
-  paid_amount: string
+  gratuity_amount?: string
+  final_settlement_amount?: string
+  paid_amount?: string
   status: string
 }
 
@@ -731,10 +734,18 @@ async function createTermination() {
 
   try {
     await api.post(`/employees/${route.params.id}/termination`, {
-      ...terminationForm,
+      termination_date: terminationForm.termination_date,
       last_working_date: terminationForm.last_working_date || null,
+      termination_type: terminationForm.termination_type,
       termination_reason: terminationForm.termination_reason || null,
-      basic_salary: terminationForm.basic_salary || null,
+      unpaid_leave_days: terminationForm.unpaid_leave_days,
+      ...(canViewSettlementFinancials.value ? {
+        basic_salary: terminationForm.basic_salary || null,
+        leave_encashment_amount: terminationForm.leave_encashment_amount,
+        notice_paid_amount: terminationForm.notice_paid_amount,
+        other_earnings_amount: terminationForm.other_earnings_amount,
+        deductions_amount: terminationForm.deductions_amount,
+      } : {}),
     })
     const employeeResponse = await api.get<{ employee: any }>(`/employees/${route.params.id}`)
     employee.value = employeeResponse.data.employee

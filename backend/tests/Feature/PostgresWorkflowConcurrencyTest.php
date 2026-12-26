@@ -37,6 +37,13 @@ class PostgresWorkflowConcurrencyTest extends TestCase
                 $employee = Employee::findOrFail(7001);
                 $employee->update(['status' => 'active', 'hire_date' => '2024-01-01', 'basic_salary' => '9000.00']);
                 $actor = User::where('username', $a['login'])->firstOrFail();
+                if ($mode === 'termination') {
+                    $request = ['url' => '/api/employees/'.$employee->id.'/termination', 'method' => 'POST',
+                        'payload' => ['termination_date' => '2026-11-10', 'termination_type' => 'contract_end']];
+
+                    return ['mode' => 'organization', 'client_id' => $a['client_id'], 'actor_id' => $actor->id,
+                        'organization_table' => 'employees', 'requests' => [$request, $request]];
+                }
                 if (in_array($mode, ['wps-proof', 'wps-batch'], true)) {
                     $period = PayrollPeriod::create(['company_id' => $a['company_id'], 'period_start' => '2026-11-01', 'period_end' => '2026-11-30', 'status' => 'approved']);
                     $batch = WpsPayrollBatch::create(['company_id' => $a['company_id'], 'payroll_period_id' => $period->id,
@@ -103,6 +110,22 @@ class PostgresWorkflowConcurrencyTest extends TestCase
                 $this->assertTrue($responses[$i]['central_restored']);
             }
             $pdo = PostgresTenancyFixture::connection($a['database']);
+            if ($mode === 'termination') {
+                $statuses = array_column($responses, 'status');
+                sort($statuses);
+                $persisted = [
+                    'settlements' => (int) $pdo->query('SELECT count(*) FROM employee_terminations WHERE employee_id=7001')->fetchColumn(),
+                    'audits' => (int) $pdo->query("SELECT count(*) FROM audit_logs WHERE action='employee_termination.created'")->fetchColumn(),
+                    'employee_status' => $pdo->query('SELECT status FROM employees WHERE id=7001')->fetchColumn(),
+                ];
+                PostgresTenancyFixture::writeEvidence('backend-concurrency-termination.json', [
+                    'release' => $release, 'traces' => $traces, 'responses' => $responses, 'persisted' => $persisted,
+                ]);
+                $this->assertSame([201, 409], $statuses);
+                $this->assertSame(['settlements' => 1, 'audits' => 1, 'employee_status' => 'terminated'], $persisted);
+
+                return;
+            }
             if (in_array($mode, ['wps-proof', 'wps-batch'], true)) {
                 $statuses = array_column($responses, 'status');
                 sort($statuses);
@@ -163,6 +186,6 @@ class PostgresWorkflowConcurrencyTest extends TestCase
     public static function operations(): array
     {
         return ['COR-008' => ['correction'], 'PAY-026' => ['payroll'], 'INT-006' => ['employee'],
-            'WPS concurrent proof review' => ['wps-proof'], 'WPS concurrent batch status' => ['wps-batch']];
+            'EOS concurrent duplicate submission' => ['termination'], 'WPS concurrent proof review' => ['wps-proof'], 'WPS concurrent batch status' => ['wps-batch']];
     }
 }

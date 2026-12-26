@@ -12,11 +12,11 @@ use App\Services\Audit\AuditLogger;
 use App\Services\Auth\CompanyAccess;
 use App\Services\Compliance\GratuityCalculator;
 use App\Services\Compliance\LegalRuleRepository;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class EmployeeTerminationController extends Controller
@@ -36,6 +36,7 @@ class EmployeeTerminationController extends Controller
 
         $terminations = $company->employeeTerminations()
             ->with('employee')
+            ->whereHas('employee', fn ($query) => $this->access->scopeEmployees($query, $request->user(), 'employees.view'))
             ->when($request->query('employee_id'), fn ($query, $employeeId) => $query->where('employee_id', $employeeId))
             ->orderByDesc('termination_date')
             ->orderByDesc('id')
@@ -52,25 +53,36 @@ class EmployeeTerminationController extends Controller
         $this->ensureEmployeeOwned($employee, $company->id);
         $data = $request->validated();
 
-        $serviceStartDate = $this->serviceStartDate($employee);
+        $termination = $employee->getConnection()->transaction(function () use ($request, $company, $employee, $data): EmployeeTermination {
+            $employee = $employee->newQuery()->where('company_id', $company->id)->lockForUpdate()->findOrFail($employee->id);
+            abort_unless($this->access->canAccessEmployee($request->user(), $employee, 'employees.update'), 403);
+            abort_if($employee->status === 'terminated', 409, 'This employee is already terminated.');
 
-        if (! $serviceStartDate) {
-            throw ValidationException::withMessages(['employee_id' => ['Employee hire date is required before termination.']]);
-        }
+            $financialInputs = ['basic_salary', 'leave_encashment_amount', 'notice_paid_amount', 'other_earnings_amount', 'deductions_amount'];
+            foreach ($financialInputs as $field) {
+                if (isset($data[$field])) {
+                    abort_unless($this->access->canAccessEmployee($request->user(), $employee, 'employees.view_salary'), 403);
+                    break;
+                }
+            }
+            if (! $this->serviceStartDate($employee)) {
+                throw ValidationException::withMessages(['employee_id' => ['Employee hire date is required before termination.']]);
+            }
 
-        $basicSalary = (float) ($data['basic_salary'] ?? $employee->basic_salary ?? 0);
+            $basicSalary = (float) ($data['basic_salary'] ?? $employee->basic_salary ?? 0);
+            if ($basicSalary <= 0) {
+                throw ValidationException::withMessages(['basic_salary' => ['A positive basic salary is required for final settlement.']]);
+            }
 
-        if ($basicSalary <= 0) {
-            throw ValidationException::withMessages(['basic_salary' => ['A positive basic salary is required for final settlement.']]);
-        }
-
-        $termination = DB::transaction(function () use ($request, $company, $employee, $data, $basicSalary): EmployeeTermination {
             $gratuity = $this->calculateGratuity($company, $employee, $data, $basicSalary);
-            $finalSettlementAmount = (float) $gratuity['gratuity_amount']
-                + (float) ($data['leave_encashment_amount'] ?? 0)
-                + (float) ($data['notice_paid_amount'] ?? 0)
-                + (float) ($data['other_earnings_amount'] ?? 0)
-                - (float) ($data['deductions_amount'] ?? 0);
+            $finalSettlementAmount = BigDecimal::of($gratuity['gratuity_amount'])
+                ->plus($data['leave_encashment_amount'] ?? 0)
+                ->plus($data['notice_paid_amount'] ?? 0)
+                ->plus($data['other_earnings_amount'] ?? 0)
+                ->minus($data['deductions_amount'] ?? 0);
+            if ($finalSettlementAmount->isNegative()) {
+                throw ValidationException::withMessages(['deductions_amount' => ['Final settlement deductions cannot exceed settlement earnings.']]);
+            }
 
             // Feature flow step 1: termination stores the final settlement snapshot before employee status is closed.
             $termination = EmployeeTermination::query()->create([
@@ -87,7 +99,7 @@ class EmployeeTerminationController extends Controller
                 'notice_paid_amount' => $data['notice_paid_amount'] ?? 0,
                 'other_earnings_amount' => $data['other_earnings_amount'] ?? 0,
                 'deductions_amount' => $data['deductions_amount'] ?? 0,
-                'final_settlement_amount' => max(0, $finalSettlementAmount),
+                'final_settlement_amount' => (string) $finalSettlementAmount,
                 'status' => 'draft',
                 'calculation_snapshot_json' => $gratuity,
                 'notes' => $data['notes'] ?? null,
@@ -130,6 +142,22 @@ class EmployeeTerminationController extends Controller
         $data = $request->validated();
         $termination = $termination->getConnection()->transaction(function () use ($termination, $data, $request): EmployeeTermination {
             $locked = $termination->newQuery()->where('company_id', $termination->company_id)->lockForUpdate()->findOrFail($termination->id);
+            abort_unless($locked->employee && $this->access->canAccessEmployee($request->user(), $locked->employee, 'payroll.approve'), 403);
+            $paid = BigDecimal::of($data['paid_amount']);
+            $recorded = BigDecimal::of($locked->paid_amount);
+            $total = BigDecimal::of($locked->final_settlement_amount);
+            abort_unless(in_array($locked->status, ['draft', 'partially_paid', 'paid'], true)
+                && ! $paid->isLessThan($recorded), 409, 'This final settlement payment has already changed.');
+            if ($paid->isEqualTo($recorded) && ($locked->status !== 'draft' || ! $total->isZero())) {
+                abort_if(isset($data['payment_reference']) && $data['payment_reference'] !== $locked->payment_reference, 409, 'The recorded payment reference differs.');
+                abort_if(isset($data['paid_at']) && ! $locked->paid_at?->equalTo(CarbonImmutable::parse($data['paid_at'])), 409, 'The recorded payment date differs.');
+
+                return $locked;
+            }
+            abort_if($locked->status === 'paid', 409, 'This final settlement payment has already changed.');
+            if ($paid->isGreaterThan($total)) {
+                throw ValidationException::withMessages(['paid_amount' => ['The cumulative payment cannot exceed the final settlement amount.']]);
+            }
             $before = $locked->toArray();
 
             // Feature flow step 2: record the payment and its audit history together.
@@ -137,7 +165,7 @@ class EmployeeTerminationController extends Controller
                 'paid_amount' => $data['paid_amount'],
                 'paid_at' => $data['paid_at'] ?? now(),
                 'payment_reference' => $data['payment_reference'] ?? null,
-                'status' => \Brick\Math\BigDecimal::of($data['paid_amount'])->isGreaterThanOrEqualTo($locked->final_settlement_amount) ? 'paid' : 'partially_paid',
+                'status' => $paid->isEqualTo($total) ? 'paid' : 'partially_paid',
                 'paid_by' => $request->user()->id,
             ]);
 

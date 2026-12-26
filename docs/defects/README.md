@@ -53,7 +53,7 @@ Phase 2 full runs on `73c0ac5` recorded 633 SQLite passes and 30 skips, and 661 
 
 Focused follow-up on `f4840cd` passed 15 Chromium cases, 80 targeted Laravel tests with 409 assertions, and 35 frontend unit tests. All three runs reported zero failures or skips.
 
-The [remediation tracker](../remediation/master-remediation-tracker.md) records HRM-031 through HRM-056.
+The [remediation tracker](../remediation/master-remediation-tracker.md) records HRM-031 through HRM-060.
 
 ## Change log
 

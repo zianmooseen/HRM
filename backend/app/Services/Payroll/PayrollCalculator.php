@@ -11,6 +11,7 @@ use Brick\Math\BigDecimal;
 use Brick\Math\BigRational;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
+use Illuminate\Validation\ValidationException;
 
 class PayrollCalculator
 {
@@ -158,6 +159,15 @@ class PayrollCalculator
             ->orderBy('termination_date')
             ->get()
             ->each(function ($termination) use (&$items, &$grossPay, &$totalDeductions): void {
+                $settlementEarnings = BigDecimal::of($termination->gratuity_amount)
+                    ->plus($termination->leave_encashment_amount)
+                    ->plus($termination->notice_paid_amount)
+                    ->plus($termination->other_earnings_amount);
+                if ($settlementEarnings->isLessThan($termination->deductions_amount)) {
+                    throw ValidationException::withMessages([
+                        'payroll' => ['Final settlement '.$termination->id.' has deductions above its earnings and requires reconciliation before payroll.'],
+                    ]);
+                }
                 $previouslyPaid = BigDecimal::of($termination->paid_amount);
                 if ($previouslyPaid->isPositive()) {
                     $items[] = [

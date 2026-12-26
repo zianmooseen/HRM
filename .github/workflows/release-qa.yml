@@ -37,6 +37,7 @@ jobs:
           APP_KEY: 'base64:dGVzdC1rZXktZm9yLWhybS1xYS1vbmx5LWFhYWFhYWE='
         run: |
           mkdir -p "$RUNNER_TEMP/hrm-qa-evidence"
+          export HRM_QA_EVIDENCE_DIR="$RUNNER_TEMP/hrm-qa-evidence/concurrency"
           php -d memory_limit=512M vendor/bin/phpunit --log-junit "$RUNNER_TEMP/hrm-qa-evidence/sqlite.xml"
           php -d memory_limit=512M vendor/bin/phpunit -c phpunit.postgres.xml --log-junit "$RUNNER_TEMP/hrm-qa-evidence/postgres.xml"
       - name: Frontend unit, lint and type checks

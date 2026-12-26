@@ -130,7 +130,7 @@ class PostgresWorkflowConcurrencyTest extends TestCase
                 'phone' => $pdo->query('SELECT phone FROM employees WHERE id=7001')->fetchColumn()];
             $evidence = ['runtime' => 'Two PHP CLI Laravel processes with real PostgreSQL tenant; not PHP-FPM or queue', 'mode' => $mode,
                 'release' => $release, 'traces' => $traces, 'responses' => $responses, 'persisted' => $persisted];
-            file_put_contents(base_path('../reports/qa/raw/backend-concurrency-'.$mode.'.json'), json_encode($evidence, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
+            PostgresTenancyFixture::writeEvidence('backend-concurrency-'.$mode.'.json', $evidence);
             $statuses = array_column($responses, 'status');
             if ($mode === 'payroll') {
                 $this->assertNotEmpty($persisted['slips']);

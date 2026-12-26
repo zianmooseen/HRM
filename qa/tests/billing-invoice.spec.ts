@@ -51,12 +51,12 @@ test.describe('Platform paid invoice creation', () => {
     await expect(page.getByText('QA-A-001', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Create invoice', exact: true }).click();
     const form = page.getByRole('region', { name: 'Create invoice', exact: true });
-    await form.getByLabel('Company', { exact: true }).selectOption(String(manifest.companies.A.company_id));
+    await form.getByRole('combobox', { name: 'Company', exact: true }).selectOption({ label: manifest.companies.A.company });
     await form.getByLabel('Invoice number').fill(invoiceNumber);
     await form.getByLabel('Subtotal').fill('100');
     await form.getByLabel('Total', { exact: true }).fill('100');
     await expect(form.getByLabel('Payment reference')).toHaveCount(0);
-    await form.getByLabel('Status').selectOption('paid');
+    await form.getByRole('combobox', { name: 'Status', exact: true }).selectOption('paid');
     await form.getByLabel('Payment reference').fill(reference);
 
     const [created] = await Promise.all([

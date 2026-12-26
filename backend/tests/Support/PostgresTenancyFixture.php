@@ -11,6 +11,7 @@ use App\Services\Tenancy\TenantDatabaseManager;
 use Database\Seeders\RoleAndPermissionSeeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use PDO;
@@ -20,6 +21,13 @@ use RuntimeException;
 class PostgresTenancyFixture
 {
     public const EMPLOYEE_ID = 7001;
+
+    public static function writeEvidence(string $filename, array $evidence): void
+    {
+        $directory = getenv('HRM_QA_EVIDENCE_DIR') ?: base_path('../reports/qa/raw');
+        File::ensureDirectoryExists($directory, 0700);
+        File::put($directory.'/'.$filename, json_encode($evidence, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
+    }
 
     public static function admin(): PDO
     {

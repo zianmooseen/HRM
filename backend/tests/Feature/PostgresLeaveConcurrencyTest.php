@@ -88,7 +88,7 @@ class PostgresLeaveConcurrencyTest extends TestCase
             $evidence = ['runtime' => 'Two independent PHP CLI Laravel application processes; not PHP-FPM or a queue worker',
                 'release' => $release, 'traces' => $traces, 'responses' => $responses, 'persisted_balance' => $balance,
                 'approved_events' => $approvedEvents, 'expected' => ['used_days' => '1.00', 'pending_days' => '0.00', 'closing_balance' => '29.00', 'approved_events' => 1]];
-            file_put_contents(base_path('../reports/qa/raw/backend-leave-concurrency.json'), json_encode($evidence, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
+            PostgresTenancyFixture::writeEvidence('backend-leave-concurrency.json', $evidence);
             $statuses = array_column($responses, 'status');
             sort($statuses);
             $this->assertSame([200, 422], $statuses, 'One approval must win; the second must reject. Persisted balance: '.json_encode($balance));

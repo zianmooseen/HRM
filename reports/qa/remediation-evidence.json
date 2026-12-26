@@ -1,15 +1,15 @@
 {
   "initial_commit": "4993e81aa727df8eb1971bfc64589561968da4f2",
-  "candidate_commit": "5c8c455e9d1723ba666782fb3085175237334c5f",
+  "candidate_commit": "67cfd32c0af11c95c18f7926ee6fd773deda505b",
   "release_recommendation": "NO-GO",
   "scope": "isolated local verification",
   "candidate_suites": {
     "sqlite": {
-      "total": 734,
-      "passed": 702,
+      "total": 742,
+      "passed": 709,
       "failed": 0,
-      "skipped": 32,
-      "assertions": 4971
+      "skipped": 33,
+      "assertions": 5009
     },
     "frontend_unit": {
       "total": 38,
@@ -36,29 +36,47 @@
       "total": 23,
       "passed": 23,
       "failed": 0,
-      "skipped": 0
+      "skipped": 0,
+      "evidence_commit": "5c8c455e9d1723ba666782fb3085175237334c5f"
     },
     "python_reporting": {
       "total": 6,
       "passed": 6,
       "failed": 0,
-      "skipped": 0
+      "skipped": 0,
+      "evidence_commit": "5c8c455e9d1723ba666782fb3085175237334c5f"
     },
     "independent_decimal_fixtures": {
       "total": 13,
       "passed": 13,
       "failed": 0,
-      "skipped": 0
+      "skipped": 0,
+      "evidence_commit": "5c8c455e9d1723ba666782fb3085175237334c5f"
     },
     "postgresql_complete": {
-      "status": "pending"
+      "status": "running",
+      "expected_instances": 742
     },
     "selenium_complete": {
       "status": "pending"
     },
     "playwright_complete": {
       "status": "pending",
-      "required_consecutive_clean_runs": 3
+      "required_consecutive_clean_runs": 3,
+      "discovered_instances_per_run": 374
+    },
+    "playwright_focused": {
+      "total": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "postgresql_focused": {
+      "total": 17,
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "assertions": 179
     }
   },
   "coverage_dispositions": {
@@ -71,7 +89,7 @@
   },
   "coverage_support": {
     "postgresql_commit": "63ec3f15dd6ddfec6487b0a005cf7a3c0826521c",
-    "playwright_discovery_commit": "304bf93b1a5fb16616e9de1243f4a86d61035407"
+    "playwright_discovery_commit": "67cfd32c0af11c95c18f7926ee6fd773deda505b"
   },
   "targeted_regressions": {
     "tenant_sessions_postgresql": {
@@ -100,6 +118,21 @@
       "passed": 6,
       "failed": 0,
       "skipped": 0
+    },
+    "settlement_sqlite": {
+      "total": 63,
+      "passed": 63,
+      "failed": 0,
+      "skipped": 0,
+      "assertions": 295
+    },
+    "termination_race_postgresql": {
+      "responses": [
+        201,
+        409
+      ],
+      "persisted_settlements": 1,
+      "audit_events": 1
     }
   },
   "external_gates": [

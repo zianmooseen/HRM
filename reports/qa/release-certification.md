@@ -53,4 +53,4 @@ Before production, close HRM-029, obtain three clean full browser results, verif
 
 ## Remediation branch follow-up
 
-The full regression table above remains historical evidence for `73c0ac5`. The later remediation candidate is `5c8c455e9d1723ba666782fb3085175237334c5f`. Its current disposition is **NO-GO**. See the [candidate results](final-remediation-results.md), [machine-readable evidence](remediation-evidence.json), and [staging rehearsal](../../docs/staging-verification.md).
+The full regression table above remains historical evidence for `73c0ac5`. The later remediation candidate is `67cfd32c0af11c95c18f7926ee6fd773deda505b`. Its current disposition is **NO-GO**. See the [candidate results](final-remediation-results.md), [machine-readable evidence](remediation-evidence.json), and [staging rehearsal](../../docs/staging-verification.md).

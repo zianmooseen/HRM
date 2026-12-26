@@ -1,6 +1,6 @@
 # HRM remediation tracker
 
-Initial remote main `4993e81aa727df8eb1971bfc64589561968da4f2`. Working branch `fix/hrm-complete-remediation`. Local QA only. Release candidate `5c8c455e9d1723ba666782fb3085175237334c5f`. Full acceptance remains open.
+Initial remote main `4993e81aa727df8eb1971bfc64589561968da4f2`. Working branch `fix/hrm-complete-remediation`. Local QA only. Release candidate `67cfd32c0af11c95c18f7926ee6fd773deda505b`. Full acceptance remains open.
 
 The defect register already identifies HRM-030 as duplicate basic salary. HRM-050 identifies recurring component proration in this workstream. Other provisional IDs retain their meanings. A dash means evidence remains to be gathered.
 
@@ -43,8 +43,8 @@ The defect register already identifies HRM-030 as duplicate basic salary. HRM-05
 
 | HRM-057 | High | Stale manual payment reopens paid settlement | Cumulative amount and terminal state were overwritten under a lock. | `EmployeeTerminationController::markPaid()` | FIXED_VERIFIED | SQLite reproduced the reversal. Replay, stale update, payment reference and audit assertions passed. | [Defect report](../defects/hrm-057.md). |
 | HRM-058 | High | Over-deduction produces an unapprovable draft | The stored settlement floor and raw deduction items disagreed. | Termination create and `PayrollCalculator::calculateEmployee()` | FIXED_VERIFIED | SQLite reproduced accepted negative settlement and invalid draft. Validation, rollback and equal-amount boundary passed. | [Defect report](../defects/hrm-058.md). Legacy records require finance reconciliation. |
-| HRM-059 | High | Termination history exceeds employee and compensation scope | Company membership alone did not protect termination history and financial snapshots. | Termination controller, resource and employee profile | FIXED_VERIFIED | Scoped history and redaction reproduced and verified. Authorized HR baseline and scoped payroll read pass. | [Defect report](../defects/hrm-059.md). Candidate frontend and browser verification tracked separately. |
-| HRM-060 | High | Duplicate submission creates multiple payable settlements | Termination creation did not lock and recheck employee status. | `EmployeeTerminationController::store()` | IMPLEMENTED_PENDING_VERIFICATION | SQLite reproduces duplicate creation and now verifies one record and one audit event. | [Defect report](../defects/hrm-060.md). Independent PostgreSQL race pending. |
+| HRM-059 | High | Termination history exceeds employee and compensation scope | Company membership alone did not protect termination history and financial snapshots. | Termination controller, resource and employee profile | FIXED_VERIFIED | Scoped history and redaction reproduced and verified. Authorized HR baseline and scoped payroll read pass. | [Defect report](../defects/hrm-059.md). Candidate Chromium verified both API redaction and the HR employee profile. |
+| HRM-060 | High | Duplicate submission creates multiple payable settlements | Termination creation did not lock and recheck employee status. | `EmployeeTerminationController::store()` | FIXED_VERIFIED | SQLite reproduced duplicate creation. Independent PostgreSQL workers produced 201 and 409, with one settlement and one audit event. | [Defect report](../defects/hrm-060.md). |
 
 | Phase | Status | Evidence and next work |
 | --- | --- | --- |
@@ -53,4 +53,4 @@ The defect register already identifies HRM-030 as duplicate basic salary. HRM-05
 | Performance | PARTIAL | Directory and lookup measured at 100 through 10,000 employees. Reusable guarded k6 profile prepared, and isolated load-host rehearsal remains open. |
 | Regression | PENDING | Full suites and three consecutive browser acceptance runs require a clean candidate. |
 | Staging | BLOCKED_EXTERNAL | No staging resources or private storage sandbox supplied. Prepare local runbooks and configuration independently. |
-| Final independent review | PARTIAL | Independent reviewer identified both billing regressions. Session middleware and billing corrections have targeted evidence. Final acceptance and staging remain open. |
+| Final independent review | PARTIAL | Independent review identified billing and settlement regressions. Focused local correction evidence is recorded. Full acceptance and staging remain open. |

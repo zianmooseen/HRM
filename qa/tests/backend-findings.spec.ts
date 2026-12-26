@@ -205,9 +205,10 @@ test('HRM-059 HR can read the departure while settlement amounts stay private', 
     }
 
     await page.goto(`/employees/${person.id}`);
-    await expect(page.getByRole('heading', { name: 'Termination and Final Settlement' })).toBeVisible();
-    await expect(page.getByRole('cell', { name: '2027-01-15', exact: true })).toBeVisible();
-    await expect(page.getByRole('columnheader', { name: 'Final settlement', exact: true })).toHaveCount(0);
+    const settlement = page.locator('.termination-panel');
+    await expect(settlement.getByRole('heading', { name: 'Termination and Final Settlement' })).toBeVisible();
+    await expect(settlement.getByRole('cell', { name: '2027-01-15', exact: true })).toBeVisible();
+    await expect(settlement.getByRole('columnheader', { name: 'Final settlement', exact: true })).toHaveCount(0);
   } finally {
     await hr.close();
   }

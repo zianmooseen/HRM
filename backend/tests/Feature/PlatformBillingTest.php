@@ -160,6 +160,68 @@ class PlatformBillingTest extends TestCase
         $this->assertSame(2, AuditLog::query()->where('action', 'company_subscription.superseded')->count());
     }
 
+    public function test_future_assignment_does_not_cancel_the_current_subscription(): void
+    {
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-07-01T00:30:00+04:00'));
+        [$company, $plan] = $this->platformBillingFixture();
+        $company->update(['timezone' => 'Asia/Dubai']);
+        $current = $this->subscription($company, $plan, 'active');
+
+        $future = $this->postJson("/api/platform/billing/companies/{$company->id}/subscription", [
+            'subscription_plan_id' => $plan->id, 'status' => 'active', 'starts_on' => '2026-07-02',
+        ])->assertCreated()->json('data.company_subscription.id');
+
+        $this->assertSame('active', $current->fresh()->status);
+        $this->assertNull($current->fresh()->cancelled_on);
+        $this->assertDatabaseMissing('audit_logs', ['action' => 'company_subscription.superseded']);
+        Sanctum::actingAs($this->userWithRole('company_admin', $company));
+        $this->getJson('/api/billing/current')->assertOk()->assertJsonPath('data.company_subscription.id', $current->id);
+
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-07-02T00:00:00+04:00'));
+        $this->getJson('/api/billing/current')->assertOk()->assertJsonPath('data.company_subscription.id', $future);
+    }
+
+    public function test_inactive_history_keeps_the_effective_subscription_and_its_invoice_links(): void
+    {
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-07-01T12:00:00+04:00'));
+        [$company, $plan] = $this->platformBillingFixture();
+        $current = $this->subscription($company, $plan, 'active');
+        $invoice = $this->invoice($company);
+        $invoice->update(['company_subscription_id' => $current->id]);
+
+        foreach (['cancelled', 'past_due'] as $inactive) {
+            $this->postJson("/api/platform/billing/companies/{$company->id}/subscription", [
+                'subscription_plan_id' => $plan->id, 'status' => $inactive, 'starts_on' => '2026-06-15',
+            ])->assertCreated();
+        }
+
+        $this->assertSame('active', $current->fresh()->status);
+        $this->assertSame($current->id, $invoice->fresh()->company_subscription_id);
+        $this->assertDatabaseMissing('audit_logs', ['action' => 'company_subscription.superseded']);
+        Sanctum::actingAs($this->userWithRole('company_admin', $company));
+        $this->getJson('/api/billing/current')->assertOk()->assertJsonPath('data.company_subscription.id', $current->id);
+    }
+
+    public function test_paid_invoice_creation_persists_the_reference_for_idempotent_retry(): void
+    {
+        [$company] = $this->platformBillingFixture();
+        $payload = [
+            'invoice_number' => 'SYNTHETIC-PAID', 'issue_date' => '2026-06-01', 'due_date' => '2026-06-25',
+            'subtotal' => '499.00', 'total_amount' => '499.00', 'currency' => 'AED',
+            'status' => 'paid', 'payment_reference' => 'SYNTHETIC-PAYMENT-REF',
+        ];
+        $this->postJson("/api/platform/billing/companies/{$company->id}/invoices", [
+            ...$payload, 'status' => 'open',
+        ])->assertUnprocessable()->assertJsonValidationErrors('payment_reference');
+        $invoice = $this->postJson("/api/platform/billing/companies/{$company->id}/invoices", $payload)
+            ->assertCreated()->assertJsonPath('data.billing_invoice.payment_reference', 'SYNTHETIC-PAYMENT-REF')
+            ->json('data.billing_invoice');
+        $this->postJson("/api/platform/billing/invoices/{$invoice['id']}/mark-paid", [
+            'payment_reference' => 'SYNTHETIC-PAYMENT-REF',
+        ])->assertOk()->assertJsonPath('data.billing_invoice.paid_at', $invoice['paid_at']);
+        $this->assertDatabaseMissing('audit_logs', ['action' => 'billing_invoice.paid']);
+    }
+
     public function test_operator_can_record_a_yearly_replacement_without_rewriting_monthly_invoice_history(): void
     {
         [$company, $monthlyPlan] = $this->platformBillingFixture();

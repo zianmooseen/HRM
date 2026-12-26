@@ -242,6 +242,10 @@
               <option value="uncollectible">Uncollectible</option>
             </select>
           </label>
+          <label v-if="invoiceForm.status === 'paid'">
+            Payment reference
+            <input v-model.trim="invoiceForm.payment_reference" maxlength="255">
+          </label>
           <p v-if="invoiceError" class="error">{{ invoiceError }}</p>
           <button type="submit" :disabled="savingInvoice">{{ savingInvoice ? 'Creating...' : 'Create invoice' }}</button>
         </form>
@@ -403,6 +407,7 @@ const invoiceForm = reactive({
   total_amount: 0,
   currency: 'AED',
   status: 'open',
+  payment_reference: '',
 })
 const subscriptionsForInvoice = computed(() =>
   subscriptions.value.filter((subscription) => subscription.company_id === invoiceForm.company_id),
@@ -485,8 +490,10 @@ async function createInvoice() {
       ...invoiceForm,
       currency: invoiceForm.currency.toUpperCase(),
       company_subscription_id: invoiceForm.company_subscription_id || null,
+      payment_reference: invoiceForm.status === 'paid' ? invoiceForm.payment_reference || null : null,
     })
     invoiceForm.invoice_number = ''
+    invoiceForm.payment_reference = ''
     await loadAll()
     forms.invoice = false
   } catch (err) {

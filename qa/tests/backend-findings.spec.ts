@@ -80,8 +80,14 @@ test('HRM-007 LEV-006 browser rejects overlap and retains one reservation', asyn
   expect((await data(await api(context, admin, `/leave-requests?employee_id=${person.id}`), 200)).leave_requests).toHaveLength(1);
 });
 
-test('HRM-008 POL-012 browser sick-pay deduction uses the guaranteed wage', async ({ context }) => {
+test('HRM-008 POL-012 E2E-004 sick pay reconciles from leave approval through the payslip', async ({ context }) => {
   const person = await employee(context, { monthly_salary: 12000 });
+  const component = (await data(await api(context, admin, '/salary-components', 'POST', {
+    code: 'QA-' + randomUUID().slice(0, 8), name: 'QA guaranteed allowance', type: 'earning', is_recurring: true, status: 'active',
+  }), 201)).salary_component;
+  await data(await api(context, admin, '/employee-salary-components', 'POST', {
+    employee_id: person.id, salary_component_id: component.id, amount: 3000, effective_from: '2026-06-01', status: 'active',
+  }), 201);
   const document = (await data(await upload(context, person.id, 'qa-medical.pdf'), 201)).document;
   const submit = (start: string, end: string) => api(context, admin, '/leave-requests', 'POST', {
     ...leave(person.id, 'sick_leave', start, end), medical_certificate_document_id: document.id,
@@ -93,6 +99,27 @@ test('HRM-008 POL-012 browser sick-pay deduction uses the guaranteed wage', asyn
   const calculation = (await data(await api(context, admin, `/leave-requests/${pending.id}/sick-pay`), 200)).calculation;
   expect(calculation.items.map((row: { pay_tier: string }) => row.pay_tier)).toEqual(['half_pay']);
   expect(Number(calculation.items[0].deduction_amount)).toBe(200);
+
+  const approved = (await data(await api(context, admin, `/leave-requests/${pending.id}/approve`, 'POST'), 200)).leave_request;
+  expect(approved.status).toBe('approved');
+  expect(approved.pay_calculation_items).toHaveLength(1);
+  const tier = approved.pay_calculation_items[0];
+  expect(tier.pay_tier).toBe('half_pay');
+  expect(tier.deduction_amount).toBe('200.00');
+  const balances = (await data(await api(context, admin, `/leave-balances?employee_id=${person.id}&leave_year=2026`), 200)).leave_balances;
+  const balance = balances.find((row: { leave_type_id: number }) => row.leave_type_id === approved.leave_type_id);
+  expect(Number(balance?.pending_days)).toBe(0);
+  expect(Number(balance?.used_days)).toBe(16);
+
+  const slip = await payslip(context, person.id, '2026-07-01', '2026-07-31');
+  expect(slip.gross_pay).toBe('12000.00');
+  expect(slip.total_deductions).toBe('200.00');
+  expect(slip.net_pay).toBe('11800.00');
+  const deductions = slip.items.filter((item: { type: string }) => item.type === 'deduction');
+  expect(deductions).toHaveLength(1);
+  expect(deductions[0]).toMatchObject({
+    amount: '200.00', metadata: { leave_pay_calculation_item_id: tier.id },
+  });
 });
 
 test('HRM-009 RBAC-008 browser department manager cannot list or approve outside leave', async ({ context, browser }) => {

@@ -36,6 +36,9 @@ The defect register already identifies HRM-030 as duplicate basic salary. HRM-05
 
 | HRM-053 | High | Tenant sessions fail after applying the Laravel advisory patch | Password verification runs against the central user with the same numeric ID before tenant resolution. | Sanctum configuration, `ResolveClientSession::handle()`, `ClientTenancyTest` | FIXED_VERIFIED | Two tests reproduced 401 after login. The focused run passed 26 tests with 281 assertions and four PostgreSQL-only skips. | [Defect report](../defects/hrm-053.md). Exact candidate PostgreSQL and browsers tracked in the release report. |
 
+| HRM-054 | High | Future or inactive assignment cancels the current subscription | The manual assignment transaction superseded live rows before checking the replacement date and status. | Platform and company billing controllers and `PlatformBillingTest` | FIXED_VERIFIED | Reproduced both assignment variants. Focused SQLite verifies company-local activation boundary and preservation of history. | [Defect report](../defects/hrm-054.md). |
+| HRM-055 | Medium | Paid invoice creation discards payment reference | The create validator omitted an optional payment field. | Platform billing controller and form, `PlatformBillingTest` | FIXED_VERIFIED | API regression reproduced a discarded value. Paid creation, unpaid validation and idempotent repeat now pass. | [Defect report](../defects/hrm-055.md). |
+
 | Phase | Status | Evidence and next work |
 | --- | --- | --- |
 | Business scenarios | PENDING | Reconcile the 443-row catalogue with approved requirements and actual implementations. |

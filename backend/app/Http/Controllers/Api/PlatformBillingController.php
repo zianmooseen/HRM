@@ -93,16 +93,26 @@ class PlatformBillingController extends Controller
         $subscription = $connection->transaction(function () use ($connection, $request, $company, $data): CompanySubscription {
             // A company lock also serializes two first assignments, when there is no subscription row to lock yet.
             $company = Company::on($connection->getName())->lockForUpdate()->findOrFail($company->id);
-            $priorSubscriptions = $company->subscriptions()->whereIn('status', ['active', 'trialing'])->orderBy('id')->get();
+            $today = CarbonImmutable::today($company->timezone ?: config('app.timezone'))->toDateString();
             $replacementStart = CarbonImmutable::parse($data['starts_on']);
-            foreach ($priorSubscriptions as $previous) {
-                $before = $previous->toArray();
-                $previous->update([
-                    'status' => 'cancelled',
-                    'cancelled_on' => $replacementStart->max($previous->starts_on)->toDateString(),
-                    'updated_by' => $request->user()->id,
-                ]);
-                $this->audit->log($request, 'company_subscription.superseded', $previous, $before, $previous->toArray());
+            $cancellation = isset($data['cancelled_on']) ? CarbonImmutable::parse($data['cancelled_on'])->toDateString() : null;
+
+            if (in_array($data['status'], ['active', 'trialing'], true)
+                && $replacementStart->toDateString() <= $today && ($cancellation === null || $cancellation > $today)) {
+                $priorSubscriptions = $company->subscriptions()
+                    ->whereIn('status', ['active', 'trialing'])
+                    ->whereDate('starts_on', '<=', $replacementStart->toDateString())
+                    ->where(fn ($query) => $query->whereNull('cancelled_on')->orWhereDate('cancelled_on', '>', $today))
+                    ->orderBy('id')->get();
+                foreach ($priorSubscriptions as $previous) {
+                    $before = $previous->toArray();
+                    $previous->update([
+                        'status' => 'cancelled',
+                        'cancelled_on' => $replacementStart->toDateString(),
+                        'updated_by' => $request->user()->id,
+                    ]);
+                    $this->audit->log($request, 'company_subscription.superseded', $previous, $before, $previous->toArray());
+                }
             }
 
             $subscription = $company->subscriptions()->create([
@@ -148,6 +158,7 @@ class PlatformBillingController extends Controller
             'total_amount' => ['required', 'numeric', 'min:0', 'decimal:0,2', 'max:9999999999.99'],
             'currency' => ['required', 'string', 'size:3'],
             'status' => ['required', 'in:draft,open,paid,void,uncollectible'],
+            'payment_reference' => [Rule::prohibitedIf($request->input('status') !== 'paid'), 'nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ]);
 

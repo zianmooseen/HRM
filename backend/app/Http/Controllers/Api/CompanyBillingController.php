@@ -8,6 +8,7 @@ use App\Http\Resources\CompanySubscriptionResource;
 use App\Models\Company;
 use App\Services\Auth\CompanyAccess;
 use App\Services\Tenancy\TenantDatabaseManager;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -23,7 +24,12 @@ class CompanyBillingController extends Controller
     public function current(Request $request): JsonResponse
     {
         $company = $this->centralCompany($request);
-        $subscription = $company->subscriptions()->with('plan')->latest('id')->first();
+        $today = CarbonImmutable::today($company->timezone ?: config('app.timezone'))->toDateString();
+        $effective = $company->subscriptions()->with('plan')->whereDate('starts_on', '<=', $today)
+            ->orderByDesc('starts_on')->latest('id');
+        $subscription = (clone $effective)->whereIn('status', ['active', 'trialing'])
+            ->where(fn ($query) => $query->whereNull('cancelled_on')->orWhereDate('cancelled_on', '>', $today))
+            ->first() ?? $effective->first();
         $invoices = $company->billingInvoices()->latest('issue_date')->latest('id')->limit(5)->get();
 
         return $this->success('Company billing retrieved.', [

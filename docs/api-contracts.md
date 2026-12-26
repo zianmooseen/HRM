@@ -264,8 +264,8 @@ Rules:
 
 - `GET /api/billing/current` returns the authenticated user's current company subscription and latest invoices when the user has `companies.view`.
 - `GET /api/billing/invoices/{invoice}/download` returns a private printable HTML invoice for the active company. It includes stored currency and amounts, and the linked subscription period when recorded. A foreign invoice returns 404.
-- Subscription assignment closes any existing active or trialing subscription before creating the new company subscription.
-- Invoice creation requires the selected subscription to belong to the target company.
+- An effective active or trialing assignment supersedes earlier active or trialing assignments for the same company. Future and historical inactive assignments are recorded without terminating the effective subscription. The current summary excludes future starts, prefers an effective live subscription, and falls back to the latest effective historical record when no live subscription exists. Subscription dates use the company time zone.
+- Invoice creation requires the selected subscription to belong to the target company. A paid invoice may include an optional `payment_reference` of up to 255 characters.
 - Marking an invoice paid stores `paid_at`, status, and payment reference.
 - Subscription assignment, invoice creation, and payment recording create audit logs.
 

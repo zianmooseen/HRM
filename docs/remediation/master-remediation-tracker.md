@@ -1,6 +1,6 @@
 # HRM remediation tracker
 
-Initial remote main `4993e81aa727df8eb1971bfc64589561968da4f2`. Working branch `fix/hrm-complete-remediation`. Local QA only. Runtime candidate `67cfd32c0af11c95c18f7926ee6fd773deda505b`. Browser certification revision `291110966ca307a0c951616a29f835cde7ef4243`. Full browser acceptance remains open.
+Initial remote main `4993e81aa727df8eb1971bfc64589561968da4f2`. Working branch `fix/hrm-complete-remediation`. Local QA only. Runtime candidate `67cfd32c0af11c95c18f7926ee6fd773deda505b`. Browser certification revision `291110966ca307a0c951616a29f835cde7ef4243`. Saved local browser acceptance passed three consecutive runs.
 
 The defect register already identifies HRM-030 as duplicate basic salary. HRM-050 identifies recurring component proration in this workstream. Other provisional IDs retain their meanings. A dash means evidence remains to be gathered.
 
@@ -8,7 +8,7 @@ The defect register already identifies HRM-030 as duplicate basic salary. HRM-05
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | HRM-023 | Medium | QA portability | Native loopback and guarded database profile exist. Independent Linux and CI evidence pending. | `qa`, `automation`, release workflow | IMPLEMENTED_PENDING_VERIFICATION | Local preflight and PostgreSQL 16.14 readiness verified. Linux container Bash syntax passed. | 9dd8575. Full Linux and GitHub Actions jobs pending. |
 | HRM-026 | Medium | Intermittent browser navigation | Prior Docker Desktop connection stalls stopped before Laravel. Native loopback passed targeted runs. | `qa/run.py`, timing hooks | ALREADY_FIXED_VERIFIED | Native-loopback focused rerun passed both TEN-003 directions and E2E-001. | Historical Docker Desktop trigger remains unconfirmed. |
-| HRM-029 | Medium | Test fixtures linger after cleanup | UI-010 now registers synthetic rows. Other UI paths require review. | `qa/support/fixtures.ts`, `qa/fixture.php`, browser tests | FIXED_VERIFIED | Focused Chromium case injected 429 and exercised guarded cleanup after an exception. The previously failing exact-list checks passed. | Full-suite gate remains separate. |
+| HRM-029 | Medium | Test fixtures linger after cleanup | UI-010 now registers synthetic rows. Other UI paths require review. | `qa/support/fixtures.ts`, `qa/fixture.php`, browser tests | FIXED_VERIFIED | Focused Chromium case injected 429 and exercised guarded cleanup after an exception. The previously failing exact-list checks passed in three later full runs. | Verified on native loopback fixtures. |
 | HRM-030 | High | Duplicate basic salary | Profile basic salary takes precedence over legacy `BASIC` earnings when set. | `PayrollCalculator`, demo seeders, `PayrollBoundaryStoryTest` | ALREADY_FIXED_VERIFIED | Base salary and regeneration regressions passed on SQLite and PostgreSQL. | 4993e81. |
 | HRM-031 | High | Fractional monetary input | Native numeric input precision varies by page. | Nuxt forms and backend requests | FIXED_VERIFIED | SQLite currency boundary cases passed. Focused Chromium rerun passed after adding hydration readiness. | 2992be2, 95b0882. Same schema monetary limits. |
 | HRM-032 | Medium | Unbounded employee directory | Consumer inventory pending. | Employee API, Nuxt directory and lookup | FIXED_VERIFIED | Scoped pagination, bounded manager lookup and 100 to 10,000 employee fixtures passed. Chromium hierarchy passed. | 95b0882. Legacy full-list clients and WPS readiness retain their compatible response. |
@@ -51,6 +51,23 @@ The defect register already identifies HRM-030 as duplicate basic salary. HRM-05
 | Business scenarios | PARTIAL | 443 catalogue rows reconciled, including invoice download and sickness approval through payroll. Unimplemented workflows, policy and external gaps remain. |
 | Database and tenancy | VERIFIED_LOCAL | Complete exact-candidate PostgreSQL suite passed 740 tests with two inapplicable PAT skips. Independent-process races, tenant sessions and disposable reset all passed. Hosted infrastructure checks remain open. |
 | Performance | PARTIAL | Directory and lookup measured at 100 through 10,000 employees. Reusable guarded k6 profile prepared, and isolated load-host rehearsal remains open. |
-| Regression | PENDING | Full suites and three consecutive browser acceptance runs require a clean candidate. |
+| Regression | VERIFIED_LOCAL | Saved JUnit and runtime metadata confirm three consecutive runs of 374 Playwright tests each, with zero failures or skips. The runner removed its disposable databases and processes. |
 | Staging | BLOCKED_EXTERNAL | No staging resources or private storage sandbox supplied. Prepare local runbooks and configuration independently. |
-| Final independent review | PARTIAL | Independent review identified billing and settlement regressions. Focused local correction evidence is recorded. Full acceptance and staging remain open. |
+| Final independent review | PARTIAL | Independent review identified billing and settlement regressions. Focused correction evidence and full local browser results are recorded. Staging remains open. |
+
+## Independent regression and staging handoff
+
+The independent `bash scripts/run-all-tests.sh --release` run passed preflight, SQLite, PostgreSQL, frontend, Python, and all three Playwright runs. Its browser reports identify `f993a1f484b2b9a3a9077bbbf48d66acd80938ff` and record local working-tree edits. Each Playwright run passed 374 tests with zero skips and removed its disposable databases and processes. The earlier certification reports preserve their point-in-time status.
+
+| Saved evidence | Result |
+| --- | --- |
+| SQLite on the runtime revision | 709 passed, 33 skipped |
+| PostgreSQL on the runtime revision | 740 passed, two inapplicable PAT cases skipped |
+| Targeted PostgreSQL settlement and concurrency | 17 passed. The duplicate termination race returned one 201 and one 409 and persisted one settlement and one audit event. |
+| Frontend and Python | 38 frontend unit tests, 23 Python unit tests, six reporting tests and 13 independent decimal fixtures passed. Frontend lint, typecheck and build passed. |
+| Selenium on the runtime revision | 96 passed, four inapplicable cases skipped, disposable teardown passed |
+| Playwright on the browser revision | 374 passed per run across three clean runs, for 1,122 passes. Each run included 33 smoke and 341 module cases. All fixture cleanup checks and the owned stack teardown passed. |
+
+**Production decision: NO-GO.** HRM-023 still requires independent Linux and GitHub Actions verification. HRM-044 and HRM-045 still require the protected staging rehearsal, including migration, restore, rollback and private storage checks. Hosted load evidence, frontend dependency advisory disposition, and decisions on the open release-scope scenarios remain outstanding. No further confirmed application fix is pending in the reviewed register.
+
+Next action is to provision disposable staging and rehearse the candidate deployment, tenant migration, backup restoration, and rollback. Record the results in the [staging verification runbook](../staging-verification.md).

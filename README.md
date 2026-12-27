@@ -98,4 +98,14 @@ Current fixed, partial and planned bugs are tracked in the [defect status regist
 
 Use the [feature testing catalogue](docs/testing/feature-stories.md) and [cross-feature matrix](docs/testing/cross-feature-matrix.md) to plan manual QA and automated coverage. Track actual results in the [execution log](docs/testing/execution-log.csv). All stories start as Not run.
 
+Run all automated checks with one script (needs Docker, PHP 8.5, Node 22.12+ and Python 3):
+
+```sh
+bash scripts/run-all-tests.sh            # preflight, backend SQLite + PostgreSQL, frontend, Python
+bash scripts/run-all-tests.sh --browser  # add one full Playwright browser run
+bash scripts/run-all-tests.sh --release  # add three full Playwright runs (release gate)
+```
+
+The script starts the disposable QA PostgreSQL container and stops it again if it started it. JUnit files and browser evidence go to a new temporary directory shown at the start and end.
+
 Selenium automation, role/scope configuration and generated Excel reports are documented in [automation/README.md](automation/README.md).

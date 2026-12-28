@@ -48,7 +48,9 @@ class TenancyRuntime:
             **database_environment(self.database), BCRYPT_ROUNDS='4',
             TENANT_TEMPLATE_CONNECTION='pgsql', TENANT_PROVISIONING_CONNECTION='pgsql',
             APP_URL=self.url, FRONTEND_URL=self.url, SANCTUM_STATEFUL_DOMAINS=f'localhost:{port}',
-            SESSION_DOMAIN='localhost', SESSION_COOKIE='ten001_' + run_id, SESSION_DRIVER='file',
+            # Loopback QA uses one origin. Linux WebKit rejects the rotated session
+            # when the Set-Cookie Domain attribute explicitly names localhost.
+            SESSION_DOMAIN='null', SESSION_COOKIE='ten001_' + run_id, SESSION_DRIVER='file',
             SESSION_SECURE_COOKIE='false', SESSION_SAME_SITE='lax', CACHE_DRIVER='file', MAIL_MAILER='array',
             QUEUE_CONNECTION='sync', FILESYSTEM_DISK='local', LOG_CHANNEL='single',
             LARAVEL_STORAGE_PATH=str(self.state / 'storage'), TEN001_STATE=str(self.state), TEN001_ENABLED='1',

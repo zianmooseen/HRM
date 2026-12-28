@@ -2,6 +2,14 @@ name: Isolated release QA
 
 on:
   workflow_dispatch:
+    inputs:
+      scope:
+        description: Choose the full release gate or the focused WebKit session regression
+        type: choice
+        default: full
+        options:
+          - full
+          - webkit-session
   workflow_call:
 
 permissions:
@@ -9,6 +17,7 @@ permissions:
 
 jobs:
   backend-and-unit:
+    if: inputs.scope != 'webkit-session'
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     steps:
@@ -86,10 +95,15 @@ jobs:
       - run: composer install --no-interaction --working-dir=backend
       - run: npm ci --prefix frontend
       - run: npm ci --prefix qa
-      - working-directory: qa
+      - if: inputs.scope != 'webkit-session'
+        working-directory: qa
         run: npx playwright install --with-deps chromium firefox webkit
+      - if: inputs.scope == 'webkit-session'
+        working-directory: qa
+        run: npx playwright install --with-deps webkit
       - run: docker compose -f docker-compose.testing.yml -p hrm-qa up -d --wait postgres
       - name: Three consecutive complete runs
+        if: inputs.scope != 'webkit-session'
         working-directory: qa
         run: |
           result=0
@@ -97,6 +111,10 @@ jobs:
             npm run qa -- --evidence-dir "$RUNNER_TEMP/hrm-browser-$attempt" || result=1
           done
           exit "$result"
+      - name: Focused WebKit session regression
+        if: inputs.scope == 'webkit-session'
+        working-directory: qa
+        run: npm run qa -- --project webkit --grep 'AUTH-001|AUTH-007|UI-014' --evidence-dir "$RUNNER_TEMP/hrm-browser-webkit-session"
       - name: Collect sanitized browser evidence
         if: always()
         shell: bash

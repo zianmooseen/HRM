@@ -917,3 +917,19 @@ Employee create/update manager assignments use a shared domain validator. Self-r
 ### HRM-004: attendance business dates
 
 Login and `GET /me` add `timezone` to each authorized `data.user.companies` entry. This lets HR and employee accounts use their company timezone without granting access to the full company-settings endpoint. Existing membership and tenant isolation remain authoritative. `PUT /company` rejects invalid timezone names with field-level 422 validation. Attendance and correction `date` values remain date-only `YYYY-MM-DD` strings; the backend never shifts them as UTC timestamps. HR/self-service form defaults use the selected company's timezone, refresh when opening/resetting a form and preserve explicit draft/edit dates. Missing or legacy invalid timezone metadata falls back to `Asia/Dubai`, never the viewing browser's timezone. See [HRM-004](defects/hrm-004.md).
+
+## Self-service attendance punches
+
+- `GET /api/self/attendance/punch` returns the company-local date, today's attendance record when present, and whether the signed-in employee may punch in or out.
+- `POST /api/self/attendance/punch` accepts `action` as `in` or `out`. It derives the employee, company, date and time on the server. The company must enable the feature, and the employee must be active. Repeated punches and attempts to replace an existing attendance record return 409. Punch-out applies to a self-service punch from the same company-local day. Use an attendance correction for overnight or missed punches.
+- `PUT /api/company` optionally accepts the boolean `self_service_punch_enabled`. The setting defaults to off in the client migration. A company-wide administrator or platform administrator working in the selected tenant may change it in Company settings.
+
+## Leave amendments and cancellation
+
+- `PUT /api/leave-requests/{id}` takes leave type, date range, optional reason and optional medical document. An employee can amend their own pending request. A company or platform administrator with approval permission can amend an approved request before it starts, provided neither date range has generated payroll. The request keeps its approval and the transaction updates balance allocations, sick-pay calculations, timeline and audit history.
+- `POST /api/leave-requests/{id}/cancel` lets the employee cancel their own pending request. Cancellation releases the reserved balance and preserves the request and its timeline. Approval and cancellation serialize on the same employee and request rows.
+
+## Employee email invitations
+
+- `POST /api/employees/{id}/invitations` is available to authorized company administrators and platform support when email invitations are enabled. It sends a single-use, 24-hour link to the employee's saved work email, or personal email when work email is absent. A successful response includes the expiry. Issuing a replacement revokes the previous pending link.
+- `POST /api/employee-invitations/accept` takes `client_code`, `token`, `username`, `password` and `password_confirmation`. The token is stored only as a digest in its tenant and can be used once. Account creation sets the employee self scope. Existing administrator-created accounts use the normal account creation endpoint.

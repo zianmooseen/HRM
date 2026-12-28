@@ -22,7 +22,8 @@
     </div>
     <p v-if="loading">Loading employees...</p>
     <p v-else-if="error" class="error">{{ error }}</p>
-    <table v-else>
+    <PagedTable v-else v-slot="{ pageRows }" :rows="filteredEmployees" label="Employees" :paginate="!meta">
+      <table>
       <thead>
         <tr>
           <th>Code</th>
@@ -50,7 +51,7 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="employee in filteredEmployees" :key="employee.id">
+        <tr v-for="employee in pageRows" :key="employee.id">
           <td>{{ employee.employee_code }}</td>
           <td>{{ employee.display_name }}</td>
           <td>{{ employee.status }}</td>
@@ -68,6 +69,7 @@
         </tr>
       </tbody>
     </table>
+    </PagedTable>
     <nav v-if="!loading && !error && meta && meta.last_page > 1" class="pagination" aria-label="Employees pagination">
       <button type="button" :disabled="page <= 1" @click="goToPage(page - 1)">Previous</button>
       <span>Page {{ meta.current_page }} of {{ meta.last_page }} ({{ meta.total }} employees)</span>
@@ -102,7 +104,7 @@ const api = useApiClient()
 const employees = ref<EmployeeRow[]>([])
 const meta = ref<PaginationMeta | null>(null)
 const page = ref(1)
-const perPage = 50
+const perPage = 20
 const search = ref('')
 const loading = ref(true)
 const error = ref('')

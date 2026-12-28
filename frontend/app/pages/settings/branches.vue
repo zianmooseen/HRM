@@ -35,30 +35,32 @@
       </form>
     </ActionFormPanel>
     <p v-if="error && !forms.branch" class="error" role="alert">{{ error }}</p>
-    <table>
-      <thead>
-        <tr><th>Name</th><th>Code</th><th>UAE location</th><th>Status</th><th></th></tr>
-        <tr class="column-filter-row">
-          <th><TableColumnFilter v-model="columnFilters.name" label="Filter branch name" /></th>
-          <th><TableColumnFilter v-model="columnFilters.code" label="Filter branch code" /></th>
-          <th><TableColumnFilter v-model="columnFilters.emirate" label="Filter branch UAE location" /></th>
-          <th><TableColumnFilter v-model="columnFilters.status" label="Filter branch status" /></th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="branch in filteredBranches" :key="branch.id">
-          <td>{{ branch.name }}</td>
-          <td>{{ branch.code }}</td>
-          <td>{{ branch.emirate || '-' }}</td>
-          <td>{{ branch.status }}</td>
-          <td class="table-actions">
-            <button type="button" class="secondary" @click="editBranch(branch)">Edit</button>
-            <button type="button" class="danger" @click="deleteBranch(branch.id)">Delete</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <PagedTable v-slot="{ pageRows }" :rows="filteredBranches" label="Branches">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Code</th><th>UAE location</th><th>Status</th><th></th></tr>
+          <tr class="column-filter-row">
+            <th><TableColumnFilter v-model="columnFilters.name" label="Filter branch name" /></th>
+            <th><TableColumnFilter v-model="columnFilters.code" label="Filter branch code" /></th>
+            <th><TableColumnFilter v-model="columnFilters.emirate" label="Filter branch UAE location" /></th>
+            <th><TableColumnFilter v-model="columnFilters.status" label="Filter branch status" /></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="branch in pageRows" :key="branch.id">
+            <td>{{ branch.name }}</td>
+            <td>{{ branch.code }}</td>
+            <td>{{ branch.emirate || '-' }}</td>
+            <td>{{ branch.status }}</td>
+            <td class="table-actions">
+              <button type="button" class="secondary" @click="editBranch(branch)">Edit</button>
+              <button type="button" class="danger" @click="deleteBranch(branch.id)">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </PagedTable>
   </section>
 </template>
 

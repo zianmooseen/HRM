@@ -10,10 +10,11 @@
     <p v-else-if="error" class="error" role="alert">{{ error }}</p>
     <template v-else>
       <div class="directory-table">
-        <table>
+        <PagedTable v-slot="{ pageRows }" :rows="people" label="Company directory">
+          <table>
           <thead><tr><th>Name</th><th>Position</th><th>Department</th><th>Branch</th><th>Work email</th><th>Office telephone</th></tr></thead>
           <tbody>
-            <tr v-for="person in people" :key="person.id">
+            <tr v-for="person in pageRows" :key="person.id">
               <td>{{ person.name }}</td><td>{{ person.position || '—' }}</td><td>{{ person.department || '—' }}</td><td>{{ person.branch || '—' }}</td>
               <td><a v-if="person.work_email" :href="`mailto:${person.work_email}`">{{ person.work_email }}</a><span v-else>—</span></td>
               <td>{{ person.office_phone || '—' }}</td>
@@ -21,6 +22,7 @@
             <tr v-if="!people.length"><td colspan="6">No colleagues match your search.</td></tr>
           </tbody>
         </table>
+        </PagedTable>
       </div>
       <div v-if="pagination.total" class="directory-pagination">
         <button type="button" :disabled="pagination.current_page <= 1" @click="load(pagination.current_page - 1)">Previous</button>

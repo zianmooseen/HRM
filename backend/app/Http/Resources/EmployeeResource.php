@@ -24,6 +24,7 @@ class EmployeeResource extends JsonResource
             'version' => $this->version,
             'company_id' => $this->company_id,
             'user_id' => $this->user_id,
+            'email_invitation_enabled' => (bool) config('mail.employee_invitations'),
             'branch_id' => $this->branch_id,
             'department_id' => $this->department_id,
             'job_title_id' => $this->job_title_id,

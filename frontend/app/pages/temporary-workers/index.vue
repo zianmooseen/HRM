@@ -32,19 +32,21 @@
       </form>
       <p v-if="loading" role="status">Loading workers…</p>
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>Worker / branch</th><th>Rate</th><th>Time worked</th><th>Earned</th><th>Paid</th><th>Balance</th><th>Actions</th></tr></thead>
-          <tbody>
-            <tr v-for="worker in workers" :key="worker.id">
-              <td><NuxtLink :to="`/temporary-workers/${worker.id}`">{{ worker.name }}</NuxtLink><small>{{ worker.branch?.name }} · {{ worker.status }}</small><small v-if="worker.job_description">{{ worker.job_description }}</small></td>
-              <td>{{ worker.currency }} {{ worker.rate }} / {{ worker.wage_basis === 'daily' ? 'day' : 'hour' }}</td>
-              <td>{{ worker.totals.days }} days · {{ worker.totals.hours }} hours<small>{{ worker.totals.dates_worked }} dates worked</small></td>
-              <td>{{ worker.currency }} {{ worker.totals.earned }}</td><td>{{ worker.currency }} {{ worker.totals.paid }}</td><td>{{ worker.currency }} {{ worker.totals.balance }}</td>
-              <td><NuxtLink :to="`/temporary-workers/${worker.id}`">Work &amp; payments</NuxtLink><button v-if="auth.hasPermission('temporary_workers.manage')" class="secondary" @click="edit(worker)">Edit</button></td>
-            </tr>
-            <tr v-if="!loading && !workers.length"><td colspan="7">No temporary workers found.</td></tr>
-          </tbody>
-        </table>
+        <PagedTable v-slot="{ pageRows }" :rows="workers" label="Temporary workers">
+          <table>
+            <thead><tr><th>Worker / branch</th><th>Rate</th><th>Time worked</th><th>Earned</th><th>Paid</th><th>Balance</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr v-for="worker in pageRows" :key="worker.id">
+                <td><NuxtLink :to="`/temporary-workers/${worker.id}`">{{ worker.name }}</NuxtLink><small>{{ worker.branch?.name }} · {{ worker.status }}</small><small v-if="worker.job_description">{{ worker.job_description }}</small></td>
+                <td>{{ worker.currency }} {{ worker.rate }} / {{ worker.wage_basis === 'daily' ? 'day' : 'hour' }}</td>
+                <td>{{ worker.totals.days }} days · {{ worker.totals.hours }} hours<small>{{ worker.totals.dates_worked }} dates worked</small></td>
+                <td>{{ worker.currency }} {{ worker.totals.earned }}</td><td>{{ worker.currency }} {{ worker.totals.paid }}</td><td>{{ worker.currency }} {{ worker.totals.balance }}</td>
+                <td><NuxtLink :to="`/temporary-workers/${worker.id}`">Work &amp; payments</NuxtLink><button v-if="auth.hasPermission('temporary_workers.manage')" class="secondary" @click="edit(worker)">Edit</button></td>
+              </tr>
+              <tr v-if="!loading && !workers.length"><td colspan="7">No temporary workers found.</td></tr>
+            </tbody>
+          </table>
+        </PagedTable>
       </div>
       <div class="button-row"><button class="secondary" :disabled="page <= 1 || loading" @click="page--; load()">Previous</button><span>Page {{ page }} of {{ lastPage }}</span><button class="secondary" :disabled="page >= lastPage || loading" @click="page++; load()">Next</button></div>
     </section>

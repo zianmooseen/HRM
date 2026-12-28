@@ -108,48 +108,50 @@
       <h2>Holiday Calendar</h2>
       <p v-if="loading">Loading public holidays...</p>
       <p v-else-if="loadError" class="error">{{ loadError }}</p>
-      <table v-else>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Name</th>
-            <th>Country</th>
-            <th>Emirate</th>
-            <th>Paid</th>
-            <th>Source</th>
-            <th>Status</th>
-            <th v-if="auth.hasPermission('settings.update')"></th>
-          </tr>
-          <tr class="column-filter-row">
-            <th><TableColumnFilter v-model="columnFilters.date" label="Filter holiday date" type="date" /></th>
-            <th><TableColumnFilter v-model="columnFilters.name" label="Filter holiday name" /></th>
-            <th><TableColumnFilter v-model="columnFilters.country" label="Filter holiday country" /></th>
-            <th><TableColumnFilter v-model="columnFilters.emirate" label="Filter holiday emirate" /></th>
-            <th><TableColumnFilter v-model="columnFilters.paid" label="Filter paid status" /></th>
-            <th><TableColumnFilter v-model="columnFilters.source" label="Filter holiday source" /></th>
-            <th><TableColumnFilter v-model="columnFilters.status" label="Filter holiday status" /></th>
-            <th v-if="auth.hasPermission('settings.update')"></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="holiday in filteredHolidays" :key="holiday.id">
-            <td>{{ holiday.holiday_date }}</td>
-            <td>{{ holiday.name }}</td>
-            <td>{{ holiday.country_code }}</td>
-            <td>{{ holiday.emirate || 'All' }}</td>
-            <td>{{ holiday.paid ? 'Yes' : 'No' }}</td>
-            <td>{{ sourceLabel(holiday.source) }}</td>
-            <td>{{ holiday.status }}</td>
-            <td v-if="auth.hasPermission('settings.update')" class="table-actions">
-              <button type="button" class="secondary" @click="editHoliday(holiday)">Edit</button>
-              <button type="button" class="danger" @click="deleteHoliday(holiday.id)">Delete</button>
-            </td>
-          </tr>
-          <tr v-if="filteredHolidays.length === 0">
-            <td :colspan="auth.hasPermission('settings.update') ? 8 : 7">No public holidays configured yet.</td>
-          </tr>
-        </tbody>
-      </table>
+      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredHolidays" label="Public holidays">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Name</th>
+              <th>Country</th>
+              <th>Emirate</th>
+              <th>Paid</th>
+              <th>Source</th>
+              <th>Status</th>
+              <th v-if="auth.hasPermission('settings.update')"></th>
+            </tr>
+            <tr class="column-filter-row">
+              <th><TableColumnFilter v-model="columnFilters.date" label="Filter holiday date" type="date" /></th>
+              <th><TableColumnFilter v-model="columnFilters.name" label="Filter holiday name" /></th>
+              <th><TableColumnFilter v-model="columnFilters.country" label="Filter holiday country" /></th>
+              <th><TableColumnFilter v-model="columnFilters.emirate" label="Filter holiday emirate" /></th>
+              <th><TableColumnFilter v-model="columnFilters.paid" label="Filter paid status" /></th>
+              <th><TableColumnFilter v-model="columnFilters.source" label="Filter holiday source" /></th>
+              <th><TableColumnFilter v-model="columnFilters.status" label="Filter holiday status" /></th>
+              <th v-if="auth.hasPermission('settings.update')"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="holiday in pageRows" :key="holiday.id">
+              <td>{{ holiday.holiday_date }}</td>
+              <td>{{ holiday.name }}</td>
+              <td>{{ holiday.country_code }}</td>
+              <td>{{ holiday.emirate || 'All' }}</td>
+              <td>{{ holiday.paid ? 'Yes' : 'No' }}</td>
+              <td>{{ sourceLabel(holiday.source) }}</td>
+              <td>{{ holiday.status }}</td>
+              <td v-if="auth.hasPermission('settings.update')" class="table-actions">
+                <button type="button" class="secondary" @click="editHoliday(holiday)">Edit</button>
+                <button type="button" class="danger" @click="deleteHoliday(holiday.id)">Delete</button>
+              </td>
+            </tr>
+            <tr v-if="filteredHolidays.length === 0">
+              <td :colspan="auth.hasPermission('settings.update') ? 8 : 7">No public holidays configured yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </PagedTable>
     </section>
   </section>
 </template>

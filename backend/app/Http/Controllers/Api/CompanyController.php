@@ -8,6 +8,7 @@ use App\Http\Resources\CompanyResource;
 use App\Models\Company;
 use App\Services\Audit\AuditLogger;
 use App\Services\Auth\CompanyAccess;
+use App\Services\Auth\OrganizationContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -52,9 +53,18 @@ class CompanyController extends Controller
         $this->access->ensurePermission($user, 'companies.update');
 
         $company = $this->access->ensureCompany($user);
-        $before = $company->toArray();
+        $data = $request->validated();
+        if (array_key_exists('self_service_punch_enabled', $data)) {
+            abort_if(OrganizationContext::current()?->branchId, 403, 'Select the whole company to change employee punching.');
+            abort_unless($user->roles->contains(fn ($role) =>
+                ($role->slug === 'super_admin' && $role->pivot->scope === 'global')
+                || ($role->pivot->scope === 'company' && (int) $role->pivot->company_id === $company->id
+                    && $role->permissions->contains('slug', 'companies.update'))
+            ), 403, 'You are not authorized to change employee punching.');
+        }
 
-        $company->update($request->validated());
+        $before = $company->toArray();
+        $company->update($data);
 
         $this->audit->log($request, 'company.updated', $company, $before, $company->fresh()->toArray());
 

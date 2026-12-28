@@ -5,6 +5,9 @@ namespace Tests\Feature;
 use App\Models\BillingInvoice;
 use App\Models\Branch;
 use App\Models\CompanySubscription;
+use App\Models\Employee;
+use App\Models\EmployeeInvitation;
+use App\Mail\EmployeeInvitationMail;
 use App\Models\PlatformClient;
 use App\Models\Role;
 use App\Models\StorageCleanupTask;
@@ -22,6 +25,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -496,6 +500,85 @@ class ClientTenancyTest extends TestCase
             ->assertStatus(503)->assertJsonMissingPath('data.user');
         $this->assertSame($this->centralConnection, DB::getDefaultConnection());
         $this->getJson('/api/me')->assertUnauthorized();
+    }
+
+    public function test_platform_support_switches_punching_only_for_selected_whole_tenant(): void
+    {
+        $alpha = $this->client('alpha');
+        $beta = $this->client('beta');
+        [$company, $branch] = app(TenantDatabaseManager::class)->run($alpha, fn () => [
+            \App\Models\Company::findOrFail($alpha->company_id)->toArray(),
+            Branch::query()->value('id'),
+        ]);
+        Sanctum::actingAs($this->platformAdmin);
+        $path = '/api/company?scope_company_id='.$alpha->company_id;
+        $this->putJson($path.'&scope_branch_id='.$branch, [...$company, 'self_service_punch_enabled' => true])
+            ->assertForbidden();
+        $this->putJson($path, [...$company, 'self_service_punch_enabled' => true])
+            ->assertOk()->assertJsonPath('data.company.self_service_punch_enabled', true);
+        app(TenantDatabaseManager::class)->run($beta, function () use ($beta): void {
+            $this->assertFalse(\App\Models\Company::findOrFail($beta->company_id)->self_service_punch_enabled);
+        });
+    }
+
+    public function test_employee_invitation_is_email_bound_single_use_and_tenant_scoped(): void
+    {
+        config(['mail.employee_invitations' => true, 'cors.configured_frontend_origin' => 'https://hrm.example.test']);
+        Mail::fake();
+        $alpha = $this->client('alpha');
+        $beta = $this->client('beta');
+        $employeeId = app(TenantDatabaseManager::class)->run($alpha, fn () => Employee::create([
+            'company_id' => $alpha->company_id, 'employee_code' => 'INV-1', 'first_name' => 'Invited',
+            'last_name' => 'Employee', 'display_name' => 'Invited Employee', 'status' => 'onboarding',
+            'work_email' => 'invited@example.test',
+        ])->id);
+
+        $this->withHeader('Origin', 'http://localhost:3000');
+        $this->postJson('/api/login', $this->login('alpha'))->assertOk();
+        $response = $this->postJson("/api/employees/{$employeeId}/invitations")->assertCreated();
+        Mail::assertSent(EmployeeInvitationMail::class, fn (EmployeeInvitationMail $mail) => $mail->hasTo('invited@example.test'));
+        $mail = Mail::sent(EmployeeInvitationMail::class)->first();
+        parse_str(parse_url($mail->activationUrl, PHP_URL_FRAGMENT), $fragment);
+        $this->assertSame('alpha', $fragment['client']);
+        $this->assertStringNotContainsString($fragment['token'], $response->getContent());
+        app(TenantDatabaseManager::class)->run($alpha, function () use ($fragment): void {
+            $this->assertSame(hash('sha256', $fragment['token']), EmployeeInvitation::firstOrFail()->token_hash);
+        });
+        $this->postJson('/api/logout')->assertOk();
+
+        $payload = [
+            'client_code' => 'beta', 'token' => $fragment['token'], 'username' => 'invited.employee',
+            'password' => 'Synthetic-passphrase-1234', 'password_confirmation' => 'Synthetic-passphrase-1234',
+        ];
+        $this->postJson('/api/employee-invitations/accept', $payload)->assertUnprocessable();
+        $payload['client_code'] = 'alpha';
+        $this->travel(25)->hours();
+        $this->postJson('/api/employee-invitations/accept', $payload)->assertUnprocessable();
+        $this->postJson('/api/login', $this->login('alpha'))->assertOk();
+        $this->postJson("/api/employees/{$employeeId}/invitations")->assertCreated();
+        $replacement = Mail::sent(EmployeeInvitationMail::class)->last();
+        parse_str(parse_url($replacement->activationUrl, PHP_URL_FRAGMENT), $newFragment);
+        $this->assertNotSame($payload['token'], $newFragment['token']);
+        $this->postJson('/api/logout')->assertOk();
+        $payload['token'] = $newFragment['token'];
+        $this->postJson('/api/employee-invitations/accept', $payload)->assertOk();
+        $this->postJson('/api/employee-invitations/accept', $payload)->assertUnprocessable();
+        app(TenantDatabaseManager::class)->run($beta, function (): void {
+            $this->assertDatabaseCount('employee_invitations', 0);
+            $this->assertDatabaseMissing('users', ['username' => 'invited.employee']);
+        });
+        app(TenantDatabaseManager::class)->run($alpha, function () use ($employeeId, $payload): void {
+            $user = User::where('username', $payload['username'])->firstOrFail();
+            $this->assertTrue(Hash::check($payload['password'], $user->password));
+            $this->assertSame($user->id, Employee::findOrFail($employeeId)->user_id);
+            $this->assertDatabaseHas('employee_invitations', ['employee_id' => $employeeId, 'status' => 'accepted']);
+            $this->assertDatabaseHas('employee_invitations', ['employee_id' => $employeeId, 'status' => 'revoked']);
+            $this->assertDatabaseHas('user_roles', ['user_id' => $user->id, 'scope' => 'self']);
+        });
+
+        $this->postJson('/api/login', [
+            'client_code' => 'alpha', 'login' => $payload['username'], 'password' => $payload['password'],
+        ])->assertOk()->assertJsonPath('data.user.client_id', $alpha->id);
     }
 
     private function client(string $code): PlatformClient

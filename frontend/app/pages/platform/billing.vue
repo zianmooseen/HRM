@@ -61,7 +61,8 @@
         </form>
       </ActionFormPanel>
 
-      <table>
+      <PagedTable v-slot="{ pageRows }" :rows="filteredPlans" label="Billing plans">
+        <table>
         <thead>
           <tr>
             <th>Plan</th>
@@ -79,7 +80,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="plan in filteredPlans" :key="plan.id">
+          <tr v-for="plan in pageRows" :key="plan.id">
             <td>{{ plan.name }} <small>{{ plan.code }}</small></td>
             <td>{{ label(plan.billing_cycle) }}</td>
             <td>{{ money(plan.price, plan.currency) }}</td>
@@ -91,6 +92,7 @@
           </tr>
         </tbody>
       </table>
+      </PagedTable>
     </section>
 
     <section class="panel">
@@ -150,7 +152,8 @@
         </form>
       </ActionFormPanel>
 
-      <table>
+      <PagedTable v-slot="{ pageRows }" :rows="filteredSubscriptions" label="Subscriptions">
+        <table>
         <thead>
           <tr>
             <th>Company</th>
@@ -166,7 +169,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="subscription in filteredSubscriptions" :key="subscription.id">
+          <tr v-for="subscription in pageRows" :key="subscription.id">
             <td>{{ subscription.company?.name || subscription.company_id }}</td>
             <td>{{ subscription.plan?.name || subscription.subscription_plan_id }}</td>
             <td>{{ label(subscription.status) }}</td>
@@ -177,6 +180,7 @@
           </tr>
         </tbody>
       </table>
+      </PagedTable>
     </section>
 
     <section class="panel">
@@ -251,7 +255,8 @@
         </form>
       </ActionFormPanel>
 
-      <table>
+      <PagedTable v-slot="{ pageRows }" :rows="filteredInvoices" label="Invoices">
+        <table>
         <thead>
           <tr>
             <th>Invoice</th>
@@ -271,7 +276,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="invoice in filteredInvoices" :key="invoice.id">
+          <tr v-for="invoice in pageRows" :key="invoice.id">
             <td>{{ invoice.invoice_number }}</td>
             <td>{{ invoice.company?.name || invoice.company_id }}</td>
             <td>{{ invoice.due_date }}</td>
@@ -286,6 +291,7 @@
           </tr>
         </tbody>
       </table>
+      </PagedTable>
     </section>
   </section>
 </template>

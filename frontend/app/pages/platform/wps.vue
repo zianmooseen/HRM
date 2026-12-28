@@ -51,10 +51,11 @@
 
       <section>
         <h2>Providers</h2>
-        <table>
+        <PagedTable v-slot="{ pageRows }" :rows="providers" label="WPS providers">
+          <table>
           <thead><tr><th>Name</th><th>Type</th><th>Integration</th><th>Status</th><th></th></tr></thead>
           <tbody>
-            <tr v-for="provider in providers" :key="provider.id">
+            <tr v-for="provider in pageRows" :key="provider.id">
               <td>{{ provider.name }}</td>
               <td>{{ label(provider.provider_type) }}</td>
               <td>{{ label(provider.integration_type) }}</td>
@@ -63,6 +64,7 @@
             </tr>
           </tbody>
         </table>
+        </PagedTable>
       </section>
     </section>
 
@@ -70,10 +72,11 @@
       <h2>Company WPS risk</h2>
       <p v-if="loading">Loading WPS risk...</p>
       <p v-else-if="loadError" class="error">{{ loadError }}</p>
-      <table v-else>
+      <PagedTable v-else v-slot="{ pageRows }" :rows="companies" label="Company WPS risk">
+        <table>
         <thead><tr><th>Company</th><th>Risk</th><th>Open batches</th><th>Latest period</th><th>Due date</th></tr></thead>
         <tbody>
-          <tr v-for="company in companies" :key="company.company_id">
+          <tr v-for="company in pageRows" :key="company.company_id">
             <td>{{ company.company_name }}</td>
             <td><span :class="['status', company.risk_status]">{{ label(company.risk_status) }}</span></td>
             <td>{{ company.open_alerts }}</td>
@@ -83,6 +86,7 @@
           <tr v-if="companies.length === 0"><td colspan="5">No active companies found.</td></tr>
         </tbody>
       </table>
+      </PagedTable>
     </section>
   </section>
 </template>

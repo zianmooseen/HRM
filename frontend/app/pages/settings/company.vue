@@ -1,27 +1,6 @@
 <template>
   <section class="page">
     <h1>Company settings</h1>
-    <section class="billing-panel">
-      <h2>Billing</h2>
-      <p v-if="billingLoading">Loading billing status...</p>
-      <template v-else-if="billing">
-        <template v-if="billing.company_subscription">
-          <p><strong>{{ billing.company_subscription.plan?.name || 'Current plan' }}</strong></p>
-          <p class="muted">
-            {{ label(billing.company_subscription.status) }}
-            <span v-if="billing.company_subscription.current_period_ends_on">
-              until {{ billing.company_subscription.current_period_ends_on }}
-            </span>
-          </p>
-        </template>
-        <p v-else class="muted">No subscription assigned yet.</p>
-        <ul v-if="billing.billing_invoices.length" class="invoice-list">
-          <li v-for="invoice in billing.billing_invoices" :key="invoice.id">
-            <a :href="api.url(`/billing/invoices/${invoice.id}/download`)" download>Download invoice {{ invoice.invoice_number }}</a>
-          </li>
-        </ul>
-      </template>
-    </section>
     <p v-if="loading">Loading company...</p>
     <ActionFormPanel v-else v-model:open="forms.company" action-label="Edit company" :busy="saving" @create="resetCompany" @cancel="resetCompany">
       <form class="form-grid" @submit.prevent="submit">
@@ -89,6 +68,10 @@
             <option value="suspended">Suspended</option>
           </select>
         </label>
+        <label v-if="!scope.branchId" class="checkbox-label">
+          <input v-model="form.self_service_punch_enabled" type="checkbox">
+          Allow employees to punch in and out
+        </label>
         <p v-if="error" class="error">{{ error }}</p>
         <p v-if="saved">Company saved.</p>
         <button type="submit" :disabled="saving">{{ saving ? 'Saving...' : 'Save company' }}</button>
@@ -104,7 +87,29 @@
       <dt>Currency</dt><dd>{{ savedCompany.default_currency }}</dd>
       <dt>Timezone</dt><dd>{{ savedCompany.timezone }}</dd>
       <dt>Status</dt><dd>{{ savedCompany.status }}</dd>
+      <dt>Employee punching</dt><dd>{{ savedCompany.self_service_punch_enabled ? 'Enabled' : 'Disabled' }}</dd>
     </dl>
+    <section class="billing-panel">
+      <h2>Billing</h2>
+      <p v-if="billingLoading">Loading billing status...</p>
+      <template v-else-if="billing">
+        <template v-if="billing.company_subscription">
+          <p><strong>{{ billing.company_subscription.plan?.name || 'Current plan' }}</strong></p>
+          <p class="muted">
+            {{ label(billing.company_subscription.status) }}
+            <span v-if="billing.company_subscription.current_period_ends_on">
+              until {{ billing.company_subscription.current_period_ends_on }}
+            </span>
+          </p>
+        </template>
+        <p v-else class="muted">No subscription assigned yet.</p>
+        <ul v-if="billing.billing_invoices.length" class="invoice-list">
+          <li v-for="invoice in billing.billing_invoices" :key="invoice.id">
+            <a :href="api.url(`/billing/invoices/${invoice.id}/download`)" download>Download invoice {{ invoice.invoice_number }}</a>
+          </li>
+        </ul>
+      </template>
+    </section>
   </section>
 </template>
 
@@ -154,7 +159,9 @@ async function submit() {
   error.value = ''
 
   try {
-    const response = await api.put<{ company: any }>('/company', form)
+    const payload = { ...form }
+    if (scope.branchId) delete payload.self_service_punch_enabled
+    const response = await api.put<{ company: any }>('/company', payload)
     Object.assign(form, response.data.company)
     savedCompany.value = { ...response.data.company }
     const company = response.data.company

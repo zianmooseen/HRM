@@ -23,6 +23,7 @@ class UpdateCompanyRequest extends FormRequest
             'default_currency' => ['required', 'string', 'size:3'],
             'timezone' => ['required', 'string', 'timezone', 'max:255'],
             'status' => ['required', 'in:active,inactive,suspended'],
+            'self_service_punch_enabled' => ['sometimes', 'required', 'boolean'],
             'emiratisation_applicable' => ['boolean'],
             'emiratisation_category' => ['required', 'in:large_50_plus,selected_20_to_49,not_applicable'],
             'economic_sector_code' => ['nullable', 'string', 'max:100'],

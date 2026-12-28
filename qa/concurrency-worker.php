@@ -32,7 +32,7 @@ if (! in_array($mode, ['leave', 'correction', 'payroll', 'employee', 'organizati
 $manager = app(TenantDatabaseManager::class);
 $client = PlatformClient::findOrFail($f['client_id']);
 $result = $manager->run($client, function () use ($app, $f, $folder, $number, $mode) {
-    Sanctum::actingAs(User::findOrFail($f['actor_id']));
+    Sanctum::actingAs(User::findOrFail($f['actor_ids'][$number] ?? $f['actor_id']));
     $arrived = false;
     $table = match ($mode) {
         'organization' => $f['organization_table'],

@@ -32,28 +32,30 @@
       </form>
     </ActionFormPanel>
     <p v-if="error && !forms.department" class="error" role="alert">{{ error }}</p>
-    <table>
-      <thead>
-        <tr><th>Name</th><th>Code</th><th>Status</th><th></th></tr>
-        <tr class="column-filter-row">
-          <th><TableColumnFilter v-model="columnFilters.name" label="Filter department name" /></th>
-          <th><TableColumnFilter v-model="columnFilters.code" label="Filter department code" /></th>
-          <th><TableColumnFilter v-model="columnFilters.status" label="Filter department status" /></th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="department in filteredDepartments" :key="department.id">
-          <td>{{ department.name }}</td>
-          <td>{{ department.code }}</td>
-          <td>{{ department.status }}</td>
-          <td class="table-actions">
-            <button type="button" class="secondary" @click="editDepartment(department)">Edit</button>
-            <button type="button" class="danger" @click="deleteDepartment(department.id)">Delete</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <PagedTable v-slot="{ pageRows }" :rows="filteredDepartments" label="Departments">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Code</th><th>Status</th><th></th></tr>
+          <tr class="column-filter-row">
+            <th><TableColumnFilter v-model="columnFilters.name" label="Filter department name" /></th>
+            <th><TableColumnFilter v-model="columnFilters.code" label="Filter department code" /></th>
+            <th><TableColumnFilter v-model="columnFilters.status" label="Filter department status" /></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="department in pageRows" :key="department.id">
+            <td>{{ department.name }}</td>
+            <td>{{ department.code }}</td>
+            <td>{{ department.status }}</td>
+            <td class="table-actions">
+              <button type="button" class="secondary" @click="editDepartment(department)">Edit</button>
+              <button type="button" class="danger" @click="deleteDepartment(department.id)">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </PagedTable>
   </section>
 </template>
 

@@ -1,8 +1,9 @@
 <template>
-  <section class="action-form-panel">
+  <section class="action-form-panel" :class="{ 'footer-cancel-only': footerCancelOnly }">
     <div class="action-form-heading">
       <h2 v-if="open" :id="`${panelId}-title`">{{ title || actionLabel }}</h2>
       <button
+        v-if="!open || !footerCancelOnly"
         ref="trigger"
         type="button"
         :class="{ secondary: open }"
@@ -24,7 +25,7 @@
 <script setup lang="ts">
 import { nextTick, ref, useId, watch } from 'vue'
 
-withDefaults(defineProps<{ actionLabel: string, title?: string, busy?: boolean, disabled?: boolean }>(), {
+withDefaults(defineProps<{ actionLabel: string, title?: string, busy?: boolean, disabled?: boolean, footerCancelOnly?: boolean }>(), {
   title: '', busy: false, disabled: false,
 })
 const open = defineModel<boolean>('open', { default: false })
@@ -59,4 +60,6 @@ watch(open, async (visible) => {
 .action-form-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; }
 .action-form-heading h2 { margin: 0; }
 .action-form-footer { display: flex; margin-top: 12px; }
+.footer-cancel-only .action-form-footer > button { width: 100%; }
+.footer-cancel-only :deep(.form-grid > button[type="submit"]) { width: 100%; }
 </style>

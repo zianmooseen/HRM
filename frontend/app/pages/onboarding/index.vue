@@ -75,7 +75,8 @@
       <h2>Templates</h2>
       <p v-if="templatesLoading">Loading templates...</p>
       <p v-else-if="templates.length === 0" class="muted">No onboarding templates yet.</p>
-      <table v-else>
+      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredTemplates" label="Onboarding templates">
+        <table>
         <thead>
           <tr>
             <th>Name</th>
@@ -91,7 +92,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="template in filteredTemplates" :key="template.id">
+          <tr v-for="template in pageRows" :key="template.id">
             <td>{{ template.name }}</td>
             <td>{{ template.tasks?.length || 0 }}</td>
             <td>{{ label(template.status) }}</td>
@@ -99,13 +100,15 @@
           </tr>
         </tbody>
       </table>
+      </PagedTable>
     </section>
 
     <section>
       <h2>Active cases</h2>
       <p v-if="casesLoading">Loading onboarding cases...</p>
       <p v-else-if="cases.length === 0" class="muted">No onboarding cases yet.</p>
-      <table v-else>
+      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredCases" label="Onboarding cases">
+        <table>
         <thead>
           <tr>
             <th>Employee</th>
@@ -121,7 +124,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="onboardingCase in filteredCases" :key="onboardingCase.id">
+          <tr v-for="onboardingCase in pageRows" :key="onboardingCase.id">
             <td>
               <NuxtLink :to="`/employees/${onboardingCase.employee_id}`">
                 {{ onboardingCase.employee?.display_name || `Employee #${onboardingCase.employee_id}` }}
@@ -133,6 +136,7 @@
           </tr>
         </tbody>
       </table>
+      </PagedTable>
     </section>
   </section>
 </template>

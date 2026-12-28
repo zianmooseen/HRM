@@ -4,7 +4,7 @@
       <h1>My leave</h1>
     </header>
 
-    <ActionFormPanel v-if="employee" v-model:open="forms.leave" action-label="New leave request" :busy="saving" @create="resetLeaveDraft" @cancel="resetLeaveDraft">
+    <ActionFormPanel v-if="employee" v-model:open="forms.leave" action-label="New leave request" :title="editingId ? 'Edit leave request' : undefined" :busy="saving" @create="resetLeaveDraft" @cancel="resetLeaveDraft">
       <form class="form-grid" @submit.prevent="submit">
         <label>
           Leave type
@@ -37,11 +37,13 @@
           <textarea v-model="form.reason" data-testid="self-leave-reason" rows="3" />
         </label>
         <p v-if="error" class="error">{{ error }}</p>
-        <button data-testid="self-leave-submit" type="submit" :disabled="saving">{{ saving ? 'Submitting...' : 'Submit request' }}</button>
+        <button data-testid="self-leave-submit" type="submit" :disabled="saving">{{ saving ? 'Saving...' : editingId ? 'Save changes' : 'Submit request' }}</button>
       </form>
     </ActionFormPanel>
 
-    <table>
+    <p v-if="actionError" class="error" role="alert">{{ actionError }}</p>
+    <PagedTable v-slot="{ pageRows }" :rows="filteredRequests" label="My leave requests">
+      <table>
       <thead>
         <tr>
           <th>Type</th>
@@ -49,6 +51,7 @@
           <th>Days</th>
           <th>Status</th>
           <th>Latest note</th>
+          <th>Actions</th>
         </tr>
         <tr class="column-filter-row">
           <th><TableColumnFilter v-model="columnFilters.type" label="Filter my leave type" /></th>
@@ -56,21 +59,29 @@
           <th><TableColumnFilter v-model="columnFilters.days" label="Filter my leave days" /></th>
           <th><TableColumnFilter v-model="columnFilters.status" label="Filter my leave status" /></th>
           <th><TableColumnFilter v-model="columnFilters.note" label="Filter my leave note" /></th>
+          <th></th>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="request in filteredRequests" :key="request.id">
+        <tr v-for="request in pageRows" :key="request.id">
           <td>{{ request.leave_type?.name || '-' }}</td>
           <td>{{ request.start_date }} to {{ request.end_date }}</td>
           <td>{{ request.working_days }}</td>
           <td>{{ label(request.status) }}</td>
           <td>{{ latestNote(request) }}</td>
+          <td>
+            <div v-if="request.status === 'pending'" class="table-actions">
+              <button type="button" class="secondary" :disabled="saving || cancelling" @click="editRequest(request)">Edit</button>
+              <button type="button" class="danger" :disabled="saving || cancelling" @click="cancelRequest(request)">Cancel request</button>
+            </div>
+          </td>
         </tr>
         <tr v-if="filteredRequests.length === 0">
-          <td colspan="5">No leave requests yet.</td>
+          <td colspan="6">No leave requests yet.</td>
         </tr>
       </tbody>
     </table>
+    </PagedTable>
   </section>
 </template>
 
@@ -86,6 +97,9 @@ interface LeaveType {
 
 interface LeaveRequestRow {
   id: number
+  leave_type_id: number
+  reason: string | null
+  medical_certificate_document_id: number | null
   start_date: string
   end_date: string
   working_days: string
@@ -128,6 +142,9 @@ const { filters: columnFilters, filteredRows: filteredRequests } = useTableColum
 )
 const medicalCertificates = ref<EmployeeDocument[]>([])
 const saving = ref(false)
+const editingId = ref<number | null>(null)
+const cancelling = ref(false)
+const actionError = ref('')
 const error = ref('')
 const form = reactive({
   leave_type_id: 0,
@@ -176,8 +193,7 @@ async function submit() {
   error.value = ''
 
   try {
-    await api.post('/leave-requests', {
-      employee_id: employee.value.id,
+    const payload = {
       leave_type_id: form.leave_type_id,
       start_date: form.start_date,
       end_date: form.end_date,
@@ -185,7 +201,13 @@ async function submit() {
         ? Number(form.medical_certificate_document_id)
         : null,
       reason: form.reason || null,
-    })
+    }
+    if (editingId.value) {
+      await api.put(`/leave-requests/${editingId.value}`, payload)
+    } else {
+      await api.post('/leave-requests', { ...payload, employee_id: employee.value.id })
+    }
+    editingId.value = null
     form.reason = ''
     form.medical_certificate_document_id = ''
     await loadRequests()
@@ -194,6 +216,40 @@ async function submit() {
     error.value = apiErrorMessage(err, 'Unable to submit leave request.')
   } finally {
     saving.value = false
+  }
+}
+
+async function editRequest(request: LeaveRequestRow) {
+  actionError.value = ''
+  error.value = ''
+  editingId.value = request.id
+  Object.assign(form, {
+    leave_type_id: request.leave_type_id,
+    start_date: request.start_date,
+    end_date: request.end_date,
+    reason: request.reason || '',
+  })
+  forms.leave = true
+  await nextTick()
+  form.medical_certificate_document_id = request.medical_certificate_document_id ? String(request.medical_certificate_document_id) : ''
+  document.querySelector('[data-testid="self-leave-start"]')?.scrollIntoView({ block: 'center' })
+}
+
+async function cancelRequest(request: LeaveRequestRow) {
+  if (!window.confirm('Cancel this leave request?')) return
+  actionError.value = ''
+  cancelling.value = true
+  try {
+    await api.post(`/leave-requests/${request.id}/cancel`, {})
+    if (editingId.value === request.id) {
+      resetLeaveDraft()
+      forms.leave = false
+    }
+    await loadRequests()
+  } catch (err) {
+    actionError.value = apiErrorMessage(err, 'Unable to cancel leave request.')
+  } finally {
+    cancelling.value = false
   }
 }
 
@@ -209,6 +265,7 @@ function latestNote(request: LeaveRequestRow) {
 
 function resetLeaveDraft() {
   restoreLeave()
+  editingId.value = null
   error.value = ''
 }
 </script>

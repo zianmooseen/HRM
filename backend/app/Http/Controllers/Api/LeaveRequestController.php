@@ -7,17 +7,21 @@ use App\Http\Requests\Leave\ApproveLeaveRequestRequest;
 use App\Http\Requests\Leave\CalculateLeaveDaysRequest;
 use App\Http\Requests\Leave\RejectLeaveRequestRequest;
 use App\Http\Requests\Leave\StoreLeaveRequestRequest;
+use App\Http\Requests\Leave\UpdateLeaveRequestRequest;
 use App\Http\Resources\LeavePayCalculationItemResource;
 use App\Http\Resources\LeaveRequestResource;
 use App\Models\Document;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
+use App\Models\PayrollPeriod;
 use App\Services\Audit\AuditLogger;
 use App\Services\Auth\CompanyAccess;
+use App\Services\Auth\OrganizationContext;
 use App\Services\Leave\LeaveBalanceService;
 use App\Services\Leave\LeaveDayCalculator;
 use App\Services\Leave\SickLeavePayService;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -71,11 +75,7 @@ class LeaveRequestController extends Controller
         $leaveRequest = DB::transaction(function () use ($request, $company, $data, $days): LeaveRequest {
             // Serialize requests for the employee before reserving any balance.
             Employee::whereKey($data['employee_id'])->lockForUpdate()->firstOrFail();
-            if (LeaveRequest::where('company_id', $company->id)->where('employee_id', $data['employee_id'])
-                ->whereIn('status', ['pending', 'approved'])->whereDate('start_date', '<=', $data['end_date'])
-                ->whereDate('end_date', '>=', $data['start_date'])->exists()) {
-                throw ValidationException::withMessages(['start_date' => ['Leave overlaps an existing pending or approved request.']]);
-            }
+            $this->ensureNoOverlap($company->id, (int) $data['employee_id'], $data);
             // Feature flow step 1: submitted leave starts as pending and immediately reserves balance days.
             $leaveRequest = $company->leaveRequests()->create([
                 ...$data,
@@ -94,6 +94,79 @@ class LeaveRequestController extends Controller
         return $this->success('Leave request created.', [
             'leave_request' => new LeaveRequestResource($leaveRequest->load(['employee', 'leaveType', 'payCalculationItems', 'statusEvents'])),
         ], 201);
+    }
+
+    public function update(UpdateLeaveRequestRequest $request, LeaveRequest $leaveRequest): JsonResponse
+    {
+        $company = $this->company($request, 'leave.view');
+        $data = $request->safe()->except('employee_id') + ['reason' => null, 'medical_certificate_document_id' => null];
+
+        $locked = $leaveRequest->getConnection()->transaction(function () use ($request, $leaveRequest, $company, $data): LeaveRequest {
+            $leave = $this->lockOwnedRequest($leaveRequest, $company->id);
+            $employee = $leave->employee;
+            $user = $request->user();
+            $approved = $leave->status === 'approved';
+            if ($approved) {
+                abort_unless($user->hasRole('company_admin') || $user->hasRole('super_admin'), 403);
+                abort_unless($this->access->canAccessEmployee($user, $employee, 'leave.approve'), 404);
+                $today = CarbonImmutable::today($company->timezone)->toDateString();
+                abort_unless($leave->start_date->toDateString() > $today && $data['start_date'] > $today, 409, 'Only upcoming approved leave can be changed.');
+                $this->ensurePayrollAllowsAmendment($leave, $data);
+            } else {
+                $this->ensureEmployeeOwnsPendingRequest($request, $leave);
+            }
+
+            $this->ensureLeaveAllowedForEmployee($employee, $data['start_date'], $data['end_date']);
+            $type = $this->ensureLeaveTypeVisible((int) $data['leave_type_id'], $company->id);
+            $this->ensureMedicalCertificateOwned([...$data, 'employee_id' => $employee->id], $company->id);
+            $this->ensureNoOverlap($company->id, $employee->id, $data, $leave->id);
+            $days = $this->dayCalculator->calculate($data['start_date'], $data['end_date'], $company, $employee, $type);
+            $before = $leave->toArray();
+
+            if ($approved) {
+                $this->balances->releaseApproved($leave);
+            } else {
+                $this->balances->reject($leave);
+            }
+            $leave->update([...$data, ...$days]);
+            $this->balances->addPending($leave);
+            if ($approved) {
+                $this->ensureAvailableBalance($leave);
+                $this->balances->approve($leave);
+                $leave->payCalculationItems()->delete();
+                if ($type->code === 'sick_leave') {
+                    $this->sickLeavePay->storeForApprovedRequest($leave->fresh()->load(['employee', 'leaveType']));
+                }
+            }
+            $this->recordStatusEvent($leave, $leave->status, $user->id, 'Leave request amended.');
+            $this->audit->log($request, 'leave_request.amended', $leave, $before, $leave->toArray());
+
+            return $leave;
+        });
+
+        return $this->success('Leave request updated.', [
+            'leave_request' => new LeaveRequestResource($locked->load(['employee', 'leaveType', 'payCalculationItems', 'statusEvents'])),
+        ]);
+    }
+
+    public function cancel(Request $request, LeaveRequest $leaveRequest): JsonResponse
+    {
+        $company = $this->company($request, 'leave.create');
+        $locked = $leaveRequest->getConnection()->transaction(function () use ($request, $leaveRequest, $company): LeaveRequest {
+            $leave = $this->lockOwnedRequest($leaveRequest, $company->id);
+            $this->ensureEmployeeOwnsPendingRequest($request, $leave);
+            $before = $leave->toArray();
+            $this->balances->reject($leave);
+            $leave->update(['status' => 'cancelled']);
+            $this->recordStatusEvent($leave, 'cancelled', $request->user()->id, 'Leave request cancelled by employee.');
+            $this->audit->log($request, 'leave_request.cancelled', $leave, $before, $leave->toArray());
+
+            return $leave;
+        });
+
+        return $this->success('Leave request cancelled.', [
+            'leave_request' => new LeaveRequestResource($locked->load(['employee', 'leaveType', 'statusEvents'])),
+        ]);
     }
 
     public function dayCount(CalculateLeaveDaysRequest $request): JsonResponse
@@ -129,16 +202,7 @@ class LeaveRequestController extends Controller
             $leaveRequest = $this->lockedPendingRequest($request, $leaveRequest, 'leave.approve');
             // Feature flow step 2: approval moves reserved days into used days for payroll/reporting.
             $before = $leaveRequest->toArray();
-            $availableDays = $this->balances->availableDaysBeforeApproval($leaveRequest);
-
-            if (
-                $this->balances->hasConfiguredEntitlement($leaveRequest)
-                && $availableDays < (float) $leaveRequest->working_days
-            ) {
-                throw ValidationException::withMessages([
-                    'leave_balance' => ['Leave request exceeds the employee available leave balance.'],
-                ]);
-            }
+            $this->ensureAvailableBalance($leaveRequest);
 
             $leaveRequest->update([
                 'status' => 'approved',
@@ -203,15 +267,66 @@ class LeaveRequestController extends Controller
         // Match submission and entitlement writers: employee, request, then balance years.
         $request->user()->load('roles.permissions');
         $company = $this->company($request, $permission);
-        Employee::whereKey($leave->employee_id)->where('company_id', $company->id)->lockForUpdate()->firstOrFail();
-        $locked = $leave->newQuery()->whereKey($leave->id)->lockForUpdate()->firstOrFail();
-        $this->ensureOwned($locked, $company->id);
+        $locked = $this->lockOwnedRequest($leave, $company->id);
         $request->user()->load('roles.permissions');
         $this->access->ensurePermission($request->user(), $permission);
         abort_unless($locked->employee && $this->access->canAccessEmployee($request->user(), $locked->employee, $permission), 404, 'Leave request not found.');
         abort_unless($locked->status === 'pending', 422, 'Only pending leave requests can be decided.');
 
         return $locked;
+    }
+
+    private function lockOwnedRequest(LeaveRequest $leave, int $companyId): LeaveRequest
+    {
+        $employee = Employee::whereKey($leave->employee_id)->where('company_id', $companyId)
+            ->when(OrganizationContext::current()?->branchId, fn ($query, $branch) => $query->where('branch_id', $branch))
+            ->lockForUpdate()->firstOrFail();
+        $locked = $leave->newQuery()->whereKey($leave->id)->where('employee_id', $employee->id)->lockForUpdate()->firstOrFail();
+        $this->ensureOwned($locked, $companyId);
+
+        return $locked->setRelation('employee', $employee);
+    }
+
+    private function ensureEmployeeOwnsPendingRequest(Request $request, LeaveRequest $leave): void
+    {
+        $user = $request->user();
+        abort_unless((int) $leave->employee->user_id === (int) $user->id
+            && $this->access->canAccessEmployee($user, $leave->employee, 'leave.create'), 403);
+        abort_unless($leave->status === 'pending', 409, 'Only pending leave can be edited or cancelled by the employee.');
+    }
+
+    private function ensureNoOverlap(int $companyId, int $employeeId, array $data, ?int $except = null): void
+    {
+        if (LeaveRequest::where('company_id', $companyId)->where('employee_id', $employeeId)
+            ->when($except, fn ($query) => $query->whereKeyNot($except))
+            ->whereIn('status', ['pending', 'approved'])->whereDate('start_date', '<=', $data['end_date'])
+            ->whereDate('end_date', '>=', $data['start_date'])->exists()) {
+            throw ValidationException::withMessages(['start_date' => ['Leave overlaps an existing pending or approved request.']]);
+        }
+    }
+
+    private function ensureAvailableBalance(LeaveRequest $leave): void
+    {
+        $available = $this->balances->availableDaysBeforeApproval($leave);
+        if ($this->balances->hasConfiguredEntitlement($leave) && $available < (float) $leave->working_days) {
+            throw ValidationException::withMessages([
+                'leave_balance' => ['Leave request exceeds the employee available leave balance.'],
+            ]);
+        }
+    }
+
+    private function ensurePayrollAllowsAmendment(LeaveRequest $leave, array $data): void
+    {
+        $periods = PayrollPeriod::where('company_id', $leave->company_id)
+            ->where(fn ($query) => $query
+                ->where(fn ($old) => $old->whereDate('period_start', '<=', $leave->end_date->toDateString())
+                    ->whereDate('period_end', '>=', $leave->start_date->toDateString()))
+                ->orWhere(fn ($new) => $new->whereDate('period_start', '<=', $data['end_date'])
+                    ->whereDate('period_end', '>=', $data['start_date'])))
+            ->orderBy('id')->lockForUpdate()->get();
+        abort_if($periods->contains(fn (PayrollPeriod $period) => $period->status !== 'draft' || $period->locked_at)
+            || $leave->payCalculationItems()->whereNotNull('payroll_period_id')->exists(), 409,
+            'Payroll has already been generated for these dates.');
     }
 
     private function recordStatusEvent(LeaveRequest $leaveRequest, string $status, ?int $actorUserId, ?string $note = null): void

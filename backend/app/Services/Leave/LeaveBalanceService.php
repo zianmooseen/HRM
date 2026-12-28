@@ -67,6 +67,15 @@ class LeaveBalanceService
         });
     }
 
+    public function releaseApproved(LeaveRequest $request): EmployeeLeaveBalance
+    {
+        return $request->getConnection()->transaction(function () use ($request) {
+            Employee::whereKey($request->employee_id)->where('company_id', $request->company_id)->lockForUpdate()->firstOrFail();
+
+            return $this->moveDays($request, 'release_approved');
+        });
+    }
+
     private function allocations(LeaveRequest $request): array
     {
         if (isset($request->day_calculation_json['working_days_by_year'])) {
@@ -95,9 +104,13 @@ class LeaveBalanceService
         $first = null;
         foreach ($this->allocations($request) as $year => $days) {
             $balance = $this->balanceFor($request, (int) $year);
-            $balance->pending_days = $operation === 'pending'
-                ? (float) $balance->pending_days + $days
-                : max(0, (float) $balance->pending_days - $days);
+            if ($operation === 'release_approved') {
+                $balance->used_days = max(0, (float) $balance->used_days - $days);
+            } else {
+                $balance->pending_days = $operation === 'pending'
+                    ? (float) $balance->pending_days + $days
+                    : max(0, (float) $balance->pending_days - $days);
+            }
             if ($operation === 'approve') {
                 $balance->used_days = (float) $balance->used_days + $days;
             }

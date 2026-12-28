@@ -29,28 +29,30 @@
       </form>
     </ActionFormPanel>
     <p v-if="error && !forms.jobTitle" class="error" role="alert">{{ error }}</p>
-    <table>
-      <thead>
-        <tr><th>Title</th><th>Code</th><th>Status</th><th></th></tr>
-        <tr class="column-filter-row">
-          <th><TableColumnFilter v-model="columnFilters.title" label="Filter job title" /></th>
-          <th><TableColumnFilter v-model="columnFilters.code" label="Filter job title code" /></th>
-          <th><TableColumnFilter v-model="columnFilters.status" label="Filter job title status" /></th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="jobTitle in filteredJobTitles" :key="jobTitle.id">
-          <td>{{ jobTitle.title }}</td>
-          <td>{{ jobTitle.code }}</td>
-          <td>{{ jobTitle.status }}</td>
-          <td class="table-actions">
-            <button type="button" class="secondary" @click="editJobTitle(jobTitle)">Edit</button>
-            <button type="button" class="danger" @click="deleteJobTitle(jobTitle.id)">Delete</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <PagedTable v-slot="{ pageRows }" :rows="filteredJobTitles" label="Job titles">
+      <table>
+        <thead>
+          <tr><th>Title</th><th>Code</th><th>Status</th><th></th></tr>
+          <tr class="column-filter-row">
+            <th><TableColumnFilter v-model="columnFilters.title" label="Filter job title" /></th>
+            <th><TableColumnFilter v-model="columnFilters.code" label="Filter job title code" /></th>
+            <th><TableColumnFilter v-model="columnFilters.status" label="Filter job title status" /></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="jobTitle in pageRows" :key="jobTitle.id">
+            <td>{{ jobTitle.title }}</td>
+            <td>{{ jobTitle.code }}</td>
+            <td>{{ jobTitle.status }}</td>
+            <td class="table-actions">
+              <button type="button" class="secondary" @click="editJobTitle(jobTitle)">Edit</button>
+              <button type="button" class="danger" @click="deleteJobTitle(jobTitle.id)">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </PagedTable>
   </section>
 </template>
 

@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DepartmentController;
 use App\Http\Controllers\Api\DocumentController;
 use App\Http\Controllers\Api\EmployeeAccountController;
+use App\Http\Controllers\Api\EmployeeInvitationController;
 use App\Http\Controllers\Api\EmployeeController;
 use App\Http\Controllers\Api\EmployeeGovernmentProfileController;
 use App\Http\Controllers\Api\EmployeeLeaveBalanceController;
@@ -34,6 +35,7 @@ use App\Http\Controllers\Api\PlatformBillingController;
 use App\Http\Controllers\Api\PlatformClientController;
 use App\Http\Controllers\Api\PublicHolidayController;
 use App\Http\Controllers\Api\SalaryComponentController;
+use App\Http\Controllers\Api\SelfAttendanceController;
 use App\Http\Controllers\Api\SelfServiceController;
 use App\Http\Controllers\Api\TemporaryWorkerController;
 use App\Http\Controllers\Api\WpsComplianceController;
@@ -49,6 +51,7 @@ use Illuminate\Support\Facades\Route;
 
 // Feature flow step 1: API login must always return JSON, never Laravel's guest redirect to /home.
 Route::post('/login', [AuthenticatedSessionController::class, 'store']);
+Route::post('/employee-invitations/accept', [EmployeeInvitationController::class, 'accept'])->middleware('throttle:12,1');
 
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/me', CurrentUserController::class);
@@ -81,6 +84,8 @@ Route::middleware(['auth:sanctum', RequirePlatformAdmin::class])->group(function
 
 Route::middleware(['auth:sanctum', EnterClientForSupport::class, ApplyOrganizationScope::class])->group(function (): void {
     Route::get('/self/dashboard', [SelfServiceController::class, 'dashboard']);
+    Route::get('/self/attendance/punch', [SelfAttendanceController::class, 'show']);
+    Route::post('/self/attendance/punch', [SelfAttendanceController::class, 'store']);
     Route::get('/self/profile', [SelfServiceController::class, 'profile']);
     Route::get('/self/company', [SelfServiceController::class, 'company']);
     Route::get('/self/directory', [SelfServiceController::class, 'directory']);
@@ -108,6 +113,7 @@ Route::middleware(['auth:sanctum', EnterClientForSupport::class, ApplyOrganizati
     Route::get('/employees/lookup', [EmployeeController::class, 'lookup']);
     Route::apiResource('employees', EmployeeController::class);
     Route::post('/employees/{employee}/account', [EmployeeAccountController::class, 'store']);
+    Route::post('/employees/{employee}/invitations', [EmployeeInvitationController::class, 'store'])->middleware('throttle:12,1');
     Route::get('/employees/{employee}/government-profile', [EmployeeGovernmentProfileController::class, 'show']);
     Route::put('/employees/{employee}/government-profile', [EmployeeGovernmentProfileController::class, 'update']);
     Route::get('/employees/{employee}/service-periods', [EmployeeServicePeriodController::class, 'index']);
@@ -141,6 +147,8 @@ Route::middleware(['auth:sanctum', EnterClientForSupport::class, ApplyOrganizati
     Route::apiResource('leave-requests', LeaveRequestController::class)
         ->only(['index', 'store', 'show'])
         ->parameters(['leave-requests' => 'leaveRequest']);
+    Route::put('/leave-requests/{leaveRequest}', [LeaveRequestController::class, 'update']);
+    Route::post('/leave-requests/{leaveRequest}/cancel', [LeaveRequestController::class, 'cancel']);
     Route::get('/leave-requests/{leaveRequest}/sick-pay', [LeaveRequestController::class, 'sickPay']);
     Route::post('/leave-requests/{leaveRequest}/approve', [LeaveRequestController::class, 'approve']);
     Route::post('/leave-requests/{leaveRequest}/reject', [LeaveRequestController::class, 'reject']);

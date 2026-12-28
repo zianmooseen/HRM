@@ -120,7 +120,8 @@
 
       <section class="report-panel">
         <h2>Recent Compliance Audit History</h2>
-        <table>
+        <PagedTable v-slot="{ pageRows }" :rows="filteredAuditLogs" label="Compliance audit history">
+          <table>
           <thead>
             <tr>
               <th>Date</th>
@@ -136,7 +137,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="log in filteredAuditLogs" :key="`${log.action}-${log.auditable_id}-${log.created_at}`">
+            <tr v-for="log in pageRows" :key="`${log.action}-${log.auditable_id}-${log.created_at}`">
               <td>{{ log.created_at }}</td>
               <td>{{ actionLabel(log.action) }}</td>
               <td>{{ log.auditable_type }} #{{ log.auditable_id }}</td>
@@ -147,6 +148,7 @@
             </tr>
           </tbody>
         </table>
+        </PagedTable>
       </section>
     </template>
   </section>

@@ -128,23 +128,25 @@
 
       <section>
         <h2>Registered establishments</h2>
-        <table>
-          <thead><tr><th>Name</th><th>MoHRE number</th><th>Emirate</th><th>WPS</th><th>Provider</th><th></th></tr></thead>
-          <tbody>
-            <tr v-for="item in establishments" :key="item.id">
-              <td>{{ item.establishment_name }}</td>
-              <td>{{ item.mohre_establishment_number }}</td>
-              <td>{{ item.emirate || '-' }}</td>
-              <td>{{ item.wps_required ? 'Required' : 'Exempt' }}</td>
-              <td>{{ item.wps_setting?.provider?.name || 'Not mapped' }}</td>
-              <td class="table-actions">
-                <button type="button" class="secondary" @click="editEstablishment(item)">Edit</button>
-                <button type="button" class="secondary" @click="editSetting(item)">Configure WPS</button>
-              </td>
-            </tr>
-            <tr v-if="establishments.length === 0"><td colspan="6">No MoHRE establishments configured.</td></tr>
-          </tbody>
-        </table>
+        <PagedTable v-slot="{ pageRows }" :rows="establishments" label="MoHRE establishments">
+          <table>
+            <thead><tr><th>Name</th><th>MoHRE number</th><th>Emirate</th><th>WPS</th><th>Provider</th><th></th></tr></thead>
+            <tbody>
+              <tr v-for="item in pageRows" :key="item.id">
+                <td>{{ item.establishment_name }}</td>
+                <td>{{ item.mohre_establishment_number }}</td>
+                <td>{{ item.emirate || '-' }}</td>
+                <td>{{ item.wps_required ? 'Required' : 'Exempt' }}</td>
+                <td>{{ item.wps_setting?.provider?.name || 'Not mapped' }}</td>
+                <td class="table-actions">
+                  <button type="button" class="secondary" @click="editEstablishment(item)">Edit</button>
+                  <button type="button" class="secondary" @click="editSetting(item)">Configure WPS</button>
+                </td>
+              </tr>
+              <tr v-if="establishments.length === 0"><td colspan="6">No MoHRE establishments configured.</td></tr>
+            </tbody>
+          </table>
+        </PagedTable>
       </section>
     </template>
   </section>

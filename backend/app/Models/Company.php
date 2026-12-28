@@ -21,6 +21,7 @@ class Company extends Model
         'default_currency',
         'timezone',
         'status',
+        'self_service_punch_enabled',
         'emiratisation_applicable',
         'emiratisation_category',
         'economic_sector_code',
@@ -32,6 +33,7 @@ class Company extends Model
     ];
 
     protected $casts = [
+        'self_service_punch_enabled' => 'boolean',
         'emiratisation_applicable' => 'boolean',
     ];
 

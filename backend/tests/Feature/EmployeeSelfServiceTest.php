@@ -51,6 +51,51 @@ class EmployeeSelfServiceTest extends TestCase
         ]);
     }
 
+    public function test_employee_can_punch_once_in_each_direction_when_company_enables_it(): void
+    {
+        $this->seed(RoleAndPermissionSeeder::class);
+        [$company, $admin] = $this->companyAdmin();
+        $company->update(['timezone' => 'Asia/Dubai']);
+        $user = User::factory()->create();
+        $user->roles()->attach(Role::where('slug', 'employee')->firstOrFail()->id, [
+            'company_id' => $company->id, 'scope' => 'self',
+        ]);
+        $employee = $this->employee($company, ['user_id' => $user->id]);
+        $endpoint = '/api/self/attendance/punch';
+        Sanctum::actingAs($user);
+        $this->getJson($endpoint)->assertOk()->assertJsonPath('data.can_punch_in', false);
+        $this->postJson($endpoint, ['action' => 'in'])->assertForbidden();
+
+        Sanctum::actingAs($admin);
+        $this->putJson('/api/company', [...$company->fresh()->toArray(), 'self_service_punch_enabled' => true])
+            ->assertOk()->assertJsonPath('data.company.self_service_punch_enabled', true);
+
+        Sanctum::actingAs($user);
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-27T21:00:00Z'));
+        $this->getJson($endpoint)->assertOk()->assertJsonPath('data.date', '2026-12-28')
+            ->assertJsonPath('data.can_punch_in', true);
+        $this->postJson($endpoint, ['action' => 'out'])->assertConflict();
+        $this->postJson($endpoint, ['action' => 'in'])->assertOk()
+            ->assertJsonPath('data.attendance_record.employee_id', $employee->id)
+            ->assertJsonPath('data.can_punch_out', true);
+        $this->postJson($endpoint, ['action' => 'in'])->assertConflict();
+
+        $employee->update(['status' => 'suspended']);
+        $this->getJson($endpoint)->assertOk()->assertJsonPath('data.can_punch_out', false);
+        $this->postJson($endpoint, ['action' => 'out'])->assertForbidden();
+
+        $employee->update(['status' => 'active']);
+        $this->travel(8)->hours();
+        $this->postJson($endpoint, ['action' => 'out'])->assertOk()->assertJsonPath('data.can_punch_out', false);
+        $this->postJson($endpoint, ['action' => 'out'])->assertConflict();
+        $this->assertDatabaseCount('attendance_records', 1);
+        $this->assertDatabaseHas('attendance_records', [
+            'employee_id' => $employee->id, 'check_in' => '01:00:00', 'check_out' => '09:00:00', 'source' => 'self_service',
+        ]);
+        $this->assertDatabaseHas('audit_logs', ['actor_user_id' => $user->id, 'action' => 'attendance.punched_in']);
+        $this->assertDatabaseHas('audit_logs', ['actor_user_id' => $user->id, 'action' => 'attendance.punched_out']);
+    }
+
     public function test_employee_self_service_is_limited_to_own_records(): void
     {
         Storage::fake('local');

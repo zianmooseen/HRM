@@ -120,27 +120,29 @@
       <h2>Active Legal Rules</h2>
       <p v-if="loadingRules">Loading legal rules...</p>
       <p v-else-if="!legalRuleSet" class="muted">No active legal rule set found.</p>
-      <table v-else>
-        <thead>
-          <tr>
-            <th>Rule set</th>
-            <th>Rule key</th>
-            <th>Value</th>
-          </tr>
-          <tr class="column-filter-row">
-            <th><TableColumnFilter v-model="ruleColumnFilters.ruleSet" label="Filter legal rule set" /></th>
-            <th><TableColumnFilter v-model="ruleColumnFilters.key" label="Filter legal rule key" /></th>
-            <th><TableColumnFilter v-model="ruleColumnFilters.value" label="Filter legal rule value" /></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="item in filteredLegalRuleItems" :key="item.rule_key">
-            <td>{{ legalRuleSet.name }} {{ legalRuleSet.version }}</td>
-            <td>{{ item.rule_key }}</td>
-            <td>{{ item.value }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredLegalRuleItems" label="Legal rules">
+        <table>
+          <thead>
+            <tr>
+              <th>Rule set</th>
+              <th>Rule key</th>
+              <th>Value</th>
+            </tr>
+            <tr class="column-filter-row">
+              <th><TableColumnFilter v-model="ruleColumnFilters.ruleSet" label="Filter legal rule set" /></th>
+              <th><TableColumnFilter v-model="ruleColumnFilters.key" label="Filter legal rule key" /></th>
+              <th><TableColumnFilter v-model="ruleColumnFilters.value" label="Filter legal rule value" /></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="item in pageRows" :key="item.rule_key">
+              <td>{{ legalRuleSet.name }} {{ legalRuleSet.version }}</td>
+              <td>{{ item.rule_key }}</td>
+              <td>{{ item.value }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </PagedTable>
     </section>
   </section>
 </template>

@@ -32,33 +32,35 @@
     </ActionFormPanel>
 
     <p v-if="loading">Loading documents...</p>
-    <table v-else>
-      <thead>
-        <tr>
-          <th>Type</th>
-          <th>Title</th>
-          <th>File</th>
-          <th>Expiry</th>
-        </tr>
-        <tr class="column-filter-row">
-          <th><TableColumnFilter v-model="columnFilters.type" label="Filter my document type" /></th>
-          <th><TableColumnFilter v-model="columnFilters.title" label="Filter my document title" /></th>
-          <th><TableColumnFilter v-model="columnFilters.file" label="Filter my document file" /></th>
-          <th><TableColumnFilter v-model="columnFilters.expiry" label="Filter my document expiry" /></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="document in filteredDocuments" :key="document.id">
-          <td>{{ label(document.document_type) }}</td>
-          <td>{{ document.title }}</td>
-          <td><a :href="downloadHref(document)" target="_blank">{{ document.original_file_name }}</a></td>
-          <td>{{ document.expiry_date || '-' }}</td>
-        </tr>
-        <tr v-if="filteredDocuments.length === 0">
-          <td colspan="4">No documents uploaded yet.</td>
-        </tr>
-      </tbody>
-    </table>
+    <PagedTable v-else v-slot="{ pageRows }" :rows="filteredDocuments" label="Employee documents">
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Title</th>
+            <th>File</th>
+            <th>Expiry</th>
+          </tr>
+          <tr class="column-filter-row">
+            <th><TableColumnFilter v-model="columnFilters.type" label="Filter my document type" /></th>
+            <th><TableColumnFilter v-model="columnFilters.title" label="Filter my document title" /></th>
+            <th><TableColumnFilter v-model="columnFilters.file" label="Filter my document file" /></th>
+            <th><TableColumnFilter v-model="columnFilters.expiry" label="Filter my document expiry" /></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="document in pageRows" :key="document.id">
+            <td>{{ label(document.document_type) }}</td>
+            <td>{{ document.title }}</td>
+            <td><a :href="downloadHref(document)" target="_blank">{{ document.original_file_name }}</a></td>
+            <td>{{ document.expiry_date || '-' }}</td>
+          </tr>
+          <tr v-if="filteredDocuments.length === 0">
+            <td colspan="4">No documents uploaded yet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </PagedTable>
   </section>
 </template>
 

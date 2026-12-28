@@ -8,7 +8,7 @@
     </header>
 
     <section class="panel-grid">
-      <ActionFormPanel v-model:open="forms.component" action-label="Add allowance or deduction" :busy="savingComponent" @create="resetComponentDraft" @cancel="resetComponentDraft">
+      <ActionFormPanel v-model:open="forms.component" footer-cancel-only action-label="Add allowance or deduction" :busy="savingComponent" @create="resetComponentDraft" @cancel="resetComponentDraft">
         <form class="form-grid" @submit.prevent="createComponent">
           <label>
             Code
@@ -37,7 +37,7 @@
         </form>
       </ActionFormPanel>
 
-      <ActionFormPanel v-model:open="forms.assignment" action-label="Assign pay item" :busy="savingAssignment" @create="resetAssignmentDraft" @cancel="resetAssignmentDraft">
+      <ActionFormPanel v-model:open="forms.assignment" footer-cancel-only action-label="Assign pay item" :busy="savingAssignment" @create="resetAssignmentDraft" @cancel="resetAssignmentDraft">
         <form class="form-grid" @submit.prevent="assignComponent">
           <label>
             Employee
@@ -70,7 +70,7 @@
         </form>
       </ActionFormPanel>
 
-      <ActionFormPanel v-model:open="forms.period" action-label="Create payroll period" :busy="savingPeriod" :disabled="Boolean(organizationScope.branchId)" @create="resetPeriodDraft" @cancel="resetPeriodDraft">
+      <ActionFormPanel v-model:open="forms.period" footer-cancel-only action-label="Create payroll period" :busy="savingPeriod" :disabled="Boolean(organizationScope.branchId)" @create="resetPeriodDraft" @cancel="resetPeriodDraft">
         <form class="form-grid" @submit.prevent="createPeriod">
           <label v-if="canViewWpsSettings">
             MoHRE establishment
@@ -114,8 +114,8 @@
       <h2>Payroll Periods</h2>
       <p v-if="loading">Loading payroll...</p>
       <p v-else-if="loadError" class="error">{{ loadError }}</p>
-      <div v-else class="table-scroll" role="region" aria-label="Payroll periods" tabindex="0">
-      <table>
+      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredPeriods" label="Payroll periods" :focus-index="filteredPeriods.findIndex(period => String(period.id) === route.query.period)">
+        <table>
         <thead>
           <tr>
             <th>Period</th>
@@ -133,7 +133,7 @@
           </tr>
         </thead>
         <tbody>
-          <template v-for="period in filteredPeriods" :key="period.id">
+          <template v-for="period in pageRows" :key="period.id">
             <tr :class="{ 'period-row-active': selectedPeriod?.id === period.id }">
               <td>{{ period.period_start }} to {{ period.period_end }}</td>
               <td>{{ period.pay_date || '-' }}</td>
@@ -186,8 +186,8 @@
                     </ul>
                   </section>
 
-                  <div class="table-scroll" role="region" aria-label="Payslips" tabindex="0">
-                  <table class="payslip-table">
+                  <PagedTable v-slot="{ pageRows: payslipRows }" :rows="filteredPayslips" label="Payslips" :focus-index="filteredPayslips.findIndex(payslip => String(payslip.id) === route.query.payslip)">
+                    <table class="payslip-table">
                     <thead>
                       <tr>
                         <th>Employee</th>
@@ -207,8 +207,14 @@
                       </tr>
                     </thead>
                     <tbody>
-                      <tr v-for="payslip in filteredPayslips" :key="payslip.id">
-                        <td>{{ payslip.employee?.display_name || '-' }}</td>
+                      <tr v-for="payslip in payslipRows" :id="`payslip-${payslip.id}`" :key="payslip.id">
+                        <td>
+                          <NuxtLink
+                            v-if="payslip.employee && auth.hasPermission('employees.view')"
+                            :to="{ path: `/employees/${payslip.employee.id}`, query: { payrollPeriod: selectedPeriod.id, payslip: payslip.id } }"
+                          >{{ payslip.employee.display_name }}</NuxtLink>
+                          <template v-else>{{ payslip.employee?.display_name || '-' }}</template>
+                        </td>
                         <td>{{ payslip.gross_pay }}</td>
                         <td>{{ payslip.total_deductions }}</td>
                         <td>{{ payslip.net_pay }}</td>
@@ -227,7 +233,7 @@
                       </tr>
                     </tbody>
                   </table>
-                  </div>
+                  </PagedTable>
                 </section>
               </td>
             </tr>
@@ -237,7 +243,7 @@
           </tr>
         </tbody>
       </table>
-      </div>
+      </PagedTable>
     </section>
 
     <section v-if="canViewSalaryTransfers">
@@ -248,8 +254,8 @@
         </div>
         <NuxtLink class="secondary-link" to="/payroll/wps">Open WPS operations</NuxtLink>
       </div>
-      <div class="table-scroll" role="region" aria-label="WPS exports" tabindex="0">
-      <table>
+      <PagedTable v-slot="{ pageRows }" :rows="filteredWpsBatches" label="WPS exports">
+        <table>
         <thead>
           <tr>
             <th>Batch</th>
@@ -269,7 +275,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="batch in filteredWpsBatches" :key="batch.id">
+          <tr v-for="batch in pageRows" :key="batch.id">
             <td>{{ batch.batch_number }}</td>
             <td>{{ batch.salary_month }}</td>
             <td>{{ batch.record_count }}</td>
@@ -290,7 +296,7 @@
           </tr>
         </tbody>
       </table>
-      </div>
+      </PagedTable>
     </section>
   </section>
 </template>
@@ -362,6 +368,7 @@ interface PayslipItem {
   amount: string
 }
 
+const route = useRoute()
 const api = useApiClient()
 const forms = reactive<Record<string, boolean>>({})
 const auth = useAuthStore()
@@ -449,6 +456,16 @@ const restorePeriod = createFormReset(periodForm)
 
 onMounted(async () => {
   await loadAll()
+  const period = periods.value.find(item => String(item.id) === route.query.period)
+  if (!period) return
+  try {
+    await openPeriod(period)
+    const slip = payslips.value.find(item => String(item.id) === route.query.payslip)
+    await nextTick()
+    if (slip) document.getElementById(`payslip-${slip.id}`)?.scrollIntoView({ block: 'center' })
+  } catch (err) {
+    loadError.value = apiErrorMessage(err, 'Unable to reopen the payroll period.')
+  }
 })
 
 async function loadAll() {
@@ -653,19 +670,9 @@ function resetPeriodDraft() {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.payroll-page > section,
-.table-scroll {
+.payroll-page > section {
   min-width: 0;
   max-width: 100%;
-}
-
-.table-scroll {
-  overflow-x: auto;
-  border-radius: 12px;
-}
-
-.table-scroll > table {
-  display: table;
 }
 
 .panel-grid .form-grid,

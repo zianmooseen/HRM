@@ -20,6 +20,7 @@ class CompanyResource extends JsonResource
             'default_currency' => $this->default_currency,
             'timezone' => $this->timezone,
             'status' => $this->status,
+            'self_service_punch_enabled' => (bool) $this->self_service_punch_enabled,
             'emiratisation_applicable' => $this->emiratisation_applicable,
             'emiratisation_category' => $this->emiratisation_category,
             'economic_sector_code' => $this->economic_sector_code,

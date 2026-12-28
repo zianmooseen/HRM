@@ -95,9 +95,37 @@ test('HRM-012 long employee names, payslips, empty filters and open forms remain
         expect(bounds!.x).toBeGreaterThanOrEqual(0); expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(321);
       }
       expect((await layout(page)).document).toBeLessThanOrEqual(321);
-      await panel.getByRole('button', { name: 'Cancel', exact: true }).first().click();
+      const cancel = panel.getByRole('button', { name: 'Cancel', exact: true });
+      await expect(cancel).toHaveCount(1);
+      const submit = panel.locator('button[type="submit"]');
+      const [cancelBounds, submitBounds] = await Promise.all([cancel.boundingBox(), submit.boundingBox()]);
+      expect(cancelBounds?.width).toBe(submitBounds?.width);
+      expect(cancelBounds!.y).toBeGreaterThan(submitBounds!.y);
+      await cancel.click();
       await expect(trigger).toBeVisible();
     }
+    await payslipRegion.getByRole('link', { name: longName, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/employees/${employeeId}\\?payrollPeriod=${period.id}`));
+    await page.getByRole('link', { name: 'Back to payroll period' }).click();
+    await expect(page.getByRole('region', { name: 'Payslips', exact: true }).getByRole('link', { name: longName, exact: true })).toBeVisible();
+    await page.goto('/payroll/wps');
+    const batchTable = page.getByRole('region', { name: 'WPS salary transfer batches' });
+    const firstBatch = batchTable.locator('tbody tr').first();
+    await expect(firstBatch.getByRole('button', { name: 'Manage' })).toBeVisible();
+    const batchNumber = (await firstBatch.locator('td').first().textContent())?.trim();
+    await firstBatch.getByRole('button', { name: 'Manage' }).click();
+    await expect(page.getByRole('heading', { name: `Manage ${batchNumber}` })).toBeFocused();
+    await expect(page.getByRole('heading', { name: 'Transfer proof' })).toBeVisible();
+
+    await page.goto('/employees');
+    const employeeTable = page.getByRole('region', { name: 'Employees', exact: true });
+    const employeeRows = employeeTable.locator('tbody tr');
+    await expect(employeeRows).toHaveCount(20);
+    await expect(employeeTable.locator('thead')).toHaveCSS('position', 'sticky');
+    const firstCode = await employeeRows.first().locator('td').first().textContent();
+    await page.getByRole('navigation', { name: 'Employees pagination' }).getByRole('button', { name: 'Next' }).click();
+    await expect(employeeRows).toHaveCount(20);
+    await expect(employeeRows.first().locator('td').first()).not.toHaveText(firstCode || '');
     await info.attach('expanded-mobile-layout', { body: JSON.stringify(await layout(page), null, 2), contentType: 'application/json' });
     expect(financialWrites, 'Opening and cancelling layout-check forms must not change payroll').toEqual([]);
   } finally {

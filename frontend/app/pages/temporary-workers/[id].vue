@@ -35,15 +35,17 @@
       <section class="panel">
         <h2>Work &amp; payment history</h2>
         <p class="muted">Totals exclude voided entries. Days and hours remain separate when the wage basis changes.</p>
-        <div class="table-wrap"><table>
+        <div class="table-wrap"><PagedTable v-slot="{ pageRows }" :rows="entries" label="Work entries">
+                                  <table>
           <thead><tr><th>Date</th><th>Entry</th><th>Details</th><th>Amount</th><th>Notes / reference</th><th>Status</th><th>Actions</th></tr></thead>
-          <tbody><tr v-for="entry in entries" :key="entry.id">
+          <tbody><tr v-for="entry in pageRows" :key="entry.id">
             <td>{{ entry.date }}</td><td>{{ entry.kind === 'work' ? 'Work' : 'Payment' }}</td>
             <td v-if="entry.kind === 'work'">{{ entry.quantity }} {{ entry.wage_basis === 'daily' ? 'days' : 'hours' }} × {{ money(entry.rate || '0') }}</td><td v-else>{{ entry.method?.replaceAll('_', ' ') }}</td>
             <td>{{ money(entry.amount) }}</td><td>{{ entry.notes || '—' }}<small v-if="entry.reference">{{ entry.reference }}</small></td><td>{{ entry.voided_at ? 'Voided' : 'Recorded' }}<small v-if="entry.void_reason">{{ entry.void_reason }}</small></td>
             <td><button v-if="!entry.voided_at && auth.hasPermission(entry.kind === 'payment' ? 'temporary_workers.pay' : 'temporary_workers.manage')" class="secondary" :disabled="saving" @click="voidEntry = entry; voidReason = ''">Void</button></td>
           </tr><tr v-if="!entries.length"><td colspan="7">No work or payments recorded yet.</td></tr></tbody>
-        </table></div>
+        </table>
+                                </PagedTable></div>
         <div class="button-row"><button class="secondary" :disabled="page <= 1 || saving" @click="page--; load()">Previous</button><span>Page {{ page }} of {{ lastPage }}</span><button class="secondary" :disabled="page >= lastPage || saving" @click="page++; load()">Next</button></div>
         <form v-if="voidEntry" class="void-form" @submit.prevent="confirmVoid">
           <h3>Void {{ voidEntry.kind }} from {{ voidEntry.date }} ({{ money(voidEntry.amount) }})</h3>

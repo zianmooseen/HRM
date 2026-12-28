@@ -26,7 +26,9 @@
           <dl class="detail-list"><dt>Gross pay</dt><dd>{{ money(statement.gross_pay) }}</dd><dt>Deductions</dt><dd>{{ money(statement.total_deductions) }}</dd><dt>Net pay</dt><dd>{{ money(statement.net_pay) }}</dd></dl>
           <details v-if="statement.items.length" :open="section === 'current'">
             <summary>Earnings and deductions</summary>
-            <table><thead><tr><th>Description</th><th>Type</th><th>Amount</th></tr></thead><tbody><tr v-for="item in statement.items" :key="item.id"><td>{{ item.label }}</td><td>{{ item.type }}</td><td>{{ money(item.amount) }}</td></tr></tbody></table>
+            <PagedTable v-slot="{ pageRows }" :rows="statement.items" label="Pay statement items">
+              <table><thead><tr><th>Description</th><th>Type</th><th>Amount</th></tr></thead><tbody><tr v-for="item in pageRows" :key="item.id"><td>{{ item.label }}</td><td>{{ item.type }}</td><td>{{ money(item.amount) }}</td></tr></tbody></table>
+            </PagedTable>
           </details>
         </article>
         <div v-if="section === 'history' && pagination.total" class="pay-pagination">

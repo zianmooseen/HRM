@@ -3,6 +3,7 @@
     <header>
       <h1>{{ employee?.display_name || 'Employee' }}</h1>
       <div class="header-actions">
+        <NuxtLink v-if="payrollReturn" :to="payrollReturn">Back to payroll period</NuxtLink>
         <NuxtLink v-if="auth.hasPermission('mohre_establishments.view')" :to="`/employees/${route.params.id}/government`">
           Government identifiers
         </NuxtLink>
@@ -102,6 +103,15 @@
           <button type="submit" :disabled="creatingAccount">{{ creatingAccount ? 'Creating...' : 'Create employee login' }}</button>
         </form>
       </ActionFormPanel>
+      <div v-if="canSendInvitation">
+        <p v-if="invitationAddress">Send a single-use link to {{ invitationAddress }}.</p>
+        <p v-else>Add a work or personal email to send an invitation.</p>
+        <button type="button" class="secondary" :disabled="sendingInvitation || creatingAccount || !invitationAddress" @click="sendInvitation">
+          {{ sendingInvitation ? 'Sending...' : 'Send invitation link' }}
+        </button>
+        <p v-if="invitationMessage" role="status">{{ invitationMessage }}</p>
+        <p v-if="invitationError" class="error" role="alert">{{ invitationError }}</p>
+      </div>
     </section>
 
     <section v-if="employee && auth.hasPermission('employees.view')" class="service-period-panel">
@@ -159,7 +169,8 @@
       </ActionFormPanel>
 
       <p v-if="servicePeriodsLoading">Loading service periods...</p>
-      <table v-else-if="servicePeriods.length > 0">
+      <PagedTable v-else-if="servicePeriods.length > 0" v-slot="{ pageRows }" :rows="filteredServicePeriods" label="Service periods">
+        <table>
         <thead>
           <tr>
             <th>Start</th>
@@ -179,7 +190,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="period in filteredServicePeriods" :key="period.id">
+          <tr v-for="period in pageRows" :key="period.id">
             <td>{{ period.start_date }}</td>
             <td>{{ period.end_date || '-' }}</td>
             <td>{{ period.employment_type || '-' }}</td>
@@ -189,6 +200,7 @@
           </tr>
         </tbody>
       </table>
+      </PagedTable>
     </section>
 
     <section v-if="employee && auth.hasPermission('employees.update')" class="termination-panel">
@@ -253,7 +265,8 @@
       </ActionFormPanel>
 
       <p v-if="terminationsLoading">Loading termination records...</p>
-      <table v-else-if="terminations.length > 0">
+      <PagedTable v-else-if="terminations.length > 0" v-slot="{ pageRows }" :rows="filteredTerminations" label="Employment terminations">
+        <table>
         <thead>
           <tr>
             <th>Date</th>
@@ -273,7 +286,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="termination in filteredTerminations" :key="termination.id">
+          <tr v-for="termination in pageRows" :key="termination.id">
             <td>{{ termination.termination_date }}</td>
             <td>{{ label(termination.termination_type) }}</td>
             <td v-if="canViewSettlementFinancials">{{ termination.gratuity_amount }}</td>
@@ -292,6 +305,7 @@
           </tr>
         </tbody>
       </table>
+      </PagedTable>
     </section>
 
     <section v-if="employee && auth.hasPermission('employees.view')" class="onboarding-panel">
@@ -457,6 +471,17 @@
 definePageMeta({ middleware: ['auth'] })
 
 const route = useRoute()
+const payrollReturn = computed(() => {
+  const { payrollPeriod, payslip } = route.query
+  if (typeof payrollPeriod !== 'string' || !/^[1-9]\d*$/.test(payrollPeriod)) return null
+  return {
+    path: '/payroll',
+    query: {
+      period: payrollPeriod,
+      payslip: typeof payslip === 'string' && /^[1-9]\d*$/.test(payslip) ? payslip : undefined,
+    },
+  }
+})
 const api = useApiClient()
 const forms = reactive<Record<string, boolean>>({})
 const auth = useAuthStore()
@@ -480,6 +505,13 @@ const documentForm = reactive({
 })
 const creatingAccount = ref(false)
 const accountError = ref('')
+const sendingInvitation = ref(false)
+const invitationMessage = ref('')
+const invitationError = ref('')
+const invitationAddress = computed(() => employee.value?.work_email || employee.value?.personal_email || '')
+const canSendInvitation = computed(() => employee.value?.email_invitation_enabled &&
+  ['draft', 'onboarding', 'active', 'on_leave'].includes(employee.value.status) &&
+  (auth.hasRole('company_admin') || auth.hasRole('super_admin')))
 const accountForm = reactive({
   username: '',
   email: '',
@@ -635,6 +667,20 @@ onMounted(async () => {
     loading.value = false
   }
 })
+
+async function sendInvitation() {
+  sendingInvitation.value = true
+  invitationMessage.value = ''
+  invitationError.value = ''
+  try {
+    await api.post(`/employees/${route.params.id}/invitations`, {})
+    invitationMessage.value = 'Invitation sent. The link expires in 24 hours.'
+  } catch (err) {
+    invitationError.value = apiErrorMessage(err, 'Unable to send invitation.')
+  } finally {
+    sendingInvitation.value = false
+  }
+}
 
 async function createEmployeeAccount() {
   creatingAccount.value = true

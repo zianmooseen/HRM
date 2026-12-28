@@ -217,7 +217,7 @@ const error = ref('')
 const detailError = ref('')
 const meta = reactive<AuditMeta>({
   current_page: 1,
-  per_page: 25,
+  per_page: 20,
   total: 0,
   last_page: 1,
 })
@@ -398,6 +398,8 @@ pre {
 }
 /* Keep wide columns inside Activity and pin its Details buttons while scrolling. */
 .audit-table-scroll { max-width: 100%; overflow-x: auto; margin-top: 16px; border: 1px solid var(--color-border); border-radius: 12px; }
+.audit-page .audit-table-scroll { max-block-size: min(65vh, 44rem); overflow: auto; }
+.audit-page .audit-table-scroll thead { position: sticky; inset-block-start: 0; z-index: 2; }
 .audit-page .audit-table-scroll > table { display: table; min-width: 780px; border: 0; border-radius: 0; overflow: visible; }
 .audit-page .audit-action-column { position: sticky; right: 0; z-index: 1; width: 110px; min-width: 110px; background: white; border-left: 1px solid var(--color-border); }
 .audit-page th.audit-action-column { background: var(--color-surface-muted); }

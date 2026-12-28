@@ -4,6 +4,18 @@
       <h1>My attendance</h1>
     </header>
 
+    <section class="panel" aria-labelledby="attendance-punch">
+      <h2 id="attendance-punch">Punch in or out</h2>
+      <p v-if="punch">{{ punch.date }} · In {{ punch.attendance_record?.check_in || '—' }} · Out {{ punch.attendance_record?.check_out || '—' }}</p>
+      <p v-if="punch && !punch.enabled">Punching is unavailable for your account.</p>
+      <p v-if="punchError" class="error" role="alert">{{ punchError }}</p>
+      <p v-if="punchSaved" role="status">{{ punchSaved }}</p>
+      <div class="button-row">
+        <button type="button" :disabled="punchBusy || !punch?.can_punch_in" @click="recordPunch('in')">Punch in</button>
+        <button type="button" class="secondary" :disabled="punchBusy || !punch?.can_punch_out" @click="recordPunch('out')">Punch out</button>
+      </div>
+    </section>
+
     <section class="panel">
       <header>
         <div>
@@ -54,7 +66,8 @@
 
     <p v-if="loading">Loading attendance...</p>
     <p v-else-if="error" class="error">{{ error }}</p>
-    <table v-else>
+    <PagedTable v-else v-slot="{ pageRows }" :rows="filteredRecords" label="My attendance records">
+      <table>
       <thead>
         <tr>
           <th>Date</th>
@@ -72,7 +85,7 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="record in filteredRecords" :key="record.id">
+        <tr v-for="record in pageRows" :key="record.id">
           <td>{{ record.date }}</td>
           <td>{{ record.check_in || '-' }}</td>
           <td>{{ record.check_out || '-' }}</td>
@@ -84,12 +97,14 @@
         </tr>
       </tbody>
     </table>
+    </PagedTable>
 
     <section class="panel">
       <h2>My correction requests</h2>
       <p v-if="loadingCorrections">Loading correction requests...</p>
       <p v-else-if="correctionLoadError" class="error">{{ correctionLoadError }}</p>
-      <table v-else>
+      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredCorrections" label="My attendance corrections">
+        <table>
         <thead>
           <tr>
             <th>Date</th>
@@ -107,7 +122,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="correction in filteredCorrections" :key="correction.id">
+          <tr v-for="correction in pageRows" :key="correction.id">
             <td>{{ correction.date }}</td>
             <td>{{ label(correction.correction_type) }}</td>
             <td>{{ correction.requested_check_in || '-' }} - {{ correction.requested_check_out || '-' }}</td>
@@ -119,6 +134,7 @@
           </tr>
         </tbody>
       </table>
+      </PagedTable>
     </section>
   </section>
 </template>
@@ -146,7 +162,19 @@ interface AttendanceCorrectionRequest {
   rejection_reason: string | null
 }
 
+interface PunchState {
+  enabled: boolean
+  can_punch_in: boolean
+  can_punch_out: boolean
+  date: string
+  attendance_record: AttendanceRecord | null
+}
+
 const api = useApiClient()
+const punch = ref<PunchState | null>(null)
+const punchBusy = ref(false)
+const punchError = ref('')
+const punchSaved = ref('')
 const { today } = useCompanyDate()
 const forms = reactive<Record<string, boolean>>({})
 const statuses = ['present', 'absent', 'late', 'half_day', 'on_leave', 'holiday', 'remote']
@@ -192,8 +220,33 @@ const correctionForm = reactive({
 const restoreCorrection = createFormReset(correctionForm)
 
 onMounted(async () => {
-  await Promise.all([loadAttendance(), loadCorrections()])
+  await Promise.all([loadAttendance(), loadCorrections(), loadPunch()])
 })
+
+async function loadPunch() {
+  try {
+    punch.value = (await api.get<PunchState>('/self/attendance/punch')).data
+  } catch (err) {
+    punch.value = null
+    punchError.value = apiErrorMessage(err, 'Unable to load punch status.')
+  }
+}
+
+async function recordPunch(action: 'in' | 'out') {
+  punchBusy.value = true
+  punchError.value = ''
+  punchSaved.value = ''
+  try {
+    punch.value = (await api.post<PunchState>('/self/attendance/punch', { action })).data
+    punchSaved.value = action === 'in' ? 'Punched in.' : 'Punched out.'
+    await loadAttendance()
+  } catch (err) {
+    await loadPunch()
+    punchError.value = apiErrorMessage(err, 'Unable to record your punch.')
+  } finally {
+    punchBusy.value = false
+  }
+}
 
 async function loadAttendance() {
   try {

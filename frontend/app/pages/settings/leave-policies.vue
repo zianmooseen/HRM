@@ -110,53 +110,55 @@
 
       <p v-if="loading">Loading leave balances...</p>
       <p v-else-if="loadError" class="error">{{ loadError }}</p>
-      <table v-else>
-        <thead>
-          <tr>
-            <th>Employee</th>
-            <th>Type</th>
-            <th>Year</th>
-            <th>Opening</th>
-            <th>Accrued</th>
-            <th>Carry-forward</th>
-            <th>Used</th>
-            <th>Pending</th>
-            <th>Closing</th>
-            <th></th>
-          </tr>
-          <tr class="column-filter-row">
-            <th><TableColumnFilter v-model="columnFilters.employee" label="Filter balance employee" /></th>
-            <th><TableColumnFilter v-model="columnFilters.type" label="Filter balance leave type" /></th>
-            <th><TableColumnFilter v-model="columnFilters.year" label="Filter balance year" /></th>
-            <th><TableColumnFilter v-model="columnFilters.opening" label="Filter opening balance" /></th>
-            <th><TableColumnFilter v-model="columnFilters.accrued" label="Filter accrued balance" /></th>
-            <th><TableColumnFilter v-model="columnFilters.carry" label="Filter carry-forward balance" /></th>
-            <th><TableColumnFilter v-model="columnFilters.used" label="Filter used balance" /></th>
-            <th><TableColumnFilter v-model="columnFilters.pending" label="Filter pending balance" /></th>
-            <th><TableColumnFilter v-model="columnFilters.closing" label="Filter closing balance" /></th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="balance in filteredBalances" :key="balance.id">
-            <td>{{ balance.employee?.display_name || '-' }}</td>
-            <td>{{ balance.leave_type?.name || '-' }}</td>
-            <td>{{ balance.leave_year }}</td>
-            <td>{{ balance.opening_balance }}</td>
-            <td>{{ balance.accrued_days }}</td>
-            <td>{{ balance.carried_forward_days }}</td>
-            <td>{{ balance.used_days }}</td>
-            <td>{{ balance.pending_days }}</td>
-            <td>{{ balance.closing_balance }}</td>
-            <td>
-              <button type="button" class="secondary" @click="edit(balance)">Edit</button>
-            </td>
-          </tr>
-          <tr v-if="filteredBalances.length === 0">
-            <td colspan="10">No leave balances configured yet.</td>
-          </tr>
-        </tbody>
-      </table>
+      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredBalances" label="Policy balances">
+        <table>
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th>Type</th>
+              <th>Year</th>
+              <th>Opening</th>
+              <th>Accrued</th>
+              <th>Carry-forward</th>
+              <th>Used</th>
+              <th>Pending</th>
+              <th>Closing</th>
+              <th></th>
+            </tr>
+            <tr class="column-filter-row">
+              <th><TableColumnFilter v-model="columnFilters.employee" label="Filter balance employee" /></th>
+              <th><TableColumnFilter v-model="columnFilters.type" label="Filter balance leave type" /></th>
+              <th><TableColumnFilter v-model="columnFilters.year" label="Filter balance year" /></th>
+              <th><TableColumnFilter v-model="columnFilters.opening" label="Filter opening balance" /></th>
+              <th><TableColumnFilter v-model="columnFilters.accrued" label="Filter accrued balance" /></th>
+              <th><TableColumnFilter v-model="columnFilters.carry" label="Filter carry-forward balance" /></th>
+              <th><TableColumnFilter v-model="columnFilters.used" label="Filter used balance" /></th>
+              <th><TableColumnFilter v-model="columnFilters.pending" label="Filter pending balance" /></th>
+              <th><TableColumnFilter v-model="columnFilters.closing" label="Filter closing balance" /></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="balance in pageRows" :key="balance.id">
+              <td>{{ balance.employee?.display_name || '-' }}</td>
+              <td>{{ balance.leave_type?.name || '-' }}</td>
+              <td>{{ balance.leave_year }}</td>
+              <td>{{ balance.opening_balance }}</td>
+              <td>{{ balance.accrued_days }}</td>
+              <td>{{ balance.carried_forward_days }}</td>
+              <td>{{ balance.used_days }}</td>
+              <td>{{ balance.pending_days }}</td>
+              <td>{{ balance.closing_balance }}</td>
+              <td>
+                <button type="button" class="secondary" @click="edit(balance)">Edit</button>
+              </td>
+            </tr>
+            <tr v-if="filteredBalances.length === 0">
+              <td colspan="10">No leave balances configured yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </PagedTable>
     </section>
   </section>
 </template>

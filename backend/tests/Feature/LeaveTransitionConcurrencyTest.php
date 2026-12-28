@@ -8,6 +8,7 @@ use App\Models\EmployeeLeaveBalance;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\PlatformClient;
+use App\Models\Role;
 use App\Models\User;
 use App\Services\Tenancy\TenantDatabaseManager;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +23,7 @@ class LeaveTransitionConcurrencyTest extends TestCase
 
     public static function decisions(): array
     {
-        return ['approve twice' => ['approve'], 'approve versus reject' => ['mixed'], 'shared entitlement' => ['different'], 'sick leave pay once' => ['sick']];
+        return ['approve twice' => ['approve'], 'approve versus reject' => ['mixed'], 'approve versus employee cancel' => ['cancel'], 'shared entitlement' => ['different'], 'sick leave pay once' => ['sick']];
     }
 
     #[DataProvider('decisions')]
@@ -43,6 +44,14 @@ class LeaveTransitionConcurrencyTest extends TestCase
                 Employee::findOrFail(7001)->update(['status' => 'active', 'hire_date' => '2024-01-01', 'basic_salary' => 9000]);
                 $type = LeaveType::where('code', $mode === 'sick' ? 'sick_leave' : 'annual_leave')->firstOrFail();
                 $actor = User::where('username', $a['login'])->firstOrFail();
+                $otherActor = $actor;
+                if ($mode === 'cancel') {
+                    $otherActor = User::factory()->create();
+                    $otherActor->roles()->attach(Role::where('slug', 'employee')->firstOrFail()->id, [
+                        'company_id' => $a['company_id'], 'scope' => 'self',
+                    ]);
+                    Employee::findOrFail(7001)->update(['user_id' => $otherActor->id]);
+                }
                 $leave = LeaveRequest::create(['company_id' => $a['company_id'], 'employee_id' => 7001,
                     'leave_type_id' => $type->id, 'start_date' => '2026-11-20', 'end_date' => '2026-11-20',
                     'total_days' => 1, 'working_days' => 1, 'status' => 'pending', 'requested_by' => $actor->id,
@@ -62,7 +71,7 @@ class LeaveTransitionConcurrencyTest extends TestCase
                     'leave_type_id' => $type->id, 'leave_year' => 2026, 'accrued_days' => $mode === 'different' ? 1 : 30,
                     'pending_days' => $mode === 'different' ? 0 : 1, 'used_days' => 0, 'closing_balance' => 29]);
 
-                return ['client_id' => $a['client_id'], 'actor_id' => $actor->id, 'leave_id' => $leave->id, 'leave_ids' => [$leave->id, $second->id], 'decisions' => ['approve', $mode === 'mixed' ? 'reject' : 'approve']];
+                return ['client_id' => $a['client_id'], 'actor_id' => $actor->id, 'actor_ids' => [$actor->id, $otherActor->id], 'leave_id' => $leave->id, 'leave_ids' => [$leave->id, $second->id], 'decisions' => ['approve', match ($mode) { 'mixed' => 'reject', 'cancel' => 'cancel', default => 'approve' }]];
             });
             file_put_contents($folder.'/fixture.json', json_encode($ids, JSON_THROW_ON_ERROR));
             chmod($folder.'/fixture.json', 0600);
@@ -103,8 +112,8 @@ class LeaveTransitionConcurrencyTest extends TestCase
             }
             $pdo = PostgresTenancyFixture::connection($a['database']);
             $balance = $pdo->query('SELECT used_days, pending_days, closing_balance FROM employee_leave_balances WHERE employee_id=7001')->fetch(\PDO::FETCH_ASSOC);
-            $decisionEvents = (int) $pdo->query("SELECT count(*) FROM leave_request_status_events WHERE status IN ('approved', 'rejected')")->fetchColumn();
-            $decisionAudits = (int) $pdo->query("SELECT count(*) FROM audit_logs WHERE action IN ('leave_request.approved', 'leave_request.rejected')")->fetchColumn();
+            $decisionEvents = (int) $pdo->query("SELECT count(*) FROM leave_request_status_events WHERE status IN ('approved', 'rejected', 'cancelled')")->fetchColumn();
+            $decisionAudits = (int) $pdo->query("SELECT count(*) FROM audit_logs WHERE action IN ('leave_request.approved', 'leave_request.rejected', 'leave_request.cancelled')")->fetchColumn();
             $payItems = (int) $pdo->query('SELECT count(*) FROM leave_pay_calculation_items')->fetchColumn();
             $approvedEvents = (int) $pdo->query("SELECT count(*) FROM leave_request_status_events WHERE status='approved'")->fetchColumn();
             $evidence = ['runtime' => 'Two independent PHP CLI Laravel application processes; not PHP-FPM or a queue worker',
@@ -113,7 +122,13 @@ class LeaveTransitionConcurrencyTest extends TestCase
 
             $statuses = array_column($responses, 'status');
             sort($statuses);
-            $this->assertSame([200, 422], $statuses, 'One approval must win; the second must reject. Persisted balance: '.json_encode($balance));
+            if ($mode === 'cancel') {
+                $this->assertSame($approvedEvents ? [200, 409] : [200, 422], $statuses);
+                $state = $pdo->query('SELECT status FROM leave_requests WHERE id='.(int) $ids['leave_id'])->fetchColumn();
+                $this->assertSame($approvedEvents ? 'approved' : 'cancelled', $state);
+            } else {
+                $this->assertSame([200, 422], $statuses, 'One approval must win; the second must reject. Persisted balance: '.json_encode($balance));
+            }
             $this->assertSame(1, $decisionEvents);
             $this->assertSame(1, $decisionAudits);
             $this->assertSame($approvedEvents === 1 ? '1.00' : '0.00', $balance['used_days']);

@@ -19,12 +19,13 @@
 
       <section>
         <h2>Salary transfer batches</h2>
-        <table>
+        <PagedTable v-slot="{ pageRows }" :rows="batches" label="WPS salary transfer batches">
+          <table>
           <thead>
             <tr><th>Batch</th><th>Establishment</th><th>Provider</th><th>Due</th><th>Total</th><th>Status</th><th>Proof</th><th></th></tr>
           </thead>
           <tbody>
-            <tr v-for="batch in batches" :key="batch.id">
+            <tr v-for="batch in pageRows" :key="batch.id">
               <td>{{ batch.batch_number }}</td>
               <td>{{ batch.mohre_establishment?.establishment_name || '-' }}</td>
               <td>{{ batch.wps_provider?.name || batch.provider }}</td>
@@ -33,18 +34,19 @@
               <td>{{ label(batch.status) }}</td>
               <td>{{ label(batch.proof_status || 'missing') }}</td>
               <td class="table-actions">
-                <button type="button" class="secondary" @click="selectBatch(batch)">Manage</button>
+                <button type="button" class="secondary" :aria-expanded="selectedBatch?.id === batch.id" :disabled="updatingStatus || uploadingProof" @click="selectBatch(batch)">Manage</button>
                 <a v-if="!organizationScope.branchId" class="secondary-link" :href="downloadUrl(batch)" target="_blank">SIF</a>
               </td>
             </tr>
             <tr v-if="batches.length === 0"><td colspan="8">No WPS salary transfer batches generated.</td></tr>
           </tbody>
         </table>
+        </PagedTable>
       </section>
 
-      <section v-if="selectedBatch" class="operations-grid">
+      <section v-if="selectedBatch" :key="selectedBatch.id" class="operations-grid">
         <form class="form-grid" @submit.prevent="updateStatus">
-          <h2>Update {{ selectedBatch.batch_number }}</h2>
+          <h2 ref="managementHeading" tabindex="-1">Manage {{ selectedBatch.batch_number }}</h2>
           <label>
             Next status
             <select v-model="statusForm.status" required>
@@ -111,10 +113,11 @@
 
       <section>
         <h2>Compliance timeline</h2>
-        <table>
+        <PagedTable v-slot="{ pageRows }" :rows="summary?.periods || []" label="WPS deadlines">
+          <table>
           <thead><tr><th>Period</th><th>Due date</th><th>WPS status</th><th>Compliance</th><th>Days after due</th></tr></thead>
           <tbody>
-            <tr v-for="period in summary?.periods || []" :key="period.payroll_period_id">
+            <tr v-for="period in pageRows" :key="period.payroll_period_id">
               <td>{{ period.period_start }} to {{ period.period_end }}</td>
               <td>{{ period.due_date || '-' }}</td>
               <td>{{ label(period.wps_status || 'not_started') }}</td>
@@ -123,6 +126,7 @@
             </tr>
           </tbody>
         </table>
+        </PagedTable>
       </section>
     </template>
   </section>
@@ -173,6 +177,7 @@ const organizationScope = useOrganizationScopeStore()
 const batches = ref<Batch[]>([])
 const summary = ref<Summary | null>(null)
 const selectedBatch = ref<Batch | null>(null)
+const managementHeading = ref<HTMLElement | null>(null)
 const loading = ref(true)
 const loadError = ref('')
 const statusError = ref('')
@@ -204,14 +209,20 @@ async function load() {
     loading.value = false
   }
 }
-function selectBatch(batch: Batch) {
-  selectedBatch.value = batch
-  Object.assign(statusForm, {
-    status: availableStatuses(batch.status)[0] || '',
-    provider_reference: batch.provider_reference || '',
-    bank_reference: batch.bank_reference || '',
-    rejection_reason: '', failure_reason: '', manual_override_reason: '',
-  })
+async function selectBatch(batch: Batch) {
+  if (selectedBatch.value?.id !== batch.id) {
+    closeBatch()
+    selectedBatch.value = batch
+    Object.assign(statusForm, {
+      status: availableStatuses(batch.status)[0] || '',
+      provider_reference: batch.provider_reference || '',
+      bank_reference: batch.bank_reference || '',
+      rejection_reason: '', failure_reason: '', manual_override_reason: '',
+    })
+    await nextTick()
+  }
+  managementHeading.value?.scrollIntoView({ block: 'center' })
+  managementHeading.value?.focus({ preventScroll: true })
 }
 
 function closeBatch() {

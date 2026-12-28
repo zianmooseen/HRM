@@ -24,11 +24,12 @@
       </div>
     </form>
     <p v-if="loading" role="status">Loading clients…</p>
-    <table v-if="clients.length">
+    <PagedTable v-if="clients.length" v-slot="{ pageRows }" :rows="clients" label="Clients">
+      <table>
       <caption>Client setup</caption>
       <thead><tr><th>Client</th><th>Client reference</th><th>Setup status</th><th>Action</th></tr></thead>
       <tbody>
-        <tr v-for="client in clients" :key="client.id">
+        <tr v-for="client in pageRows" :key="client.id">
           <td>{{ client.company_name }}</td>
           <td>{{ client.client_code }}</td>
           <td>{{ client.maintenance ? 'Paused for maintenance' : label(client.provisioning_status) }}<p v-if="client.latest_run?.error_message" class="error">{{ client.latest_run.error_message }}</p></td>
@@ -36,8 +37,10 @@
         </tr>
       </tbody>
     </table>
+    </PagedTable>
     <p v-if="!loading && !companies.length">No companies yet. Add your first client to get started.</p>
-    <table v-else-if="companies.length">
+    <PagedTable v-else-if="companies.length" v-slot="{ pageRows }" :rows="filteredCompanies" label="Companies">
+      <table>
       <caption>Companies</caption>
       <thead>
         <tr><th>Name</th><th>UAE location</th><th>Status</th><th>Billing</th></tr>
@@ -48,8 +51,9 @@
           <th><TableColumnFilter v-model="columnFilters.billing" label="Filter company billing" /></th>
         </tr>
       </thead>
-      <tbody><tr v-for="company in filteredCompanies" :key="company.id"><td>{{ company.name }}</td><td>{{ company.emirate || '-' }}</td><td>{{ company.status }}</td><td>{{ billingStatus(company.id) }}</td></tr></tbody>
+      <tbody><tr v-for="company in pageRows" :key="company.id"><td>{{ company.name }}</td><td>{{ company.emirate || '-' }}</td><td>{{ company.status }}</td><td>{{ billingStatus(company.id) }}</td></tr></tbody>
     </table>
+    </PagedTable>
   </section>
 </template>
 

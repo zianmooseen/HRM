@@ -146,42 +146,44 @@
 
     <p v-if="loading">Loading attendance...</p>
     <p v-else-if="loadError" class="error">{{ loadError }}</p>
-    <table v-else>
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>Employee</th>
-          <th>Status</th>
-          <th>Time</th>
-          <th>Source</th>
-          <th></th>
-        </tr>
-        <tr class="column-filter-row">
-          <th><TableColumnFilter v-model="recordColumnFilters.date" label="Filter attendance date" type="date" /></th>
-          <th><TableColumnFilter v-model="recordColumnFilters.employee" label="Filter attendance employee" /></th>
-          <th><TableColumnFilter v-model="recordColumnFilters.status" label="Filter attendance status" /></th>
-          <th><TableColumnFilter v-model="recordColumnFilters.time" label="Filter attendance time" /></th>
-          <th><TableColumnFilter v-model="recordColumnFilters.source" label="Filter attendance source" /></th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="record in filteredRecords" :key="record.id">
-          <td>{{ record.date }}</td>
-          <td>{{ record.employee?.display_name || '-' }}</td>
-          <td>{{ label(record.status) }}</td>
-          <td>{{ timeRange(record) }}</td>
-          <td>{{ label(record.source) }}</td>
-          <td class="table-actions">
-            <button type="button" class="secondary" @click="edit(record)">Edit</button>
-            <button type="button" class="danger" @click="remove(record)">Delete</button>
-          </td>
-        </tr>
-        <tr v-if="filteredRecords.length === 0">
-          <td colspan="6">No attendance records found.</td>
-        </tr>
-      </tbody>
-    </table>
+    <PagedTable v-else v-slot="{ pageRows }" :rows="filteredRecords" label="Attendance records">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Employee</th>
+            <th>Status</th>
+            <th>Time</th>
+            <th>Source</th>
+            <th></th>
+          </tr>
+          <tr class="column-filter-row">
+            <th><TableColumnFilter v-model="recordColumnFilters.date" label="Filter attendance date" type="date" /></th>
+            <th><TableColumnFilter v-model="recordColumnFilters.employee" label="Filter attendance employee" /></th>
+            <th><TableColumnFilter v-model="recordColumnFilters.status" label="Filter attendance status" /></th>
+            <th><TableColumnFilter v-model="recordColumnFilters.time" label="Filter attendance time" /></th>
+            <th><TableColumnFilter v-model="recordColumnFilters.source" label="Filter attendance source" /></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="record in pageRows" :key="record.id">
+            <td>{{ record.date }}</td>
+            <td>{{ record.employee?.display_name || '-' }}</td>
+            <td>{{ label(record.status) }}</td>
+            <td>{{ timeRange(record) }}</td>
+            <td>{{ label(record.source) }}</td>
+            <td class="table-actions">
+              <button type="button" class="secondary" @click="edit(record)">Edit</button>
+              <button type="button" class="danger" @click="remove(record)">Delete</button>
+            </td>
+          </tr>
+          <tr v-if="filteredRecords.length === 0">
+            <td colspan="6">No attendance records found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </PagedTable>
 
     <section class="panel">
       <header>
@@ -193,42 +195,46 @@
       </header>
       <p v-if="loadingCorrections">Loading correction requests...</p>
       <p v-else-if="correctionLoadError" class="error">{{ correctionLoadError }}</p>
-      <table v-else>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Employee</th>
-            <th>Type</th>
-            <th>Requested</th>
-            <th>Status</th>
-            <th></th>
-          </tr>
-          <tr class="column-filter-row">
-            <th><TableColumnFilter v-model="correctionColumnFilters.date" label="Filter correction date" type="date" /></th>
-            <th><TableColumnFilter v-model="correctionColumnFilters.employee" label="Filter correction employee" /></th>
-            <th><TableColumnFilter v-model="correctionColumnFilters.type" label="Filter correction type" /></th>
-            <th><TableColumnFilter v-model="correctionColumnFilters.requested" label="Filter requested correction" /></th>
-            <th><TableColumnFilter v-model="correctionColumnFilters.status" label="Filter correction status" /></th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="correction in filteredCorrections" :key="correction.id">
-            <td>{{ correction.date }}</td>
-            <td>{{ correction.employee?.display_name || '-' }}</td>
-            <td>{{ label(correction.correction_type) }}</td>
-            <td>{{ correctionSummary(correction) }}</td>
-            <td>{{ label(correction.status) }}</td>
-            <td class="table-actions">
-              <button v-if="correction.status === 'pending'" type="button" class="secondary" @click="approveCorrection(correction)">Approve</button>
-              <button v-if="correction.status === 'pending'" type="button" class="danger" @click="rejectCorrection(correction)">Reject</button>
-            </td>
-          </tr>
-          <tr v-if="filteredCorrections.length === 0">
-            <td colspan="6">No correction requests found.</td>
-          </tr>
-        </tbody>
-      </table>
+      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredCorrections" label="Correction approval queue">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Employee</th>
+              <th>Type</th>
+              <th>Requested</th>
+              <th>Status</th>
+              <th scope="col">Actions</th>
+            </tr>
+            <tr class="column-filter-row">
+              <th><TableColumnFilter v-model="correctionColumnFilters.date" label="Filter correction date" type="date" /></th>
+              <th><TableColumnFilter v-model="correctionColumnFilters.employee" label="Filter correction employee" /></th>
+              <th><TableColumnFilter v-model="correctionColumnFilters.type" label="Filter correction type" /></th>
+              <th><TableColumnFilter v-model="correctionColumnFilters.requested" label="Filter requested correction" /></th>
+              <th><TableColumnFilter v-model="correctionColumnFilters.status" label="Filter correction status" /></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="correction in pageRows" :key="correction.id">
+              <td>{{ correction.date }}</td>
+              <td>{{ correction.employee?.display_name || '-' }}</td>
+              <td>{{ label(correction.correction_type) }}</td>
+              <td>{{ correctionSummary(correction) }}</td>
+              <td>{{ label(correction.status) }}</td>
+              <td class="correction-actions">
+                <div v-if="correction.status === 'pending'" class="table-actions">
+                  <button type="button" class="secondary" @click="approveCorrection(correction)">Approve</button>
+                  <button type="button" class="danger" @click="rejectCorrection(correction)">Reject</button>
+                </div>
+              </td>
+            </tr>
+            <tr v-if="filteredCorrections.length === 0">
+              <td colspan="6">No correction requests found.</td>
+            </tr>
+          </tbody>
+        </table>
+      </PagedTable>
     </section>
   </section>
 </template>
@@ -546,6 +552,9 @@ function correctionSummary(correction: AttendanceCorrectionRequest) {
   background: #ffffff;
   padding: 16px;
 }
+
+.correction-actions { vertical-align: middle; }
+.correction-actions .table-actions { display: grid; grid-template-columns: repeat(2, minmax(max-content, 1fr)); }
 
 .panel h2 {
   margin: 0;

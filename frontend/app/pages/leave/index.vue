@@ -7,11 +7,11 @@
       </div>
     </header>
 
-    <ActionFormPanel v-if="auth.hasPermission('leave.create')" v-model:open="forms.leave" action-label="New leave request" :busy="saving" @create="resetForm" @cancel="resetForm">
+    <ActionFormPanel v-if="auth.hasPermission('leave.create') || editingId" v-model:open="forms.leave" action-label="New leave request" :title="editingId ? 'Edit upcoming leave' : undefined" :busy="saving" @create="resetForm" @cancel="resetForm">
       <form class="form-grid" @submit.prevent="submit">
         <label>
           Employee
-          <select v-model.number="form.employee_id" required>
+          <select v-model.number="form.employee_id" :disabled="Boolean(editingId)" required>
             <option disabled :value="0">Select employee</option>
             <option v-for="employee in employees" :key="employee.id" :value="employee.id">
               {{ employee.display_name }} ({{ employee.employee_code }})
@@ -29,7 +29,7 @@
         </label>
         <label>
           Start date
-          <input v-model="form.start_date" type="date" required>
+          <input ref="leaveStartInput" v-model="form.start_date" type="date" required>
         </label>
         <label>
           End date
@@ -62,14 +62,15 @@
           <textarea v-model="form.reason" rows="3" />
         </label>
         <p v-if="error" class="error">{{ error }}</p>
-        <button type="submit" :disabled="saving">{{ saving ? 'Submitting...' : 'Submit leave request' }}</button>
+        <button type="submit" :disabled="saving">{{ saving ? 'Saving...' : editingId ? 'Save changes' : 'Submit leave request' }}</button>
       </form>
     </ActionFormPanel>
 
     <section>
       <h2>Pending approvals</h2>
       <p v-if="pendingRequests.length === 0" class="muted">No leave requests are waiting for approval.</p>
-      <table v-else>
+      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredPendingRequests" label="Pending leave requests">
+        <table>
         <thead>
           <tr>
             <th>Employee</th>
@@ -89,7 +90,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="request in filteredPendingRequests" :key="`pending-${request.id}`">
+          <tr v-for="request in pageRows" :key="`pending-${request.id}`">
             <td>{{ request.employee?.display_name || '-' }}</td>
             <td>{{ request.leave_type?.name || '-' }}</td>
             <td>{{ request.start_date }} to {{ request.end_date }}</td>
@@ -117,6 +118,7 @@
           </tr>
         </tbody>
       </table>
+      </PagedTable>
     </section>
 
     <section>
@@ -136,6 +138,7 @@
           <select v-model="filters.status" @change="loadRequests">
             <option value="">All statuses</option>
             <option value="pending">Pending</option>
+            <option value="cancelled">Cancelled</option>
             <option value="approved">Approved</option>
             <option value="rejected">Rejected</option>
           </select>
@@ -145,7 +148,8 @@
       <p v-if="actionError" class="error">{{ actionError }}</p>
       <p v-if="loading">Loading leave requests...</p>
       <p v-else-if="loadError" class="error">{{ loadError }}</p>
-      <table v-else>
+      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredRequests" label="Leave requests">
+        <table>
         <thead>
           <tr>
             <th>Employee</th>
@@ -167,7 +171,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="request in filteredRequests" :key="request.id">
+          <tr v-for="request in pageRows" :key="request.id">
             <td>{{ request.employee?.display_name || '-' }}</td>
             <td>{{ request.leave_type?.name || '-' }}</td>
             <td>{{ request.start_date }} to {{ request.end_date }}</td>
@@ -175,6 +179,13 @@
             <td>{{ label(request.status) }}</td>
             <td>{{ latestNote(request) }}</td>
             <td class="table-actions">
+              <button
+                v-if="request.status === 'approved' && request.start_date > today() && canAmendApproved"
+                type="button"
+                class="secondary"
+                :disabled="saving"
+                @click="editApproved(request)"
+              >Edit upcoming leave</button>
               <button
                 v-if="request.leave_type?.code === 'sick_leave'"
                 type="button"
@@ -206,6 +217,7 @@
           </tr>
         </tbody>
       </table>
+      </PagedTable>
     </section>
 
     <section v-if="sickPayPreview" class="pay-preview">
@@ -218,7 +230,8 @@
         </div>
       </header>
 
-      <table>
+      <PagedTable v-slot="{ pageRows }" :rows="filteredPayItems" label="Leave pay items">
+        <table>
         <thead>
           <tr>
             <th>Tier</th>
@@ -238,7 +251,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="item in filteredPayItems" :key="`${sickPayPreview.requestId}-${item.pay_tier}`">
+          <tr v-for="item in pageRows" :key="`${sickPayPreview.requestId}-${item.pay_tier}`">
             <td>{{ label(item.pay_tier) }}</td>
             <td>{{ item.days }}</td>
             <td>{{ item.pay_percentage }}</td>
@@ -248,12 +261,14 @@
           </tr>
         </tbody>
       </table>
+      </PagedTable>
     </section>
 
     <section>
       <h2>Balances</h2>
       <p v-if="balances.length === 0" class="muted">Balances appear after leave requests are submitted.</p>
-      <table v-else>
+      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredBalances" label="Leave balances">
+        <table>
         <thead>
           <tr>
             <th>Employee</th>
@@ -273,7 +288,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="balance in filteredBalances" :key="balance.id">
+          <tr v-for="balance in pageRows" :key="balance.id">
             <td>{{ balance.employee?.display_name || '-' }}</td>
             <td>{{ balance.leave_type?.name || '-' }}</td>
             <td>{{ balance.leave_year }}</td>
@@ -283,6 +298,7 @@
           </tr>
         </tbody>
       </table>
+      </PagedTable>
     </section>
   </section>
 </template>
@@ -393,6 +409,11 @@ interface LeaveBalance {
 }
 
 const auth = useAuthStore()
+const { today } = useCompanyDate()
+const editingId = ref<number | null>(null)
+const leaveStartInput = ref<HTMLInputElement | null>(null)
+const canAmendApproved = computed(() => auth.hasPermission('leave.approve') &&
+  (auth.hasRole('company_admin') || auth.hasRole('super_admin')))
 const api = useApiClient()
 const forms = reactive<Record<string, boolean>>({})
 const employees = ref<EmployeeOption[]>([])
@@ -561,13 +582,19 @@ async function submit() {
   error.value = ''
 
   try {
-    await api.post('/leave-requests', {
-      ...form,
+    const { employee_id, ...fields } = form
+    const payload = {
+      ...fields,
       medical_certificate_document_id: form.medical_certificate_document_id
         ? Number(form.medical_certificate_document_id)
         : null,
       reason: form.reason || null,
-    })
+    }
+    if (editingId.value) {
+      await api.put(`/leave-requests/${editingId.value}`, payload)
+    } else {
+      await api.post('/leave-requests', { ...payload, employee_id })
+    }
     resetForm()
     await Promise.all([loadRequests(), loadBalances()])
     forms.leave = false
@@ -576,6 +603,23 @@ async function submit() {
   } finally {
     saving.value = false
   }
+}
+
+async function editApproved(request: LeaveRequestRow) {
+  editingId.value = request.id
+  error.value = ''
+  Object.assign(form, {
+    employee_id: request.employee_id,
+    leave_type_id: request.leave_type_id,
+    start_date: request.start_date,
+    end_date: request.end_date,
+    reason: request.reason || '',
+  })
+  forms.leave = true
+  await nextTick()
+  form.medical_certificate_document_id = request.medical_certificate_document_id ? String(request.medical_certificate_document_id) : ''
+  leaveStartInput.value?.scrollIntoView({ block: 'center' })
+  leaveStartInput.value?.focus({ preventScroll: true })
 }
 
 async function approve(request: LeaveRequestRow) {
@@ -621,6 +665,7 @@ async function previewSickPay(request: LeaveRequestRow) {
 }
 
 function resetForm() {
+  editingId.value = null
   forms.leave = false
   error.value = ''
   form.employee_id = 0

@@ -1,7 +1,9 @@
-import { test, expect, api } from '../support/fixtures.js';
+import { test, expect, api, budget } from '../support/fixtures.js';
 import { randomUUID } from 'node:crypto';
 
 test('HRM-019 conflicting correction decisions change attendance at most once', async ({ context }) => {
+  // Leave headroom for preceding browser traffic before starting the concurrent decisions.
+  await budget('A.admin', 8);
   const created = await api(context, 'A.admin', '/employees', 'POST', { employee_code: 'COR-RACE-' + randomUUID().slice(0, 8),
     first_name: 'Correction', last_name: 'Race', status: 'active', hire_date: '2024-01-01' });
   expect(created.status()).toBe(201);

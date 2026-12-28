@@ -47,7 +47,9 @@ if (in_array($argv[1] ?? '', ['session-fingerprint', 'expire-session'], true)) {
         if (! is_file($file)) {
             throw new RuntimeException('Fixture session file unavailable.');
         }
-        touch($file, time() - ((int) config('session.lifetime') * 60) - 60);
+        if (! touch($file, time() - ((int) config('session.lifetime') * 60) - 60)) {
+            throw new RuntimeException('Could not expire the isolated session file.');
+        }
         echo 'Expired the owned synthetic session.';
     } else {
         echo hash('sha256', $sessionId);

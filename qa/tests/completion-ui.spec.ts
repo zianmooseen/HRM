@@ -1,4 +1,4 @@
-import {test,expect,api,note,trackEmployee} from '../support/fixtures.js';
+import {test,expect,api,note,trackEmployee,budget} from '../support/fixtures.js';
 import {randomUUID} from 'node:crypto';
 
 async function ready(page:any,url:string) {
@@ -99,7 +99,7 @@ test('UI-013 @completion refresh and back never repeat employee creation',async(
  }finally{if(id)trackEmployee(context, 'A', id, code);}
 });
 
-test('Interface language switches the account menu, navigation and forms, and persists after reload', async ({ page }) => {
+test('Interface language switches the account menu, navigation and forms, and persists after reload', async ({ page, accountKey }) => {
  await ready(page, '/employees/create');
  const html = page.locator('html');
  const account = page.locator('summary[aria-label="Account menu"]');
@@ -115,9 +115,12 @@ test('Interface language switches the account menu, navigation and forms, and pe
  await expect(page.locator('.account-dropdown')).toBeHidden();
  await expect(arabicAccount).toBeFocused();
  expect(await arabicAccount.evaluate(element => element.getBoundingClientRect().x > innerWidth / 2)).toBeTruthy();
+ // Reserve room for the payroll page's parallel API calls and the separate SSR reload.
+ await budget(accountKey, 8);
  await page.getByLabel('البحث في التنقل', { exact: true }).fill('الرواتب');
  await page.locator('nav a[href="/payroll"]').click();
  await expect(page.getByRole('heading', { name: 'الرواتب', exact: true })).toBeVisible();
+ await budget(accountKey, 8);
  await page.reload();
  await expect(html).toHaveAttribute('dir', 'rtl');
  await expect(page.getByRole('heading', { name: 'الرواتب', exact: true })).toBeVisible();

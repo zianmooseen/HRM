@@ -12,10 +12,16 @@ guest('SEC-008 @critical @security sign-in renews the decrypted session identity
  await login(page,'A.admin');const after=fixture('session-fingerprint',await sessionCookie(context));expect(after).not.toBe(before);
 });
 guest('AUTH-006 @critical @security expired file session denies API and protected UI',async({page,context},info)=>{
- await note(info,['Sign in normally as A.admin','Age only this isolated session file beyond configured lifetime','GET /api/me must return 401','Open protected employee page; expect login']);
- await login(page,'A.admin');fixture('expire-session',await sessionCookie(context));
+ await note(info,['Sign in normally as A.admin','Drain dashboard requests and close the page before aging its isolated session file','GET /api/me must return 401','Open protected employee page in the same context; expect login']);
+ await login(page,'A.admin');
+ // Wait for in-flight requests to finish saving the session before aging the file.
+ await page.waitForLoadState('networkidle');
+ await page.close();
+ fixture('expire-session',await sessionCookie(context));
  expect((await api(context,'anonymous','/me')).status()).toBe(401);
- await page.goto('/employees',{waitUntil:'domcontentloaded'});await expect(page).toHaveURL(/\/login/);
+ const protectedPage=await context.newPage();
+ await protectedPage.goto('/employees',{waitUntil:'domcontentloaded'});
+ await expect(protectedPage).toHaveURL(/\/login/);
 });
 guest('AUTH-005 @security inactive synthetic account cannot sign in',async({context},info)=>{
  await note(info,['Use seeded inactive account','POST valid identifier/password with CSRF','Expect generic 422 and /me 401']);
@@ -23,7 +29,18 @@ guest('AUTH-005 @security inactive synthetic account cannot sign in',async({cont
  const r=await api(context,'anonymous','/login','POST',manifest.disabled_accounts.A);expect(r.status()).toBe(422);
  expect((await api(context,'anonymous','/me')).status()).toBe(401);
 });
-for(const route of manifest.routes.filter((r:any)=>r.uri.startsWith('api/')&&r.uri!=='api/login').flatMap((r:any)=>r.methods.filter((m:string)=>m!=='HEAD').map((method:string)=>({...r,methods:[method]})))) {
+guest('SEC-001 @security disabled public employee invitation acceptance returns 404',async({context},info)=>{
+ await note(info,['Create an anonymous CSRF session','POST to public invitation acceptance with invitations disabled','Expect 404, no business payload, and no authenticated session']);
+ await context.request.get('/sanctum/csrf-cookie');
+ const response=await api(context,'anonymous','/employee-invitations/accept','POST',{});
+ expect(response.status()).toBe(404);
+ const body=await response.json();
+ expect(body.success).toBe(false);
+ expect(body.data).toBeUndefined();
+ expect((await api(context,'anonymous','/me')).status()).toBe(401);
+});
+const publicApiRoutes = new Set(['api/login', 'api/employee-invitations/accept']);
+for(const route of manifest.routes.filter((r:any)=>r.uri.startsWith('api/')&&!publicApiRoutes.has(r.uri)).flatMap((r:any)=>r.methods.filter((m:string)=>m!=='HEAD').map((method:string)=>({...r,methods:[method]})))) {
  const method=route.methods[0];const url='/'+route.uri.replace(/^api\//,'').replace(/\{[^}]+\}/g,'999999');
  guest(`SEC-001 @security anonymous ${method} ${url}`,async({context},info)=>{
   await note(info,['Create anonymous CSRF session',`${method} /api${url} with no authenticated user`,'Expect 401 and no protected business payload']);

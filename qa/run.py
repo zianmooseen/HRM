@@ -13,7 +13,7 @@ class Runtime(TenancyRuntime):
     def __init__(self, run_id):
         temporary_root = pathlib.Path(os.environ.get('HRM_QA_TMPDIR', tempfile.gettempdir())).resolve()
         super().__init__(run_id, temporary_root / ('hrm-playwright-' + run_id), int(os.environ.get('HRM_QA_HTTP_PORT', QA_PROFILE['browser_port'])))
-        self.env.update(QA_BROWSER_RUN='1', APP_DEBUG='false')
+        self.env.update(QA_BROWSER_RUN='1', APP_DEBUG='false', EMPLOYEE_INVITATIONS_ENABLED='false')
         (self.state/'runtime.json').write_text(json.dumps({'base_url': self.url}))
     def php(self, mode):
         return subprocess.run(['php', str(ROOT/'qa/fixture.php'), mode], cwd=ROOT/'backend', env=self.env,

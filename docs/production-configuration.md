@@ -8,6 +8,7 @@ Validate configuration before every deployment with:
 php artisan config:deployment-preflight --expected-environment=production
 php artisan cache:preflight
 php artisan schema:preflight
+php artisan storage:preflight
 ```
 
 ### Core Laravel Settings (`shared/backend.env`)
@@ -22,7 +23,8 @@ php artisan schema:preflight
 - `SESSION_SECURE_COOKIE=true`
 - `CACHE_DRIVER=file` and `SESSION_DRIVER=file` share the installed storage on one Droplet. For multiple application instances, choose separate environment-specific Redis cache and session stores and rehearse shared locking and session revocation before rollout. The release activation script uses shared file maintenance on a single host.
 - `FILESYSTEM_DISK=s3` uses a private bucket with public access blocked and least-privilege object credentials.
-- `AWS_BUCKET`, `AWS_DEFAULT_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (or provider-supported workload credentials). For private DigitalOcean Spaces, configure `AWS_ENDPOINT` and `AWS_USE_PATH_STYLE_ENDPOINT` for the provider. The Composer lock includes Laravel's required S3 adapter. [Laravel filesystem configuration](https://laravel.com/docs/13.x/filesystem#s3-driver-configuration).
+- `AWS_BUCKET`, `AWS_DEFAULT_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (or provider-supported workload credentials). For private DigitalOcean Spaces, configure `AWS_ENDPOINT` and `AWS_USE_PATH_STYLE_ENDPOINT` for the provider. For Backblaze B2, follow the [B2 staging setup](backblaze-b2-setup.md): use the bucket S3 endpoint, its region, and a bucket-scoped key with Read and Write access. The Composer lock includes Laravel's required S3 adapter. [Laravel filesystem configuration](https://laravel.com/docs/13.x/filesystem#s3-driver-configuration).
+- Verify private storage with `php artisan storage:preflight --probe`. It checks configuration, private upload, data integrity, anonymous denial and deletion. Use `php artisan storage:preflight` for a read-only configuration check.
 - Use separate runtime and provisioning database roles. Configure the client template and provisioning connections as described in [client database operations](client-databases.md).
 
 ### Trusted Proxies (`TRUSTED_PROXIES`)

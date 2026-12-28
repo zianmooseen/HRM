@@ -309,6 +309,7 @@ const tourDefinitions: TourDefinition[] = [
 
 export function useFeatureTour() {
   const route = useRoute()
+  const { t } = useInterfaceLanguage()
   const activeDefinition = computed(() => tourDefinitions.find((tour) => tour.match.test(route.path)) ?? null)
   const totalFeatureTours = tourDefinitions.length
 
@@ -334,28 +335,35 @@ export function useFeatureTour() {
     await nextTick()
 
     const { driver } = await import('driver.js')
-    const featureName = activeDefinition.value?.label ?? 'This Page'
+    const featureName = t(activeDefinition.value?.label ?? 'This Page')
 
     driver({
-      steps: availableSteps.value,
+      steps: availableSteps.value.map(step => ({
+        ...step,
+        popover: step.popover && {
+          ...step.popover,
+          title: t(step.popover.title),
+          description: t(step.popover.description),
+        },
+      })),
       animate: true,
       allowClose: true,
       overlayOpacity: 0.58,
       stagePadding: 8,
       stageRadius: 8,
       showProgress: true,
-      nextBtnText: 'Next',
-      prevBtnText: 'Back',
-      doneBtnText: 'Done',
+      nextBtnText: t('Next'),
+      prevBtnText: t('Back'),
+      doneBtnText: t('Done'),
       popoverClass: 'hrm-driver-popover',
-      progressText: `${featureName} {{current}} of {{total}}`,
+      progressText: t('{0} {{current}} of {{total}}', [featureName]),
     }).drive()
   }
 
   return {
     startTour,
     totalFeatureTours,
-    currentFeatureLabel: computed(() => activeDefinition.value?.label ?? 'No guide available'),
+    currentFeatureLabel: computed(() => t(activeDefinition.value?.label ?? 'No guide available')),
     hasTour: computed(() => Boolean(activeDefinition.value)),
   }
 }

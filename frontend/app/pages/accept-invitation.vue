@@ -1,28 +1,29 @@
 <template>
   <main class="invitation-page">
     <section class="invitation-panel">
-      <h1>Create your HRM login</h1>
+      <h1>{{ $t("Create your HRM login") }}</h1>
+      <InterfaceLanguageSelect />
       <template v-if="complete">
-        <p role="status">Your account is ready.</p>
-        <NuxtLink to="/login">Sign in</NuxtLink>
+        <p role="status">{{ $t("Your account is ready.") }}</p>
+        <NuxtLink to="/login">{{ $t("Sign in") }}</NuxtLink>
       </template>
       <form v-else-if="token" class="form-grid" @submit.prevent="submit">
         <label>
-          Username
+          {{ $t("Username") }}
           <input v-model.trim="username" autocomplete="username" pattern="[A-Za-z0-9._\-]+" maxlength="255" required>
         </label>
         <label>
-          Password
+          {{ $t("Password") }}
           <input v-model="password" type="password" autocomplete="new-password" minlength="12" required>
         </label>
         <label>
-          Confirm password
+          {{ $t("Confirm password") }}
           <input v-model="confirmation" type="password" autocomplete="new-password" required>
         </label>
-        <p v-if="error" class="error" role="alert">{{ error }}</p>
-        <button type="submit" :disabled="saving">{{ saving ? 'Creating account...' : 'Create account' }}</button>
+        <p v-if="error" class="error" role="alert">{{ $t(error) }}</p>
+        <button type="submit" :disabled="saving">{{ saving ? $t("Creating account...") : $t("Create account") }}</button>
       </form>
-      <p v-else-if="ready">Open the invitation link from your email or ask your HR administrator for a new one.</p>
+      <p v-else-if="ready">{{ $t("Open the invitation link from your email or ask your HR administrator for a new one.") }}</p>
     </section>
   </main>
 </template>

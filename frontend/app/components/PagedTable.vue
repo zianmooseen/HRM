@@ -3,10 +3,10 @@
     <div ref="viewport" class="paged-table-viewport" role="region" :aria-label="label" tabindex="0">
       <slot :page-rows="pageRows" />
     </div>
-    <nav v-if="lastPage > 1" class="paged-table-controls" :aria-label="`${label} pagination`">
-      <button type="button" class="secondary" :disabled="page === 1" @click="page--">Previous</button>
-      <span aria-live="polite">Page {{ page }} of {{ lastPage }} · {{ rows.length }} rows</span>
-      <button type="button" class="secondary" :disabled="page === lastPage" @click="page++">Next</button>
+    <nav v-if="lastPage > 1" class="paged-table-controls" :aria-label="$t(&quot;{0} pagination&quot;, [label])">
+      <button type="button" class="secondary" :disabled="page === 1" @click="page--">{{ $t("Previous") }}</button>
+      <span aria-live="polite">{{ $t("Page") }} {{ page }} {{ $t("of") }} {{ lastPage }} · {{ rows.length }} {{ $t("rows") }}</span>
+      <button type="button" class="secondary" :disabled="page === lastPage" @click="page++">{{ $t("Next") }}</button>
     </nav>
   </div>
 </template>

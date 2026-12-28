@@ -125,7 +125,7 @@ th,
 td {
   border-bottom: 1px solid var(--color-border);
   padding: 12px;
-  text-align: left;
+  text-align: start;
 }
 
 th {
@@ -276,3 +276,7 @@ input, select, textarea { accent-color: var(--color-accent); }
   .app-shell .page > .form-grid { padding: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+
+html[lang="ar"] { --font-ui: "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif; }
+html[dir="rtl"] .page h1 { letter-spacing: normal; }
+input:is([type="email"], [type="url"], [type="tel"]) { direction: ltr; text-align: start; }

@@ -1,62 +1,62 @@
 <template>
   <section class="page">
     <header>
-      <h1>{{ identification ? 'Identification Documents' : 'Employee Documents' }}</h1>
+      <h1>{{ identification ? $t("Identification Documents") : $t("Employee Documents") }}</h1>
     </header>
 
-    <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <ActionFormPanel v-if="employee && auth.hasPermission('documents.upload')" v-model:open="forms.document" action-label="Upload document" :busy="uploading" @create="resetUpload" @cancel="resetUpload">
+    <p v-if="error" class="error" role="alert">{{ $t(error) }}</p>
+    <ActionFormPanel v-if="employee && auth.hasPermission('documents.upload')" v-model:open="forms.document" :action-label="$t('Upload document')" :busy="uploading" @create="resetUpload" @cancel="resetUpload">
       <form class="form-grid" @submit.prevent="uploadDocument">
         <label>
-          Document type
+          {{ $t("Document type") }}
           <select v-model="form.document_type" required>
-            <option value="passport">Passport</option>
-            <option value="visa">Visa</option>
-            <option value="labor_card">Labor card</option>
-            <option value="emirates_id">Emirates ID</option>
-            <option v-if="!identification" value="medical_certificate">Medical certificate</option>
-            <option v-if="!identification" value="contract">Contract</option>
-            <option v-if="!identification" value="other">Other</option>
+            <option value="passport">{{ $t("Passport") }}</option>
+            <option value="visa">{{ $t("Visa") }}</option>
+            <option value="labor_card">{{ $t("Labor card") }}</option>
+            <option value="emirates_id">{{ $t("Emirates ID") }}</option>
+            <option v-if="!identification" value="medical_certificate">{{ $t("Medical certificate") }}</option>
+            <option v-if="!identification" value="contract">{{ $t("Contract") }}</option>
+            <option v-if="!identification" value="other">{{ $t("Other") }}</option>
           </select>
         </label>
         <label>
-          Title
-          <input v-model="form.title" placeholder="Optional">
+          {{ $t("Title") }}
+          <input v-model="form.title" :placeholder="$t('Optional')">
         </label>
         <label class="full">
-          File
+          {{ $t("File") }}
           <input ref="fileInput" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" required @change="selectFile">
         </label>
-        <button type="submit" :disabled="uploading">{{ uploading ? 'Uploading...' : 'Upload document' }}</button>
+        <button type="submit" :disabled="uploading">{{ uploading ? $t("Uploading...") : $t("Upload document") }}</button>
       </form>
     </ActionFormPanel>
 
-    <p v-if="loading">Loading documents...</p>
-    <PagedTable v-else v-slot="{ pageRows }" :rows="filteredDocuments" label="Employee documents">
+    <p v-if="loading">{{ $t("Loading documents...") }}</p>
+    <PagedTable v-else v-slot="{ pageRows }" :rows="filteredDocuments" :label="$t('Employee documents')">
       <table>
         <thead>
           <tr>
-            <th>Type</th>
-            <th>Title</th>
-            <th>File</th>
-            <th>Expiry</th>
+            <th>{{ $t("Type") }}</th>
+            <th>{{ $t("Title") }}</th>
+            <th>{{ $t("File") }}</th>
+            <th>{{ $t("Expiry") }}</th>
           </tr>
           <tr class="column-filter-row">
-            <th><TableColumnFilter v-model="columnFilters.type" label="Filter my document type" /></th>
-            <th><TableColumnFilter v-model="columnFilters.title" label="Filter my document title" /></th>
-            <th><TableColumnFilter v-model="columnFilters.file" label="Filter my document file" /></th>
-            <th><TableColumnFilter v-model="columnFilters.expiry" label="Filter my document expiry" /></th>
+            <th><TableColumnFilter v-model="columnFilters.type" :label="$t('Filter my document type')" /></th>
+            <th><TableColumnFilter v-model="columnFilters.title" :label="$t('Filter my document title')" /></th>
+            <th><TableColumnFilter v-model="columnFilters.file" :label="$t('Filter my document file')" /></th>
+            <th><TableColumnFilter v-model="columnFilters.expiry" :label="$t('Filter my document expiry')" /></th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="document in pageRows" :key="document.id">
-            <td>{{ label(document.document_type) }}</td>
+            <td>{{ $t(label(document.document_type)) }}</td>
             <td>{{ document.title }}</td>
             <td><a :href="downloadHref(document)" target="_blank">{{ document.original_file_name }}</a></td>
             <td>{{ document.expiry_date || '-' }}</td>
           </tr>
           <tr v-if="filteredDocuments.length === 0">
-            <td colspan="4">No documents uploaded yet.</td>
+            <td colspan="4">{{ $t("No documents uploaded yet.") }}</td>
           </tr>
         </tbody>
       </table>

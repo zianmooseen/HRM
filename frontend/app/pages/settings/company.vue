@@ -1,111 +1,111 @@
 <template>
   <section class="page">
-    <h1>Company settings</h1>
-    <p v-if="loading">Loading company...</p>
-    <ActionFormPanel v-else v-model:open="forms.company" action-label="Edit company" :busy="saving" @create="resetCompany" @cancel="resetCompany">
+    <h1>{{ $t("Company settings") }}</h1>
+    <p v-if="loading">{{ $t("Loading company...") }}</p>
+    <ActionFormPanel v-else v-model:open="forms.company" :action-label="$t('Edit company')" :busy="saving" @create="resetCompany" @cancel="resetCompany">
       <form class="form-grid" @submit.prevent="submit">
         <label>
-          Name
+          {{ $t("Name") }}
           <input v-model="form.name" required>
         </label>
         <label>
-          Legal name
+          {{ $t("Legal name") }}
           <input v-model="form.legal_name">
         </label>
         <label>
-          Trade license number
+          {{ $t("Trade license number") }}
           <input v-model="form.trade_license_number">
         </label>
         <label>
-          Tax registration number
+          {{ $t("Tax registration number") }}
           <input v-model="form.tax_registration_number">
         </label>
         <label>
-          MoHRE establishment number
+          {{ $t("MoHRE establishment number") }}
           <input v-model="form.mohre_establishment_number">
         </label>
         <label>
-          WPS bank name
+          {{ $t("WPS bank name") }}
           <input v-model="form.wps_bank_name">
         </label>
         <label>
-          WPS provider profile
+          {{ $t("WPS provider profile") }}
           <select v-model="form.wps_provider">
-            <option value="generic">Generic SIF</option>
-            <option value="fab">FAB</option>
-            <option value="emirates_nbd">Emirates NBD</option>
+            <option value="generic">{{ $t("Generic SIF") }}</option>
+            <option value="fab">{{ $t("FAB") }}</option>
+            <option value="emirates_nbd">{{ $t("Emirates NBD") }}</option>
           </select>
         </label>
         <label>
-          WPS agent code
+          {{ $t("WPS agent code") }}
           <input v-model="form.wps_agent_code">
         </label>
         <label>
-          WPS sender ID
+          {{ $t("WPS sender ID") }}
           <input v-model="form.wps_file_sender_id">
         </label>
         <label>
-          Country
+          {{ $t("Country") }}
           <input v-model="form.country" maxlength="2" required>
         </label>
         <label>
-          UAE location
+          {{ $t("UAE location") }}
           <input v-model="form.emirate">
         </label>
         <label>
-          Currency
+          {{ $t("Currency") }}
           <input v-model="form.default_currency" maxlength="3" required>
         </label>
         <label>
-          Timezone
+          {{ $t("Timezone") }}
           <input v-model="form.timezone" required>
         </label>
         <label>
-          Status
+          {{ $t("Status") }}
           <select v-model="form.status">
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-            <option value="suspended">Suspended</option>
+            <option value="active">{{ $t("Active") }}</option>
+            <option value="inactive">{{ $t("Inactive") }}</option>
+            <option value="suspended">{{ $t("Suspended") }}</option>
           </select>
         </label>
         <label v-if="!scope.branchId" class="checkbox-label">
           <input v-model="form.self_service_punch_enabled" type="checkbox">
-          Allow employees to punch in and out
+          {{ $t("Allow employees to punch in and out") }}
         </label>
-        <p v-if="error" class="error">{{ error }}</p>
-        <p v-if="saved">Company saved.</p>
-        <button type="submit" :disabled="saving">{{ saving ? 'Saving...' : 'Save company' }}</button>
+        <p v-if="error" class="error">{{ $t(error) }}</p>
+        <p v-if="saved">{{ $t("Company saved.") }}</p>
+        <button type="submit" :disabled="saving">{{ saving ? $t("Saving...") : $t("Save company") }}</button>
       </form>
     </ActionFormPanel>
-    <p v-if="saved" role="status">Company saved.</p>
+    <p v-if="saved" role="status">{{ $t("Company saved.") }}</p>
     <dl v-if="!loading && !forms.company" class="detail-list">
-      <dt>Name</dt><dd>{{ savedCompany.name || '-' }}</dd>
-      <dt>Legal name</dt><dd>{{ savedCompany.legal_name || '-' }}</dd>
-      <dt>Trade license</dt><dd>{{ savedCompany.trade_license_number || '-' }}</dd>
-      <dt>Tax registration</dt><dd>{{ savedCompany.tax_registration_number || '-' }}</dd>
-      <dt>Country / UAE location</dt><dd>{{ savedCompany.country }} {{ savedCompany.emirate }}</dd>
-      <dt>Currency</dt><dd>{{ savedCompany.default_currency }}</dd>
-      <dt>Timezone</dt><dd>{{ savedCompany.timezone }}</dd>
-      <dt>Status</dt><dd>{{ savedCompany.status }}</dd>
-      <dt>Employee punching</dt><dd>{{ savedCompany.self_service_punch_enabled ? 'Enabled' : 'Disabled' }}</dd>
+      <dt>{{ $t("Name") }}</dt><dd>{{ savedCompany.name || '-' }}</dd>
+      <dt>{{ $t("Legal name") }}</dt><dd>{{ savedCompany.legal_name || '-' }}</dd>
+      <dt>{{ $t("Trade license") }}</dt><dd>{{ savedCompany.trade_license_number || '-' }}</dd>
+      <dt>{{ $t("Tax registration") }}</dt><dd>{{ savedCompany.tax_registration_number || '-' }}</dd>
+      <dt>{{ $t("Country / UAE location") }}</dt><dd>{{ savedCompany.country }} {{ savedCompany.emirate }}</dd>
+      <dt>{{ $t("Currency") }}</dt><dd>{{ savedCompany.default_currency }}</dd>
+      <dt>{{ $t("Timezone") }}</dt><dd>{{ savedCompany.timezone }}</dd>
+      <dt>{{ $t("Status") }}</dt><dd>{{ $t(savedCompany.status) }}</dd>
+      <dt>{{ $t("Employee punching") }}</dt><dd>{{ savedCompany.self_service_punch_enabled ? $t("Enabled") : $t("Disabled") }}</dd>
     </dl>
     <section class="billing-panel">
-      <h2>Billing</h2>
-      <p v-if="billingLoading">Loading billing status...</p>
+      <h2>{{ $t("Billing") }}</h2>
+      <p v-if="billingLoading">{{ $t("Loading billing status...") }}</p>
       <template v-else-if="billing">
         <template v-if="billing.company_subscription">
-          <p><strong>{{ billing.company_subscription.plan?.name || 'Current plan' }}</strong></p>
+          <p><strong>{{ billing.company_subscription.plan?.name || $t("Current plan") }}</strong></p>
           <p class="muted">
-            {{ label(billing.company_subscription.status) }}
+            {{ $t(label(billing.company_subscription.status)) }}
             <span v-if="billing.company_subscription.current_period_ends_on">
-              until {{ billing.company_subscription.current_period_ends_on }}
+              {{ $t("until") }} {{ billing.company_subscription.current_period_ends_on }}
             </span>
           </p>
         </template>
-        <p v-else class="muted">No subscription assigned yet.</p>
+        <p v-else class="muted">{{ $t("No subscription assigned yet.") }}</p>
         <ul v-if="billing.billing_invoices.length" class="invoice-list">
           <li v-for="invoice in billing.billing_invoices" :key="invoice.id">
-            <a :href="api.url(`/billing/invoices/${invoice.id}/download`)" download>Download invoice {{ invoice.invoice_number }}</a>
+            <a :href="api.url(`/billing/invoices/${invoice.id}/download`)" download>{{ $t("Download invoice") }} {{ invoice.invoice_number }}</a>
           </li>
         </ul>
       </template>

@@ -2,111 +2,111 @@
   <section class="page">
     <header>
       <div>
-        <h1>Emiratisation</h1>
-        <p class="muted">Monitor UAE citizen workforce targets using company category and active employee records.</p>
+        <h1>{{ $t("Emiratisation") }}</h1>
+        <p class="muted">{{ $t("Monitor UAE citizen workforce targets using company category and active employee records.") }}</p>
       </div>
     </header>
 
-    <ActionFormPanel v-if="company && settings" v-model:open="forms.emiratisation" action-label="Edit Emiratisation settings" :busy="savingSettings" :disabled="!auth.hasPermission('settings.update')" @create="resetSettings" @cancel="resetSettings">
+    <ActionFormPanel v-if="company && settings" v-model:open="forms.emiratisation" :action-label="$t('Edit Emiratisation settings')" :busy="savingSettings" :disabled="!auth.hasPermission('settings.update')" @create="resetSettings" @cancel="resetSettings">
       <form class="form-grid" @submit.prevent="saveSettings">
         <label class="checkbox-label">
           <input v-model="companyForm.emiratisation_applicable" type="checkbox">
-          Emiratisation applies to this company
+          {{ $t("Emiratisation applies to this company") }}
         </label>
         <label class="checkbox-label">
           <input v-model="settingsForm.emiratisation_monitoring_enabled" type="checkbox">
-          Enable monitoring
+          {{ $t("Enable monitoring") }}
         </label>
         <label>
-          Company category
+          {{ $t("Company category") }}
           <select v-model="companyForm.emiratisation_category">
-            <option value="not_applicable">Not applicable</option>
-            <option value="large_50_plus">Large company, 50+ workers</option>
-            <option value="selected_20_to_49">Selected 20-49 worker company</option>
+            <option value="not_applicable">{{ $t("Not applicable") }}</option>
+            <option value="large_50_plus">{{ $t("Large company, 50+ workers") }}</option>
+            <option value="selected_20_to_49">{{ $t("Selected 20-49 worker company") }}</option>
           </select>
         </label>
         <label>
-          Economic sector code
+          {{ $t("Economic sector code") }}
           <input v-model="companyForm.economic_sector_code">
         </label>
         <label>
-          MoHRE establishment number
+          {{ $t("MoHRE establishment number") }}
           <input v-model="companyForm.mohre_establishment_number">
         </label>
-        <p v-if="settingsError" class="error">{{ settingsError }}</p>
-        <p v-if="settingsSaved" class="muted">Emiratisation settings saved.</p>
+        <p v-if="settingsError" class="error">{{ $t(settingsError) }}</p>
+        <p v-if="settingsSaved" class="muted">{{ $t("Emiratisation settings saved.") }}</p>
         <button v-if="auth.hasPermission('settings.update')" type="submit" :disabled="savingSettings">
-          {{ savingSettings ? 'Saving...' : 'Save settings' }}
+          {{ savingSettings ? $t("Saving...") : $t("Save settings") }}
         </button>
       </form>
     </ActionFormPanel>
-    <p v-else-if="loading">Loading Emiratisation setup...</p>
-    <p v-if="settingsSaved" role="status">Emiratisation settings saved.</p>
+    <p v-else-if="loading">{{ $t("Loading Emiratisation setup...") }}</p>
+    <p v-if="settingsSaved" role="status">{{ $t("Emiratisation settings saved.") }}</p>
     <dl v-if="company && settings && !forms.emiratisation" class="detail-list">
-      <dt>Applicable</dt><dd>{{ company.emiratisation_applicable ? 'Yes' : 'No' }}</dd>
-      <dt>Monitoring</dt><dd>{{ settings.emiratisation_monitoring_enabled ? 'Enabled' : 'Disabled' }}</dd>
-      <dt>Category</dt><dd>{{ label(company.emiratisation_category) }}</dd>
-      <dt>Economic sector</dt><dd>{{ company.economic_sector_code || '-' }}</dd>
-      <dt>MoHRE establishment</dt><dd>{{ company.mohre_establishment_number || '-' }}</dd>
+      <dt>{{ $t("Applicable") }}</dt><dd>{{ company.emiratisation_applicable ? $t("Yes") : $t("No") }}</dd>
+      <dt>{{ $t("Monitoring") }}</dt><dd>{{ settings.emiratisation_monitoring_enabled ? $t("Enabled") : $t("Disabled") }}</dd>
+      <dt>{{ $t("Category") }}</dt><dd>{{ $t(label(company.emiratisation_category)) }}</dd>
+      <dt>{{ $t("Economic sector") }}</dt><dd>{{ company.economic_sector_code || '-' }}</dd>
+      <dt>{{ $t("MoHRE establishment") }}</dt><dd>{{ company.mohre_establishment_number || '-' }}</dd>
     </dl>
 
     <section v-if="snapshot" class="metrics-grid">
       <article>
-        <span>Compliance status</span>
-        <strong>{{ label(snapshot.compliance_status) }}</strong>
+        <span>{{ $t("Compliance status") }}</span>
+        <strong>{{ $t(label(snapshot.compliance_status)) }}</strong>
       </article>
       <article>
-        <span>Active workers</span>
+        <span>{{ $t("Active workers") }}</span>
         <strong>{{ snapshot.total_active_workers }}</strong>
       </article>
       <article>
-        <span>Skilled workers</span>
+        <span>{{ $t("Skilled workers") }}</span>
         <strong>{{ snapshot.total_skilled_workers }}</strong>
       </article>
       <article>
-        <span>Skilled UAE citizens</span>
+        <span>{{ $t("Skilled UAE citizens") }}</span>
         <strong>{{ snapshot.total_skilled_uae_citizens }}</strong>
       </article>
       <article>
-        <span>Required UAE citizens</span>
+        <span>{{ $t("Required UAE citizens") }}</span>
         <strong>{{ snapshot.required_uae_citizens }}</strong>
       </article>
       <article>
-        <span>Missing UAE citizens</span>
+        <span>{{ $t("Missing UAE citizens") }}</span>
         <strong>{{ snapshot.missing_uae_citizens }}</strong>
       </article>
       <article>
-        <span>Estimated contribution exposure</span>
+        <span>{{ $t("Estimated contribution exposure") }}</span>
         <strong>{{ money(snapshot.estimated_contribution_amount) }}</strong>
       </article>
     </section>
 
     <section>
       <div class="button-row">
-        <button type="button" class="secondary" :disabled="loading" @click="loadCompliance">Refresh calculation</button>
+        <button type="button" class="secondary" :disabled="loading" @click="loadCompliance">{{ $t("Refresh calculation") }}</button>
         <button
           v-if="auth.hasPermission('settings.update')"
           type="button"
           :disabled="savingSnapshot || !snapshot || Boolean(organizationScope.branchId)"
           @click="saveSnapshot"
         >
-          {{ savingSnapshot ? 'Saving...' : 'Save snapshot' }}
+          {{ savingSnapshot ? $t("Saving...") : $t("Save snapshot") }}
         </button>
       </div>
-      <p v-if="snapshotError" class="error">{{ snapshotError }}</p>
-      <p v-if="snapshotSaved" class="muted">Snapshot saved.</p>
+      <p v-if="snapshotError" class="error">{{ $t(snapshotError) }}</p>
+      <p v-if="snapshotSaved" class="muted">{{ $t("Snapshot saved.") }}</p>
     </section>
 
     <section v-if="latestSnapshot">
-      <h2>Latest Saved Snapshot</h2>
+      <h2>{{ $t("Latest Saved Snapshot") }}</h2>
       <dl class="detail-list">
-        <dt>Date</dt>
+        <dt>{{ $t("Date") }}</dt>
         <dd>{{ latestSnapshot.snapshot_date }}</dd>
-        <dt>Status</dt>
-        <dd>{{ label(latestSnapshot.compliance_status) }}</dd>
-        <dt>Required</dt>
+        <dt>{{ $t("Status") }}</dt>
+        <dd>{{ $t(label(latestSnapshot.compliance_status)) }}</dd>
+        <dt>{{ $t("Required") }}</dt>
         <dd>{{ latestSnapshot.required_uae_citizens }}</dd>
-        <dt>Missing</dt>
+        <dt>{{ $t("Missing") }}</dt>
         <dd>{{ latestSnapshot.missing_uae_citizens }}</dd>
       </dl>
     </section>

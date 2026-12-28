@@ -2,139 +2,139 @@
   <section class="page">
     <header>
       <div>
-        <h1>Leave Policies</h1>
-        <p class="muted">Configure employee annual entitlement, accrual, carry-forward, and adjustments.</p>
+        <h1>{{ $t("Leave Policies") }}</h1>
+        <p class="muted">{{ $t("Configure employee annual entitlement, accrual, carry-forward, and adjustments.") }}</p>
       </div>
     </header>
 
-    <ActionFormPanel v-if="auth.hasPermission('settings.update')" v-model:open="forms.balance" action-label="Set leave balance" :busy="saving" @create="resetForm" @cancel="resetForm">
+    <ActionFormPanel v-if="auth.hasPermission('settings.update')" v-model:open="forms.balance" :action-label="$t('Set leave balance')" :busy="saving" @create="resetForm" @cancel="resetForm">
       <form class="form-grid" @submit.prevent="save">
         <label>
-          Employee
+          {{ $t("Employee") }}
           <select v-model.number="form.employee_id" required>
-            <option disabled :value="0">Select employee</option>
+            <option disabled :value="0">{{ $t("Select employee") }}</option>
             <option v-for="employee in employees" :key="employee.id" :value="employee.id">
               {{ employee.display_name }} ({{ employee.employee_code }})
             </option>
           </select>
         </label>
         <label>
-          Leave type
+          {{ $t("Leave type") }}
           <select v-model.number="form.leave_type_id" required>
-            <option disabled :value="0">Select leave type</option>
+            <option disabled :value="0">{{ $t("Select leave type") }}</option>
             <option v-for="leaveType in leaveTypes" :key="leaveType.id" :value="leaveType.id">
               {{ leaveType.name }}
             </option>
           </select>
         </label>
         <label>
-          Leave year
+          {{ $t("Leave year") }}
           <input v-model.number="form.leave_year" type="number" min="2020" max="2100" required>
         </label>
         <label>
-          Opening balance
+          {{ $t("Opening balance") }}
           <input v-model.number="form.opening_balance" type="number" min="0" step="0.5" required>
         </label>
         <label>
-          Accrued days
+          {{ $t("Accrued days") }}
           <input v-model.number="form.accrued_days" type="number" min="0" step="0.5" required>
         </label>
         <label>
-          Carry-forward days
+          {{ $t("Carry-forward days") }}
           <input v-model.number="form.carried_forward_days" type="number" min="0" step="0.5" required>
         </label>
         <label>
-          Adjustment days
+          {{ $t("Adjustment days") }}
           <input v-model.number="form.adjusted_days" type="number" min="0" step="0.5" required>
         </label>
         <label>
-          Encashed days
+          {{ $t("Encashed days") }}
           <input v-model.number="form.encashed_days" type="number" min="0" step="0.5">
         </label>
         <label class="full">
-          Note
+          {{ $t("Note") }}
           <textarea v-model="form.note" rows="3" />
         </label>
-        <p v-if="error" class="error">{{ error }}</p>
-        <button type="submit" :disabled="saving">{{ saving ? 'Saving...' : 'Save leave balance' }}</button>
+        <p v-if="error" class="error">{{ $t(error) }}</p>
+        <button type="submit" :disabled="saving">{{ saving ? $t("Saving...") : $t("Save leave balance") }}</button>
       </form>
     </ActionFormPanel>
 
     <section v-if="auth.hasPermission('settings.update')">
-      <h2>Annual Accrual</h2>
-      <ActionFormPanel v-model:open="forms.accrual" action-label="Run annual accrual" :busy="accruing">
+      <h2>{{ $t("Annual Accrual") }}</h2>
+      <ActionFormPanel v-model:open="forms.accrual" :action-label="$t('Run annual accrual')" :busy="accruing">
         <form class="form-grid" @submit.prevent="runAccrual">
           <label>
-            Employee
+            {{ $t("Employee") }}
             <select v-model.number="accrual.employee_id">
-              <option :value="0">All active employees</option>
+              <option :value="0">{{ $t("All active employees") }}</option>
               <option v-for="employee in employees" :key="employee.id" :value="employee.id">
                 {{ employee.display_name }}
               </option>
             </select>
           </label>
           <label>
-            Leave year
+            {{ $t("Leave year") }}
             <input v-model.number="accrual.leave_year" type="number" min="2020" max="2100" required>
           </label>
           <label>
-            Accrual date
+            {{ $t("Accrual date") }}
             <input v-model="accrual.accrual_date" type="date">
           </label>
-          <p v-if="accrualError" class="error">{{ accrualError }}</p>
-          <button type="submit" :disabled="accruing">{{ accruing ? 'Running...' : 'Run annual accrual' }}</button>
+          <p v-if="accrualError" class="error">{{ $t(accrualError) }}</p>
+          <button type="submit" :disabled="accruing">{{ accruing ? $t("Running...") : $t("Run annual accrual") }}</button>
         </form>
       </ActionFormPanel>
       <p v-if="accrualResult" class="muted">
-            Accrued {{ accrualResult.processed_count }} employee balance records as of {{ accrualResult.accrual_date }}.
+            {{ $t("Accrued") }} {{ accrualResult.processed_count }} {{ $t("employee balance records as of") }} {{ accrualResult.accrual_date }}.
           </p>
     </section>
 
     <section>
-      <h2>Configured Balances</h2>
+      <h2>{{ $t("Configured Balances") }}</h2>
       <section class="filters">
         <label>
-          Employee
+          {{ $t("Employee") }}
           <select v-model.number="filters.employee_id" @change="loadBalances">
-            <option :value="0">All employees</option>
+            <option :value="0">{{ $t("All employees") }}</option>
             <option v-for="employee in employees" :key="employee.id" :value="employee.id">
               {{ employee.display_name }}
             </option>
           </select>
         </label>
         <label>
-          Year
+          {{ $t("Year") }}
           <input v-model.number="filters.leave_year" type="number" min="2020" max="2100" @change="loadBalances">
         </label>
       </section>
 
-      <p v-if="loading">Loading leave balances...</p>
-      <p v-else-if="loadError" class="error">{{ loadError }}</p>
-      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredBalances" label="Policy balances">
+      <p v-if="loading">{{ $t("Loading leave balances...") }}</p>
+      <p v-else-if="loadError" class="error">{{ $t(loadError) }}</p>
+      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredBalances" :label="$t('Policy balances')">
         <table>
           <thead>
             <tr>
-              <th>Employee</th>
-              <th>Type</th>
-              <th>Year</th>
-              <th>Opening</th>
-              <th>Accrued</th>
-              <th>Carry-forward</th>
-              <th>Used</th>
-              <th>Pending</th>
-              <th>Closing</th>
+              <th>{{ $t("Employee") }}</th>
+              <th>{{ $t("Type") }}</th>
+              <th>{{ $t("Year") }}</th>
+              <th>{{ $t("Opening") }}</th>
+              <th>{{ $t("Accrued") }}</th>
+              <th>{{ $t("Carry-forward") }}</th>
+              <th>{{ $t("Used") }}</th>
+              <th>{{ $t("Pending") }}</th>
+              <th>{{ $t("Closing") }}</th>
               <th></th>
             </tr>
             <tr class="column-filter-row">
-              <th><TableColumnFilter v-model="columnFilters.employee" label="Filter balance employee" /></th>
-              <th><TableColumnFilter v-model="columnFilters.type" label="Filter balance leave type" /></th>
-              <th><TableColumnFilter v-model="columnFilters.year" label="Filter balance year" /></th>
-              <th><TableColumnFilter v-model="columnFilters.opening" label="Filter opening balance" /></th>
-              <th><TableColumnFilter v-model="columnFilters.accrued" label="Filter accrued balance" /></th>
-              <th><TableColumnFilter v-model="columnFilters.carry" label="Filter carry-forward balance" /></th>
-              <th><TableColumnFilter v-model="columnFilters.used" label="Filter used balance" /></th>
-              <th><TableColumnFilter v-model="columnFilters.pending" label="Filter pending balance" /></th>
-              <th><TableColumnFilter v-model="columnFilters.closing" label="Filter closing balance" /></th>
+              <th><TableColumnFilter v-model="columnFilters.employee" :label="$t('Filter balance employee')" /></th>
+              <th><TableColumnFilter v-model="columnFilters.type" :label="$t('Filter balance leave type')" /></th>
+              <th><TableColumnFilter v-model="columnFilters.year" :label="$t('Filter balance year')" /></th>
+              <th><TableColumnFilter v-model="columnFilters.opening" :label="$t('Filter opening balance')" /></th>
+              <th><TableColumnFilter v-model="columnFilters.accrued" :label="$t('Filter accrued balance')" /></th>
+              <th><TableColumnFilter v-model="columnFilters.carry" :label="$t('Filter carry-forward balance')" /></th>
+              <th><TableColumnFilter v-model="columnFilters.used" :label="$t('Filter used balance')" /></th>
+              <th><TableColumnFilter v-model="columnFilters.pending" :label="$t('Filter pending balance')" /></th>
+              <th><TableColumnFilter v-model="columnFilters.closing" :label="$t('Filter closing balance')" /></th>
               <th></th>
             </tr>
           </thead>
@@ -150,11 +150,11 @@
               <td>{{ balance.pending_days }}</td>
               <td>{{ balance.closing_balance }}</td>
               <td>
-                <button type="button" class="secondary" @click="edit(balance)">Edit</button>
+                <button type="button" class="secondary" @click="edit(balance)">{{ $t("Edit") }}</button>
               </td>
             </tr>
             <tr v-if="filteredBalances.length === 0">
-              <td colspan="10">No leave balances configured yet.</td>
+              <td colspan="10">{{ $t("No leave balances configured yet.") }}</td>
             </tr>
           </tbody>
         </table>

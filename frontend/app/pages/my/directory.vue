@@ -1,33 +1,33 @@
 <template>
   <section class="page">
-    <h1>Employee Directory</h1>
-    <p>Find colleagues in your company using their name or work email.</p>
+    <h1>{{ $t("Employee Directory") }}</h1>
+    <p>{{ $t("Find colleagues in your company using their name or work email.") }}</p>
     <form class="directory-search" @submit.prevent="search">
-      <label>Search<input v-model="query" type="search" maxlength="100" placeholder="Name or work email"></label>
-      <button type="submit" :disabled="loading">Search</button>
+      <label>{{ $t("Search") }}<input v-model="query" type="search" maxlength="100" :placeholder="$t('Name or work email')"></label>
+      <button type="submit" :disabled="loading">{{ $t("Search") }}</button>
     </form>
-    <p v-if="loading" role="status">Loading colleagues…</p>
+    <p v-if="loading" role="status">{{ $t("Loading colleagues…") }}</p>
     <p v-else-if="error" class="error" role="alert">{{ error }}</p>
     <template v-else>
       <div class="directory-table">
-        <PagedTable v-slot="{ pageRows }" :rows="people" label="Company directory">
+        <PagedTable v-slot="{ pageRows }" :rows="people" :label="$t('Company directory')">
           <table>
-          <thead><tr><th>Name</th><th>Position</th><th>Department</th><th>Branch</th><th>Work email</th><th>Office telephone</th></tr></thead>
+          <thead><tr><th>{{ $t("Name") }}</th><th>{{ $t("Position") }}</th><th>{{ $t("Department") }}</th><th>{{ $t("Branch") }}</th><th>{{ $t("Work email") }}</th><th>{{ $t("Office telephone") }}</th></tr></thead>
           <tbody>
             <tr v-for="person in pageRows" :key="person.id">
               <td>{{ person.name }}</td><td>{{ person.position || '—' }}</td><td>{{ person.department || '—' }}</td><td>{{ person.branch || '—' }}</td>
               <td><a v-if="person.work_email" :href="`mailto:${person.work_email}`">{{ person.work_email }}</a><span v-else>—</span></td>
               <td>{{ person.office_phone || '—' }}</td>
             </tr>
-            <tr v-if="!people.length"><td colspan="6">No colleagues match your search.</td></tr>
+            <tr v-if="!people.length"><td colspan="6">{{ $t("No colleagues match your search.") }}</td></tr>
           </tbody>
         </table>
         </PagedTable>
       </div>
       <div v-if="pagination.total" class="directory-pagination">
-        <button type="button" :disabled="pagination.current_page <= 1" @click="load(pagination.current_page - 1)">Previous</button>
-        <span>Page {{ pagination.current_page }} of {{ pagination.last_page }} · {{ pagination.total }} employees</span>
-        <button type="button" :disabled="pagination.current_page >= pagination.last_page" @click="load(pagination.current_page + 1)">Next</button>
+        <button type="button" :disabled="pagination.current_page <= 1" @click="load(pagination.current_page - 1)">{{ $t("Previous") }}</button>
+        <span>{{ $t("Page") }} {{ pagination.current_page }} {{ $t("of") }} {{ pagination.last_page }} · {{ pagination.total }} {{ $t("employees") }}</span>
+        <button type="button" :disabled="pagination.current_page >= pagination.last_page" @click="load(pagination.current_page + 1)">{{ $t("Next") }}</button>
       </div>
     </template>
   </section>

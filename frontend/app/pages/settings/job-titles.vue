@@ -1,42 +1,42 @@
 <template>
   <section class="page">
-    <h1>Job titles</h1>
-    <ActionFormPanel v-model:open="forms.jobTitle" action-label="Add job title" :title="editingId ? 'Edit job title' : 'Add job title'" :busy="saving" @create="resetForm" @cancel="resetForm">
+    <h1>{{ $t("Job titles") }}</h1>
+    <ActionFormPanel v-model:open="forms.jobTitle" :action-label="$t('Add job title')" :title="editingId ? $t(&quot;Edit job title&quot;) : $t(&quot;Add job title&quot;)" :busy="saving" @create="resetForm" @cancel="resetForm">
       <form class="form-grid" @submit.prevent="saveJobTitle">
         <label>
-          Title
+          {{ $t("Title") }}
           <input v-model="form.title" required>
         </label>
         <label>
-          Code
+          {{ $t("Code") }}
           <input v-model="form.code" required>
         </label>
         <label>
-          Description
+          {{ $t("Description") }}
           <textarea v-model="form.description" />
         </label>
         <label>
-          Status
+          {{ $t("Status") }}
           <select v-model="form.status">
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
+            <option value="active">{{ $t("Active") }}</option>
+            <option value="inactive">{{ $t("Inactive") }}</option>
           </select>
         </label>
-        <p v-if="error" class="error">{{ error }}</p>
+        <p v-if="error" class="error">{{ $t(error) }}</p>
         <div class="button-row">
-          <button type="submit" :disabled="saving">{{ saving ? 'Saving...' : editingId ? 'Save job title' : 'Create job title' }}</button>
+          <button type="submit" :disabled="saving">{{ saving ? $t("Saving...") : editingId ? $t("Save job title") : $t("Create job title") }}</button>
         </div>
       </form>
     </ActionFormPanel>
-    <p v-if="error && !forms.jobTitle" class="error" role="alert">{{ error }}</p>
-    <PagedTable v-slot="{ pageRows }" :rows="filteredJobTitles" label="Job titles">
+    <p v-if="error && !forms.jobTitle" class="error" role="alert">{{ $t(error) }}</p>
+    <PagedTable v-slot="{ pageRows }" :rows="filteredJobTitles" :label="$t('Job titles')">
       <table>
         <thead>
-          <tr><th>Title</th><th>Code</th><th>Status</th><th></th></tr>
+          <tr><th>{{ $t("Title") }}</th><th>{{ $t("Code") }}</th><th>{{ $t("Status") }}</th><th></th></tr>
           <tr class="column-filter-row">
-            <th><TableColumnFilter v-model="columnFilters.title" label="Filter job title" /></th>
-            <th><TableColumnFilter v-model="columnFilters.code" label="Filter job title code" /></th>
-            <th><TableColumnFilter v-model="columnFilters.status" label="Filter job title status" /></th>
+            <th><TableColumnFilter v-model="columnFilters.title" :label="$t('Filter job title')" /></th>
+            <th><TableColumnFilter v-model="columnFilters.code" :label="$t('Filter job title code')" /></th>
+            <th><TableColumnFilter v-model="columnFilters.status" :label="$t('Filter job title status')" /></th>
             <th></th>
           </tr>
         </thead>
@@ -44,10 +44,10 @@
           <tr v-for="jobTitle in pageRows" :key="jobTitle.id">
             <td>{{ jobTitle.title }}</td>
             <td>{{ jobTitle.code }}</td>
-            <td>{{ jobTitle.status }}</td>
+            <td>{{ $t(jobTitle.status) }}</td>
             <td class="table-actions">
-              <button type="button" class="secondary" @click="editJobTitle(jobTitle)">Edit</button>
-              <button type="button" class="danger" @click="deleteJobTitle(jobTitle.id)">Delete</button>
+              <button type="button" class="secondary" @click="editJobTitle(jobTitle)">{{ $t("Edit") }}</button>
+              <button type="button" class="danger" @click="deleteJobTitle(jobTitle.id)">{{ $t("Delete") }}</button>
             </td>
           </tr>
         </tbody>

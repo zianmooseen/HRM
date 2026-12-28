@@ -2,34 +2,34 @@
   <section class="page">
     <header>
       <div>
-        <h1>Government identifiers</h1>
-        <p class="muted">Maintain the employee identifiers used for MoHRE and WPS payroll validation.</p>
+        <h1>{{ $t("Government identifiers") }}</h1>
+        <p class="muted">{{ $t("Maintain the employee identifiers used for MoHRE and WPS payroll validation.") }}</p>
       </div>
-      <button type="button" class="secondary" :disabled="saving" @click="cancel">Cancel</button>
+      <button type="button" class="secondary" :disabled="saving" @click="cancel">{{ $t("Cancel") }}</button>
     </header>
 
-    <p v-if="loading">Loading government profile...</p>
+    <p v-if="loading">{{ $t("Loading government profile...") }}</p>
     <form v-else class="form-grid profile-form" @submit.prevent="save">
       <label>
-        MoHRE establishment
+        {{ $t("MoHRE establishment") }}
         <select v-model.number="form.mohre_establishment_id">
-          <option :value="0">Not assigned</option>
+          <option :value="0">{{ $t("Not assigned") }}</option>
           <option v-for="item in establishments" :key="item.id" :value="item.id">{{ item.establishment_name }}</option>
         </select>
       </label>
-      <label>Labour card number<input v-model="form.labour_card_number"></label>
-      <label>Work permit number<input v-model="form.work_permit_number"></label>
-      <label>MoHRE person code<input v-model="form.person_code"></label>
-      <label>WPS employee identifier<input v-model="form.wps_employee_identifier"></label>
-      <label>Emirates ID number<input v-model="form.emirates_id_number"></label>
-      <label>Visa file number<input v-model="form.visa_file_number"></label>
-      <label>Passport number<input v-model="form.passport_number"></label>
-      <p class="notice">These identifiers are encrypted at rest. Access and changes are recorded in the audit log.</p>
-      <p v-if="error" class="error">{{ error }}</p>
-      <p v-if="saved">Government profile saved.</p>
+      <label>{{ $t("Labour card number") }}<input v-model="form.labour_card_number"></label>
+      <label>{{ $t("Work permit number") }}<input v-model="form.work_permit_number"></label>
+      <label>{{ $t("MoHRE person code") }}<input v-model="form.person_code"></label>
+      <label>{{ $t("WPS employee identifier") }}<input v-model="form.wps_employee_identifier"></label>
+      <label>{{ $t("Emirates ID number") }}<input v-model="form.emirates_id_number"></label>
+      <label>{{ $t("Visa file number") }}<input v-model="form.visa_file_number"></label>
+      <label>{{ $t("Passport number") }}<input v-model="form.passport_number"></label>
+      <p class="notice">{{ $t("These identifiers are encrypted at rest. Access and changes are recorded in the audit log.") }}</p>
+      <p v-if="error" class="error">{{ $t(error) }}</p>
+      <p v-if="saved">{{ $t("Government profile saved.") }}</p>
       <div class="button-row">
-        <button type="submit" :disabled="saving">{{ saving ? 'Saving...' : 'Save identifiers' }}</button>
-        <button type="button" class="secondary" :disabled="saving" @click="cancel">Cancel</button>
+        <button type="submit" :disabled="saving">{{ saving ? $t("Saving...") : $t("Save identifiers") }}</button>
+        <button type="button" class="secondary" :disabled="saving" @click="cancel">{{ $t("Cancel") }}</button>
       </div>
     </form>
   </section>

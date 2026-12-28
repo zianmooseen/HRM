@@ -1,87 +1,87 @@
 <template>
   <section class="page">
     <header>
-      <h1>My attendance</h1>
+      <h1>{{ $t("My attendance") }}</h1>
     </header>
 
     <section class="panel" aria-labelledby="attendance-punch">
-      <h2 id="attendance-punch">Punch in or out</h2>
-      <p v-if="punch">{{ punch.date }} · In {{ punch.attendance_record?.check_in || '—' }} · Out {{ punch.attendance_record?.check_out || '—' }}</p>
-      <p v-if="punch && !punch.enabled">Punching is unavailable for your account.</p>
-      <p v-if="punchError" class="error" role="alert">{{ punchError }}</p>
+      <h2 id="attendance-punch">{{ $t("Punch in or out") }}</h2>
+      <p v-if="punch">{{ punch.date }} {{ $t("· In") }} {{ punch.attendance_record?.check_in || '—' }} {{ $t("· Out") }} {{ punch.attendance_record?.check_out || '—' }}</p>
+      <p v-if="punch && !punch.enabled">{{ $t("Punching is unavailable for your account.") }}</p>
+      <p v-if="punchError" class="error" role="alert">{{ $t(punchError) }}</p>
       <p v-if="punchSaved" role="status">{{ punchSaved }}</p>
       <div class="button-row">
-        <button type="button" :disabled="punchBusy || !punch?.can_punch_in" @click="recordPunch('in')">Punch in</button>
-        <button type="button" class="secondary" :disabled="punchBusy || !punch?.can_punch_out" @click="recordPunch('out')">Punch out</button>
+        <button type="button" :disabled="punchBusy || !punch?.can_punch_in" @click="recordPunch('in')">{{ $t("Punch in") }}</button>
+        <button type="button" class="secondary" :disabled="punchBusy || !punch?.can_punch_out" @click="recordPunch('out')">{{ $t("Punch out") }}</button>
       </div>
     </section>
 
     <section class="panel">
       <header>
         <div>
-          <h2>Request Correction</h2>
-          <p class="muted">Submit missed punch or attendance status corrections for approval.</p>
+          <h2>{{ $t("Request Correction") }}</h2>
+          <p class="muted">{{ $t("Submit missed punch or attendance status corrections for approval.") }}</p>
         </div>
       </header>
-      <ActionFormPanel v-model:open="forms.correction" action-label="Request attendance correction" :busy="savingCorrection" @create="resetCorrectionDraft" @cancel="resetCorrectionDraft">
+      <ActionFormPanel v-model:open="forms.correction" :action-label="$t('Request attendance correction')" :busy="savingCorrection" @create="resetCorrectionDraft" @cancel="resetCorrectionDraft">
         <form class="form-grid" @submit.prevent="submitCorrection">
           <label>
-            Date
+            {{ $t("Date") }}
             <input v-model="correctionForm.date" type="date" required>
           </label>
           <label>
-            Type
+            {{ $t("Type") }}
             <select v-model="correctionForm.correction_type" required>
-              <option value="missed_check_in">Missed check in</option>
-              <option value="missed_check_out">Missed check out</option>
-              <option value="wrong_time">Wrong time</option>
-              <option value="absence_status">Absence status</option>
-              <option value="other">Other</option>
+              <option value="missed_check_in">{{ $t("Missed check in") }}</option>
+              <option value="missed_check_out">{{ $t("Missed check out") }}</option>
+              <option value="wrong_time">{{ $t("Wrong time") }}</option>
+              <option value="absence_status">{{ $t("Absence status") }}</option>
+              <option value="other">{{ $t("Other") }}</option>
             </select>
           </label>
           <label>
-            Check in
+            {{ $t("Check in") }}
             <input v-model="correctionForm.requested_check_in" type="time">
           </label>
           <label>
-            Check out
+            {{ $t("Check out") }}
             <input v-model="correctionForm.requested_check_out" type="time">
           </label>
           <label>
-            Status
+            {{ $t("Status") }}
             <select v-model="correctionForm.requested_status" required>
-              <option v-for="status in statuses" :key="status" :value="status">{{ label(status) }}</option>
+              <option v-for="status in statuses" :key="status" :value="status">{{ $t(label(status)) }}</option>
             </select>
           </label>
           <label class="full">
-            Reason
+            {{ $t("Reason") }}
             <textarea v-model="correctionForm.reason" rows="3" required />
           </label>
-          <p v-if="correctionError" class="error">{{ correctionError }}</p>
-          <button type="submit" :disabled="savingCorrection">{{ savingCorrection ? 'Submitting...' : 'Submit correction' }}</button>
+          <p v-if="correctionError" class="error">{{ $t(correctionError) }}</p>
+          <button type="submit" :disabled="savingCorrection">{{ savingCorrection ? $t("Submitting...") : $t("Submit correction") }}</button>
         </form>
       </ActionFormPanel>
-      <p v-if="correctionSaved" class="muted">Correction request submitted.</p>
+      <p v-if="correctionSaved" class="muted">{{ $t("Correction request submitted.") }}</p>
     </section>
 
-    <p v-if="loading">Loading attendance...</p>
-    <p v-else-if="error" class="error">{{ error }}</p>
-    <PagedTable v-else v-slot="{ pageRows }" :rows="filteredRecords" label="My attendance records">
+    <p v-if="loading">{{ $t("Loading attendance...") }}</p>
+    <p v-else-if="error" class="error">{{ $t(error) }}</p>
+    <PagedTable v-else v-slot="{ pageRows }" :rows="filteredRecords" :label="$t('My attendance records')">
       <table>
       <thead>
         <tr>
-          <th>Date</th>
-          <th>Check in</th>
-          <th>Check out</th>
-          <th>Status</th>
-          <th>Source</th>
+          <th>{{ $t("Date") }}</th>
+          <th>{{ $t("Check in") }}</th>
+          <th>{{ $t("Check out") }}</th>
+          <th>{{ $t("Status") }}</th>
+          <th>{{ $t("Source") }}</th>
         </tr>
         <tr class="column-filter-row">
-          <th><TableColumnFilter v-model="recordColumnFilters.date" label="Filter my attendance date" type="date" /></th>
-          <th><TableColumnFilter v-model="recordColumnFilters.checkIn" label="Filter my check in" /></th>
-          <th><TableColumnFilter v-model="recordColumnFilters.checkOut" label="Filter my check out" /></th>
-          <th><TableColumnFilter v-model="recordColumnFilters.status" label="Filter my attendance status" /></th>
-          <th><TableColumnFilter v-model="recordColumnFilters.source" label="Filter my attendance source" /></th>
+          <th><TableColumnFilter v-model="recordColumnFilters.date" :label="$t('Filter my attendance date')" type="date" /></th>
+          <th><TableColumnFilter v-model="recordColumnFilters.checkIn" :label="$t('Filter my check in')" /></th>
+          <th><TableColumnFilter v-model="recordColumnFilters.checkOut" :label="$t('Filter my check out')" /></th>
+          <th><TableColumnFilter v-model="recordColumnFilters.status" :label="$t('Filter my attendance status')" /></th>
+          <th><TableColumnFilter v-model="recordColumnFilters.source" :label="$t('Filter my attendance source')" /></th>
         </tr>
       </thead>
       <tbody>
@@ -89,48 +89,48 @@
           <td>{{ record.date }}</td>
           <td>{{ record.check_in || '-' }}</td>
           <td>{{ record.check_out || '-' }}</td>
-          <td>{{ label(record.status) }}</td>
-          <td>{{ label(record.source) }}</td>
+          <td>{{ $t(label(record.status)) }}</td>
+          <td>{{ $t(label(record.source)) }}</td>
         </tr>
         <tr v-if="filteredRecords.length === 0">
-          <td colspan="5">No attendance records yet.</td>
+          <td colspan="5">{{ $t("No attendance records yet.") }}</td>
         </tr>
       </tbody>
     </table>
     </PagedTable>
 
     <section class="panel">
-      <h2>My correction requests</h2>
-      <p v-if="loadingCorrections">Loading correction requests...</p>
-      <p v-else-if="correctionLoadError" class="error">{{ correctionLoadError }}</p>
-      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredCorrections" label="My attendance corrections">
+      <h2>{{ $t("My correction requests") }}</h2>
+      <p v-if="loadingCorrections">{{ $t("Loading correction requests...") }}</p>
+      <p v-else-if="correctionLoadError" class="error">{{ $t(correctionLoadError) }}</p>
+      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredCorrections" :label="$t('My attendance corrections')">
         <table>
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Type</th>
-            <th>Requested</th>
-            <th>Status</th>
-            <th>Rejection reason</th>
+            <th>{{ $t("Date") }}</th>
+            <th>{{ $t("Type") }}</th>
+            <th>{{ $t("Requested") }}</th>
+            <th>{{ $t("Status") }}</th>
+            <th>{{ $t("Rejection reason") }}</th>
           </tr>
           <tr class="column-filter-row">
-            <th><TableColumnFilter v-model="correctionColumnFilters.date" label="Filter my correction date" type="date" /></th>
-            <th><TableColumnFilter v-model="correctionColumnFilters.type" label="Filter my correction type" /></th>
-            <th><TableColumnFilter v-model="correctionColumnFilters.requested" label="Filter my correction request" /></th>
-            <th><TableColumnFilter v-model="correctionColumnFilters.status" label="Filter my correction status" /></th>
-            <th><TableColumnFilter v-model="correctionColumnFilters.reason" label="Filter my correction rejection reason" /></th>
+            <th><TableColumnFilter v-model="correctionColumnFilters.date" :label="$t('Filter my correction date')" type="date" /></th>
+            <th><TableColumnFilter v-model="correctionColumnFilters.type" :label="$t('Filter my correction type')" /></th>
+            <th><TableColumnFilter v-model="correctionColumnFilters.requested" :label="$t('Filter my correction request')" /></th>
+            <th><TableColumnFilter v-model="correctionColumnFilters.status" :label="$t('Filter my correction status')" /></th>
+            <th><TableColumnFilter v-model="correctionColumnFilters.reason" :label="$t('Filter my correction rejection reason')" /></th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="correction in pageRows" :key="correction.id">
             <td>{{ correction.date }}</td>
-            <td>{{ label(correction.correction_type) }}</td>
+            <td>{{ $t(label(correction.correction_type)) }}</td>
             <td>{{ correction.requested_check_in || '-' }} - {{ correction.requested_check_out || '-' }}</td>
-            <td>{{ label(correction.status) }}</td>
+            <td>{{ $t(label(correction.status)) }}</td>
             <td>{{ correction.rejection_reason || '-' }}</td>
           </tr>
           <tr v-if="filteredCorrections.length === 0">
-            <td colspan="5">No correction requests yet.</td>
+            <td colspan="5">{{ $t("No correction requests yet.") }}</td>
           </tr>
         </tbody>
       </table>

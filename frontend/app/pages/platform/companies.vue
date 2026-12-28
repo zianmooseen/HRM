@@ -1,57 +1,57 @@
 <template>
   <section class="page">
     <div class="client-heading">
-      <h1>Clients and companies</h1>
-      <button v-if="auth.hasRole('super_admin')" type="button" :class="{ secondary: showForm }" :disabled="saving" @click="toggleCreateClient">{{ showForm ? 'Cancel' : 'Add client' }}</button>
+      <h1>{{ $t("Clients and companies") }}</h1>
+      <button v-if="auth.hasRole('super_admin')" type="button" :class="{ secondary: showForm }" :disabled="saving" @click="toggleCreateClient">{{ showForm ? $t("Cancel") : $t("Add client") }}</button>
     </div>
-    <p v-if="error" role="alert" class="error">{{ error }}</p>
+    <p v-if="error" role="alert" class="error">{{ $t(error) }}</p>
     <p v-if="notice" role="status">{{ notice }}</p>
     <form v-if="showForm" class="client-form" @submit.prevent="createClient">
-      <h2>Add client</h2>
-      <p>The client will be ready to sign in after setup completes.</p>
+      <h2>{{ $t("Add client") }}</h2>
+      <p>{{ $t("The client will be ready to sign in after setup completes.") }}</p>
       <div class="client-fields">
-        <label>Company name<input v-model="form.company_name" required maxlength="255"></label>
-        <label>Admin name<input v-model="form.admin_name" required maxlength="255" autocomplete="name"></label>
-        <label>Admin email<input v-model="form.admin_email" type="email" required maxlength="255" autocomplete="email"></label>
-        <label>Admin username<input v-model="form.admin_username" required maxlength="100" pattern="[a-zA-Z0-9._-]+" autocomplete="off"></label>
-        <label>Initial password<input v-model="form.admin_password" type="password" required minlength="12" maxlength="72" autocomplete="new-password"><small>At least 12 characters. Share securely with the client admin.</small></label>
-        <label>UAE location<input v-model="form.emirate" maxlength="100"></label>
-        <label>Subscription plan<select v-model="form.subscription_plan_id"><option :value="null">Assign later</option><option v-for="plan in plans" :key="plan.id" :value="plan.id">{{ plan.name }}</option></select></label>
+        <label>{{ $t("Company name") }}<input v-model="form.company_name" required maxlength="255"></label>
+        <label>{{ $t("Admin name") }}<input v-model="form.admin_name" required maxlength="255" autocomplete="name"></label>
+        <label>{{ $t("Admin email") }}<input v-model="form.admin_email" type="email" required maxlength="255" autocomplete="email"></label>
+        <label>{{ $t("Admin username") }}<input v-model="form.admin_username" required maxlength="100" pattern="[a-zA-Z0-9._-]+" autocomplete="off"></label>
+        <label>{{ $t("Initial password") }}<input v-model="form.admin_password" type="password" required minlength="12" maxlength="72" autocomplete="new-password"><small>{{ $t("At least 12 characters. Share securely with the client admin.") }}</small></label>
+        <label>{{ $t("UAE location") }}<input v-model="form.emirate" maxlength="100"></label>
+        <label>{{ $t("Subscription plan") }}<select v-model="form.subscription_plan_id"><option :value="null">{{ $t("Assign later") }}</option><option v-for="plan in plans" :key="plan.id" :value="plan.id">{{ plan.name }}</option></select></label>
       </div>
       <div class="button-row">
-        <button type="submit" :disabled="saving">{{ saving ? 'Setting up client…' : 'Create client' }}</button>
-        <button type="button" class="secondary" :disabled="saving" @click="cancelCreateClient">Cancel</button>
+        <button type="submit" :disabled="saving">{{ saving ? $t("Setting up client…") : $t("Create client") }}</button>
+        <button type="button" class="secondary" :disabled="saving" @click="cancelCreateClient">{{ $t("Cancel") }}</button>
       </div>
     </form>
-    <p v-if="loading" role="status">Loading clients…</p>
-    <PagedTable v-if="clients.length" v-slot="{ pageRows }" :rows="clients" label="Clients">
+    <p v-if="loading" role="status">{{ $t("Loading clients…") }}</p>
+    <PagedTable v-if="clients.length" v-slot="{ pageRows }" :rows="clients" :label="$t('Clients')">
       <table>
-      <caption>Client setup</caption>
-      <thead><tr><th>Client</th><th>Client reference</th><th>Setup status</th><th>Action</th></tr></thead>
+      <caption>{{ $t("Client setup") }}</caption>
+      <thead><tr><th>{{ $t("Client") }}</th><th>{{ $t("Client reference") }}</th><th>{{ $t("Setup status") }}</th><th>{{ $t("Action") }}</th></tr></thead>
       <tbody>
         <tr v-for="client in pageRows" :key="client.id">
           <td>{{ client.company_name }}</td>
           <td>{{ client.client_code }}</td>
-          <td>{{ client.maintenance ? 'Paused for maintenance' : label(client.provisioning_status) }}<p v-if="client.latest_run?.error_message" class="error">{{ client.latest_run.error_message }}</p></td>
-          <td><button v-if="client.provisioning_status !== 'ready'" type="button" :disabled="retrying !== null" @click="retryClient(client)">{{ retrying === client.id ? 'Retrying…' : 'Retry setup' }}</button><span v-else>{{ client.maintenance ? 'Sign-in paused' : 'Ready to sign in' }}</span></td>
+          <td>{{ client.maintenance ? $t("Paused for maintenance") : $t(label(client.provisioning_status)) }}<p v-if="client.latest_run?.error_message" class="error">{{ client.latest_run.error_message }}</p></td>
+          <td><button v-if="client.provisioning_status !== 'ready'" type="button" :disabled="retrying !== null" @click="retryClient(client)">{{ retrying === client.id ? $t("Retrying…") : $t("Retry setup") }}</button><span v-else>{{ client.maintenance ? $t("Sign-in paused") : $t("Ready to sign in") }}</span></td>
         </tr>
       </tbody>
     </table>
     </PagedTable>
-    <p v-if="!loading && !companies.length">No companies yet. Add your first client to get started.</p>
-    <PagedTable v-else-if="companies.length" v-slot="{ pageRows }" :rows="filteredCompanies" label="Companies">
+    <p v-if="!loading && !companies.length">{{ $t("No companies yet. Add your first client to get started.") }}</p>
+    <PagedTable v-else-if="companies.length" v-slot="{ pageRows }" :rows="filteredCompanies" :label="$t('Companies')">
       <table>
-      <caption>Companies</caption>
+      <caption>{{ $t("Companies") }}</caption>
       <thead>
-        <tr><th>Name</th><th>UAE location</th><th>Status</th><th>Billing</th></tr>
+        <tr><th>{{ $t("Name") }}</th><th>{{ $t("UAE location") }}</th><th>{{ $t("Status") }}</th><th>{{ $t("Billing") }}</th></tr>
         <tr class="column-filter-row">
-          <th><TableColumnFilter v-model="columnFilters.name" label="Filter company name" /></th>
-          <th><TableColumnFilter v-model="columnFilters.emirate" label="Filter company UAE location" /></th>
-          <th><TableColumnFilter v-model="columnFilters.status" label="Filter company status" /></th>
-          <th><TableColumnFilter v-model="columnFilters.billing" label="Filter company billing" /></th>
+          <th><TableColumnFilter v-model="columnFilters.name" :label="$t('Filter company name')" /></th>
+          <th><TableColumnFilter v-model="columnFilters.emirate" :label="$t('Filter company UAE location')" /></th>
+          <th><TableColumnFilter v-model="columnFilters.status" :label="$t('Filter company status')" /></th>
+          <th><TableColumnFilter v-model="columnFilters.billing" :label="$t('Filter company billing')" /></th>
         </tr>
       </thead>
-      <tbody><tr v-for="company in pageRows" :key="company.id"><td>{{ company.name }}</td><td>{{ company.emirate || '-' }}</td><td>{{ company.status }}</td><td>{{ billingStatus(company.id) }}</td></tr></tbody>
+      <tbody><tr v-for="company in pageRows" :key="company.id"><td>{{ company.name }}</td><td>{{ company.emirate || '-' }}</td><td>{{ $t(company.status) }}</td><td>{{ billingStatus(company.id) }}</td></tr></tbody>
     </table>
     </PagedTable>
   </section>

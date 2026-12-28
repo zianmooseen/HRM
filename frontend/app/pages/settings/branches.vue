@@ -1,49 +1,49 @@
 <template>
   <section class="page">
     <header>
-      <h1>Branches</h1>
+      <h1>{{ $t("Branches") }}</h1>
     </header>
-    <ActionFormPanel v-model:open="forms.branch" action-label="Add branch" :title="editingId ? 'Edit branch' : 'Add branch'" :busy="saving" :disabled="Boolean(organizationScope.branchId)" @create="resetForm" @cancel="resetForm">
+    <ActionFormPanel v-model:open="forms.branch" :action-label="$t('Add branch')" :title="editingId ? $t(&quot;Edit branch&quot;) : $t(&quot;Add branch&quot;)" :busy="saving" :disabled="Boolean(organizationScope.branchId)" @create="resetForm" @cancel="resetForm">
       <form class="form-grid" @submit.prevent="saveBranch">
         <label>
-          Name
+          {{ $t("Name") }}
           <input v-model="form.name" required>
         </label>
         <label>
-          Code
+          {{ $t("Code") }}
           <input v-model="form.code" required>
         </label>
         <label>
-          UAE location
+          {{ $t("UAE location") }}
           <input v-model="form.emirate">
         </label>
         <label>
-          City
+          {{ $t("City") }}
           <input v-model="form.city">
         </label>
         <label>
-          Status
+          {{ $t("Status") }}
           <select v-model="form.status">
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
+            <option value="active">{{ $t("Active") }}</option>
+            <option value="inactive">{{ $t("Inactive") }}</option>
           </select>
         </label>
-        <p v-if="error" class="error">{{ error }}</p>
+        <p v-if="error" class="error">{{ $t(error) }}</p>
         <div class="button-row">
-          <button type="submit" :disabled="saving || (!editingId && Boolean(organizationScope.branchId))">{{ saving ? 'Saving...' : editingId ? 'Save branch' : 'Create branch' }}</button>
+          <button type="submit" :disabled="saving || (!editingId && Boolean(organizationScope.branchId))">{{ saving ? $t("Saving...") : editingId ? $t("Save branch") : $t("Create branch") }}</button>
         </div>
       </form>
     </ActionFormPanel>
-    <p v-if="error && !forms.branch" class="error" role="alert">{{ error }}</p>
-    <PagedTable v-slot="{ pageRows }" :rows="filteredBranches" label="Branches">
+    <p v-if="error && !forms.branch" class="error" role="alert">{{ $t(error) }}</p>
+    <PagedTable v-slot="{ pageRows }" :rows="filteredBranches" :label="$t('Branches')">
       <table>
         <thead>
-          <tr><th>Name</th><th>Code</th><th>UAE location</th><th>Status</th><th></th></tr>
+          <tr><th>{{ $t("Name") }}</th><th>{{ $t("Code") }}</th><th>{{ $t("UAE location") }}</th><th>{{ $t("Status") }}</th><th></th></tr>
           <tr class="column-filter-row">
-            <th><TableColumnFilter v-model="columnFilters.name" label="Filter branch name" /></th>
-            <th><TableColumnFilter v-model="columnFilters.code" label="Filter branch code" /></th>
-            <th><TableColumnFilter v-model="columnFilters.emirate" label="Filter branch UAE location" /></th>
-            <th><TableColumnFilter v-model="columnFilters.status" label="Filter branch status" /></th>
+            <th><TableColumnFilter v-model="columnFilters.name" :label="$t('Filter branch name')" /></th>
+            <th><TableColumnFilter v-model="columnFilters.code" :label="$t('Filter branch code')" /></th>
+            <th><TableColumnFilter v-model="columnFilters.emirate" :label="$t('Filter branch UAE location')" /></th>
+            <th><TableColumnFilter v-model="columnFilters.status" :label="$t('Filter branch status')" /></th>
             <th></th>
           </tr>
         </thead>
@@ -52,10 +52,10 @@
             <td>{{ branch.name }}</td>
             <td>{{ branch.code }}</td>
             <td>{{ branch.emirate || '-' }}</td>
-            <td>{{ branch.status }}</td>
+            <td>{{ $t(branch.status) }}</td>
             <td class="table-actions">
-              <button type="button" class="secondary" @click="editBranch(branch)">Edit</button>
-              <button type="button" class="danger" @click="deleteBranch(branch.id)">Delete</button>
+              <button type="button" class="secondary" @click="editBranch(branch)">{{ $t("Edit") }}</button>
+              <button type="button" class="danger" @click="deleteBranch(branch.id)">{{ $t("Delete") }}</button>
             </td>
           </tr>
         </tbody>

@@ -98,3 +98,35 @@ test('UI-013 @completion refresh and back never repeat employee creation',async(
   const rows=(await (await api(context,'A.admin','/employees?search='+code)).json()).data.employees;expect(rows).toHaveLength(1);expect(rows[0].id).toBe(id);
  }finally{if(id)trackEmployee(context, 'A', id, code);}
 });
+
+test('Interface language switches the account menu, navigation and forms, and persists after reload', async ({ page }) => {
+ await ready(page, '/employees/create');
+ const html = page.locator('html');
+ const account = page.locator('summary[aria-label="Account menu"]');
+ await expect(html).toHaveAttribute('lang', 'en');
+ await account.click();
+ await page.getByLabel('Language', { exact: true }).selectOption('ar');
+ await expect(html).toHaveAttribute('lang', 'ar');
+ await expect(html).toHaveAttribute('dir', 'rtl');
+ await expect(page.getByRole('heading', { name: 'إنشاء ملف موظف', exact: true })).toBeVisible();
+ await expect(page.getByLabel('الاسم الأول', { exact: true })).toBeVisible();
+
+ const arabicAccount = page.locator('summary[aria-label="قائمة الحساب"]');
+ await expect(page.locator('.account-dropdown')).toBeHidden();
+ await expect(arabicAccount).toBeFocused();
+ expect(await arabicAccount.evaluate(element => element.getBoundingClientRect().x > innerWidth / 2)).toBeTruthy();
+ await page.getByLabel('البحث في التنقل', { exact: true }).fill('الرواتب');
+ await page.locator('nav a[href="/payroll"]').click();
+ await expect(page.getByRole('heading', { name: 'الرواتب', exact: true })).toBeVisible();
+ await page.reload();
+ await expect(html).toHaveAttribute('dir', 'rtl');
+ await expect(page.getByRole('heading', { name: 'الرواتب', exact: true })).toBeVisible();
+
+ await arabicAccount.click();
+ await page.getByLabel('اللغة', { exact: true }).selectOption('en');
+ await expect(html).toHaveAttribute('lang', 'en');
+ await expect(html).toHaveAttribute('dir', 'ltr');
+ await expect(page.getByRole('heading', { name: 'Payroll', exact: true })).toBeVisible();
+ await expect(page.locator('.account-dropdown')).toBeHidden();
+ await expect(account).toBeFocused();
+});

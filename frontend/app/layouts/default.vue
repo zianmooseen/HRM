@@ -1,34 +1,35 @@
 <template>
   <div class="app-shell" :class="{ 'navigation-open': navigationOpen }" @keydown.esc="closeNavigation">
-    <a class="skip-link" href="#main-content">Skip to content</a>
+    <a class="skip-link" href="#main-content">{{ $t("Skip to content") }}</a>
     <header class="app-topbar">
-      <button ref="menuButton" type="button" class="icon-button" aria-label="Toggle navigation" aria-controls="app-navigation" :aria-expanded="navigationOpen" @click="toggleNavigation">
+      <button ref="menuButton" type="button" class="icon-button" :aria-label="$t('Toggle navigation')" aria-controls="app-navigation" :aria-expanded="navigationOpen" @click="toggleNavigation">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
       </button>
-      <NuxtLink to="/" class="app-brand" data-tour="app-brand">UAE <strong>HRM</strong></NuxtLink>
-      <span class="topbar-title">{{ pageTitle }}</span>
+      <NuxtLink to="/" class="app-brand" data-tour="app-brand"><template v-if="language === 'ar'">{{ t('UAE HRM') }}</template><template v-else>UAE <strong>HRM</strong></template></NuxtLink>
+      <span class="topbar-title">{{ t(pageTitle) }}</span>
       <div class="topbar-actions">
-        <button type="button" class="icon-button" :disabled="!hasTour" aria-label="Open page guide" title="Page guide" @click="startTour">
+        <button type="button" class="icon-button" :disabled="!hasTour" :aria-label="$t('Open page guide')" :title="$t('Page guide')" @click="startTour">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 2-2.5 3M12 16h.01" /></svg>
         </button>
         <details v-if="auth.user" ref="accountMenu" class="account-menu">
-          <summary aria-label="Account menu" title="Account menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="9" r="3" /><path d="M5.5 18c1-5 12-5 13 0" /></svg></summary>
-          <div class="account-dropdown"><strong>{{ auth.user.name }}</strong><small>{{ auth.user.email }}</small>
-            <NuxtLink v-if="auth.hasRole('employee')" to="/my/profile">My profile</NuxtLink>
-            <button type="button" :disabled="loggingOut" @click="logout">{{ loggingOut ? 'Signing out…' : 'Sign out' }}</button>
+          <summary :aria-label="$t('Account menu')" :title="$t('Account menu')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="9" r="3" /><path d="M5.5 18c1-5 12-5 13 0" /></svg></summary>
+          <div class="account-dropdown"><strong dir="auto">{{ auth.user.name }}</strong><small dir="ltr">{{ auth.user.email }}</small>
+            <NuxtLink v-if="auth.hasRole('employee')" to="/my/profile">{{ $t("My profile") }}</NuxtLink>
+            <InterfaceLanguageSelect @selected="closeAccountMenu" />
+            <button type="button" :disabled="loggingOut" @click="logout">{{ loggingOut ? $t("Signing out…") : $t("Sign out") }}</button>
           </div>
         </details>
       </div>
     </header>
-    <button v-if="navigationOpen" class="navigation-backdrop" type="button" aria-label="Close navigation" tabindex="-1" @click="closeNavigation" />
+    <button v-if="navigationOpen" class="navigation-backdrop" type="button" :aria-label="$t('Close navigation')" tabindex="-1" @click="closeNavigation" />
     <aside v-show="navigationOpen" id="app-navigation" class="sidebar" data-tour="sidebar">
       <label class="navigation-search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
-        <input v-model="navigationSearch" type="search" placeholder="Search menu" aria-label="Search navigation">
+        <input v-model="navigationSearch" type="search" :placeholder="$t('Search menu')" :aria-label="$t('Search navigation')">
       </label>
-      <nav aria-label="Main navigation" data-tour="main-nav">
+      <nav :aria-label="$t('Main navigation')" data-tour="main-nav">
         <template v-for="group in filteredNavigationGroups" :key="group.label">
-          <span class="nav-group">{{ group.label === 'Self service' ? 'Myself' : group.label }}</span>
+          <span class="nav-group">{{ t(group.label === 'Self service' ? 'Myself' : group.label) }}</span>
           <section
             v-for="section in group.sections"
             :key="sectionKey(group.label, section.label)"
@@ -40,18 +41,18 @@
               :aria-expanded="Boolean(navigationSearch.trim()) || isSectionExpanded(group.label, section.label)"
               @click="toggleSection(group.label, section.label)"
             >
-              <span>{{ section.label }}</span>
+              <span>{{ t(section.label) }}</span>
               <span class="nav-chevron">›</span>
             </button>
 
             <div v-if="navigationSearch.trim() || isSectionExpanded(group.label, section.label)" class="nav-section-items">
               <NuxtLink v-for="item in section.items" :key="item.to" :to="item.to" :data-tour="navTourKey(item.to)">
-                {{ item.label }}
+                {{ t(item.label) }}
               </NuxtLink>
             </div>
           </section>
         </template>
-        <p v-if="!filteredNavigationGroups.length" class="navigation-empty" role="status">No matching pages.</p>
+        <p v-if="!filteredNavigationGroups.length" class="navigation-empty" role="status">{{ $t("No matching pages.") }}</p>
       </nav>
       <div v-if="auth.user" class="user-panel">
         <div>
@@ -59,23 +60,24 @@
           <small>{{ auth.user.email }}</small>
         </div>
         <button type="button" class="guide-button" :disabled="!hasTour" data-tour="tour-launcher" @click="startTour">
-          Guide
+          {{ $t("Guide") }}
         </button>
         <button type="button" :disabled="loggingOut" @click="logout">
-          {{ loggingOut ? 'Signing out...' : 'Sign out' }}
+          {{ loggingOut ? $t("Signing out...") : $t("Sign out") }}
         </button>
       </div>
     </aside>
     <main id="main-content" class="content" tabindex="-1" data-tour="page-content" :inert="isMobile && navigationOpen">
       <OrganizationScopeFilter v-if="showOrganizationScopeFilter" />
-      <p v-else-if="scope.error && !isPlatformAudit" role="alert" class="error">{{ scope.error }}</p>
+      <p v-else-if="scope.error && !isPlatformAudit" role="alert" class="error">{{ $t(scope.error) }}</p>
       <slot v-if="isPlatformAdministration || !scope.enabled || (scope.ready && scope.companyId)" />
-      <p v-else-if="!scope.error" role="status">{{ scope.ready ? 'No company is assigned to this account.' : 'Loading company filters…' }}</p>
+      <p v-else-if="!scope.error" role="status">{{ scope.ready ? $t("No company is assigned to this account.") : $t("Loading company filters…") }}</p>
     </main>
   </div>
 </template>
 
 <script setup lang="ts">
+const { language, t } = useInterfaceLanguage()
 const auth = useAuthStore()
 const scope = useOrganizationScopeStore()
 const { startTour, hasTour } = useFeatureTour()
@@ -108,12 +110,18 @@ async function toggleNavigation() {
     document.querySelector<HTMLInputElement>('#app-navigation input')?.focus()
   }
 }
+function closeAccountMenu() {
+  const menu = accountMenu.value
+  if (!menu?.open) return false
+
+  menu.open = false
+  menu.querySelector('summary')?.focus()
+  return true
+}
+
 function closeNavigation() {
-  if (accountMenu.value?.open) {
-    accountMenu.value.open = false
-    accountMenu.value.querySelector('summary')?.focus()
-    return
-  }
+  if (closeAccountMenu()) return
+
   navigationOpen.value = false
   menuButton.value?.focus()
 }
@@ -304,7 +312,7 @@ const filteredNavigationGroups = computed(() => {
     ...group,
     sections: group.sections.map(section => ({
       ...section,
-      items: section.items.filter(item => `${group.label} ${section.label} ${item.label}`.toLowerCase().includes(term)),
+      items: section.items.filter(item => [group.label, section.label, item.label, t(group.label), t(section.label), t(item.label)].some(label => label.toLowerCase().includes(term))),
     })).filter(section => section.items.length),
   })).filter(group => group.sections.length)
 })
@@ -405,7 +413,7 @@ async function logout() {
 .app-topbar :focus-visible { outline-color: white; }
 .app-brand { white-space: nowrap; font-size: 1.4rem; letter-spacing: .02em; color: white; }
 .app-brand strong { font-weight: 700; }
-.topbar-title { border-left: 1px solid #ffffff40; padding-left: 24px; font-size: 1.2rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar-title { border-inline-start: 1px solid #ffffff40; padding-inline-start: 24px; font-size: 1.2rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 14px; }
 .icon-button, .account-menu summary { width: 42px; height: 42px; display: grid; place-items: center; padding: 8px; border: 0; border-radius: 50%; color: white; background: transparent; cursor: pointer; }
 .icon-button:hover, .account-menu summary:hover { background: #ffffff18; }
@@ -415,10 +423,11 @@ svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width:
 .account-menu summary { list-style: none; }
 .account-menu summary::-webkit-details-marker { display: none; }
 .account-dropdown { position: absolute; top: 54px; right: 0; width: min(300px, calc(100vw - 32px)); display: grid; gap: 12px; padding: 22px; background: white; color: var(--color-text); border: 1px solid var(--color-border); border-radius: 12px; box-shadow: 0 10px 30px #142c4820; overflow-wrap: anywhere; }
+:global(html[dir="rtl"]) .app-topbar { flex-direction: row-reverse; }
 .account-dropdown small { color: var(--color-muted); }
 .account-dropdown a { color: var(--color-accent); }
 .account-dropdown button { border: 1px solid var(--color-accent); border-radius: 999px; padding: 9px 14px; background: white; color: var(--color-accent); cursor: pointer; }
-.sidebar { position: fixed; top: var(--header-height); bottom: 0; left: 0; z-index: 30; width: var(--sidebar-width); display: flex; flex-direction: column; padding: 24px 16px 18px; border-right: 1px solid var(--color-border); background: white; }
+.sidebar { position: fixed; inset-block-start: var(--header-height); inset-block-end: 0; inset-inline-start: 0; z-index: 30; width: var(--sidebar-width); display: flex; flex-direction: column; padding: 24px 16px 18px; border-inline-end: 1px solid var(--color-border); background: white; }
 .navigation-search { display: flex; align-items: center; gap: 10px; border: 1px solid var(--color-input-border); border-radius: 8px; padding: 10px 12px; color: var(--color-muted); }
 .navigation-search svg { width: 21px; height: 21px; }
 .navigation-search input { width: 100%; min-width: 0; border: 0; padding: 0; background: transparent; font: inherit; color: var(--color-text); }
@@ -427,12 +436,12 @@ svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width:
 .sidebar nav { overflow-y: auto; min-height: 0; flex: 1; margin: 18px -8px 0; padding: 0 8px 20px; scrollbar-width: thin; }
 .nav-group { display: block; margin: 18px 12px 12px; color: var(--color-text); font-size: 1.3rem; font-weight: 700; }
 .nav-section { margin-bottom: 4px; }
-.nav-section-trigger { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--color-text); cursor: pointer; font: inherit; font-weight: 600; text-align: left; }
+.nav-section-trigger { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--color-text); cursor: pointer; font: inherit; font-weight: 600; text-align: start; }
 .nav-section-trigger:hover { background: var(--color-surface-muted); }
 .nav-chevron { color: var(--color-muted); font-size: 1.4rem; line-height: 1; transform: rotate(90deg); }
 .nav-section-trigger[aria-expanded="true"] .nav-chevron { transform: rotate(-90deg); }
-.nav-section-items { display: grid; margin-left: 16px; border-left: 1px solid var(--color-border); }
-.sidebar a { display: block; border-radius: 0 999px 999px 0; padding: 10px 14px; color: var(--color-text); font-size: .95rem; line-height: 1.4; }
+.nav-section-items { display: grid; margin-inline-start: 16px; border-inline-start: 1px solid var(--color-border); }
+.sidebar a { display: block; border-start-end-radius: 999px; border-end-end-radius: 999px; padding: 10px 14px; color: var(--color-text); font-size: .95rem; line-height: 1.4; }
 .sidebar a:hover { background: var(--color-surface-muted); }
 .sidebar a.router-link-active { background: #ededed; color: #202020; font-weight: 700; }
 .navigation-empty { color: var(--color-muted); padding: 12px; }
@@ -444,16 +453,16 @@ svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width:
 .user-panel .guide-button { background: var(--color-accent-soft); border-color: transparent; }
 .user-panel button:disabled { opacity: .5; cursor: default; }
 .content { min-width: 0; padding: 32px; }
-.navigation-open .content { margin-left: var(--sidebar-width); }
+.navigation-open .content { margin-inline-start: var(--sidebar-width); }
 .navigation-backdrop { display: none; }
-.skip-link { position: fixed; top: -100px; left: 16px; z-index: 60; padding: 12px 20px; background: white; color: var(--color-accent); border-radius: 6px; }
+.skip-link { position: fixed; top: -100px; inset-inline-start: 16px; z-index: 60; padding: 12px 20px; background: white; color: var(--color-accent); border-radius: 6px; }
 .skip-link:focus { top: 12px; }
 @media (max-width: 1100px) { .content { padding: 24px; } }
 @media (max-width: 900px) {
   .app-shell { --header-height: 64px; }
   .app-topbar { padding: 0 16px; gap: 12px; }
-  .topbar-title { font-size: 1rem; padding-left: 12px; }
-  .navigation-open .content { margin-left: 0; }
+  .topbar-title { font-size: 1rem; padding-inline-start: 12px; }
+  .navigation-open .content { margin-inline-start: 0; }
   .sidebar { width: min(320px, 88vw); box-shadow: 8px 0 24px #152d4820; }
   .navigation-backdrop { display: block; position: fixed; inset: var(--header-height) 0 0; border: 0; background: #10233855; z-index: 25; }
 }

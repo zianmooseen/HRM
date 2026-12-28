@@ -2,146 +2,146 @@
   <section class="page payroll-page">
     <header>
       <div>
-        <h1>Payroll</h1>
-        <p class="muted">Set up allowances and deductions, run payroll periods, and review generated payslips.</p>
+        <h1>{{ $t("Payroll") }}</h1>
+        <p class="muted">{{ $t("Set up allowances and deductions, run payroll periods, and review generated payslips.") }}</p>
       </div>
     </header>
 
     <section class="panel-grid">
-      <ActionFormPanel v-model:open="forms.component" footer-cancel-only action-label="Add allowance or deduction" :busy="savingComponent" @create="resetComponentDraft" @cancel="resetComponentDraft">
+      <ActionFormPanel v-model:open="forms.component" footer-cancel-only :action-label="$t('Add allowance or deduction')" :busy="savingComponent" @create="resetComponentDraft" @cancel="resetComponentDraft">
         <form class="form-grid" @submit.prevent="createComponent">
           <label>
-            Code
+            {{ $t("Code") }}
             <input v-model="componentForm.code" required>
           </label>
           <label>
-            Name
+            {{ $t("Name") }}
             <input v-model="componentForm.name" required>
           </label>
           <label>
-            Type
+            {{ $t("Type") }}
             <select v-model="componentForm.type" required>
-              <option value="earning">Allowance</option>
-              <option value="deduction">Deduction</option>
+              <option value="earning">{{ $t("Allowance") }}</option>
+              <option value="deduction">{{ $t("Deduction") }}</option>
             </select>
           </label>
           <label>
-            Status
+            {{ $t("Status") }}
             <select v-model="componentForm.status" required>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
+              <option value="active">{{ $t("Active") }}</option>
+              <option value="inactive">{{ $t("Inactive") }}</option>
             </select>
           </label>
-          <p v-if="componentError" class="error">{{ componentError }}</p>
-          <button type="submit" :disabled="savingComponent">{{ savingComponent ? 'Saving...' : 'Create allowance or deduction' }}</button>
+          <p v-if="componentError" class="error">{{ $t(componentError) }}</p>
+          <button type="submit" :disabled="savingComponent">{{ savingComponent ? $t("Saving...") : $t("Create allowance or deduction") }}</button>
         </form>
       </ActionFormPanel>
 
-      <ActionFormPanel v-model:open="forms.assignment" footer-cancel-only action-label="Assign pay item" :busy="savingAssignment" @create="resetAssignmentDraft" @cancel="resetAssignmentDraft">
+      <ActionFormPanel v-model:open="forms.assignment" footer-cancel-only :action-label="$t('Assign pay item')" :busy="savingAssignment" @create="resetAssignmentDraft" @cancel="resetAssignmentDraft">
         <form class="form-grid" @submit.prevent="assignComponent">
           <label>
-            Employee
+            {{ $t("Employee") }}
             <select v-model.number="assignmentForm.employee_id" required>
-              <option disabled :value="0">Select employee</option>
+              <option disabled :value="0">{{ $t("Select employee") }}</option>
               <option v-for="employee in employees" :key="employee.id" :value="employee.id">
                 {{ employee.display_name }} ({{ employee.employee_code }})
               </option>
             </select>
           </label>
           <label>
-            Allowance or deduction
+            {{ $t("Allowance or deduction") }}
             <select v-model.number="assignmentForm.salary_component_id" required>
-              <option disabled :value="0">Select allowance or deduction</option>
+              <option disabled :value="0">{{ $t("Select allowance or deduction") }}</option>
               <option v-for="component in components" :key="component.id" :value="component.id">
-                {{ component.name }} · {{ component.type === 'deduction' ? 'Deduction' : 'Allowance' }}
+                {{ component.name }} · {{ component.type === 'deduction' ? $t("Deduction") : $t("Allowance") }}
               </option>
             </select>
           </label>
           <label>
-            Amount
+            {{ $t("Amount") }}
             <input v-model.number="assignmentForm.amount" type="number" min="0" step="0.01" max="9999999999.99" required>
           </label>
           <label>
-            Effective from
+            {{ $t("Effective from") }}
             <input v-model="assignmentForm.effective_from" type="date" required>
           </label>
-          <p v-if="assignmentError" class="error">{{ assignmentError }}</p>
-          <button type="submit" :disabled="savingAssignment">{{ savingAssignment ? 'Saving...' : 'Assign pay item' }}</button>
+          <p v-if="assignmentError" class="error">{{ $t(assignmentError) }}</p>
+          <button type="submit" :disabled="savingAssignment">{{ savingAssignment ? $t("Saving...") : $t("Assign pay item") }}</button>
         </form>
       </ActionFormPanel>
 
-      <ActionFormPanel v-model:open="forms.period" footer-cancel-only action-label="Create payroll period" :busy="savingPeriod" :disabled="Boolean(organizationScope.branchId)" @create="resetPeriodDraft" @cancel="resetPeriodDraft">
+      <ActionFormPanel v-model:open="forms.period" footer-cancel-only :action-label="$t('Create payroll period')" :busy="savingPeriod" :disabled="Boolean(organizationScope.branchId)" @create="resetPeriodDraft" @cancel="resetPeriodDraft">
         <form class="form-grid" @submit.prevent="createPeriod">
           <label v-if="canViewWpsSettings">
-            MoHRE establishment
+            {{ $t("MoHRE establishment") }}
             <select v-model.number="periodForm.mohre_establishment_id">
-              <option :value="0">Use company default</option>
+              <option :value="0">{{ $t("Use company default") }}</option>
               <option v-for="setting in wpsSettings" :key="setting.mohre_establishment_id" :value="setting.mohre_establishment_id">
-                {{ setting.establishment?.establishment_name || `Establishment #${setting.mohre_establishment_id}` }}
+                {{ setting.establishment?.establishment_name || $t("Establishment #{0}", [setting.mohre_establishment_id]) }}
               </option>
             </select>
           </label>
           <label v-if="canViewWpsSettings">
-            WPS provider
+            {{ $t("WPS provider") }}
             <select v-model.number="periodForm.wps_provider_id">
-              <option :value="0">Use establishment provider</option>
+              <option :value="0">{{ $t("Use establishment provider") }}</option>
               <option v-for="provider in wpsProviders" :key="provider.id" :value="provider.id">{{ provider.name }}</option>
             </select>
           </label>
           <label>
-            Period start
+            {{ $t("Period start") }}
             <input v-model="periodForm.period_start" type="date" required>
           </label>
           <label>
-            Period end
+            {{ $t("Period end") }}
             <input v-model="periodForm.period_end" type="date" required>
           </label>
           <label>
-            Pay date
+            {{ $t("Pay date") }}
             <input v-model="periodForm.pay_date" type="date">
           </label>
           <label v-if="canViewWpsSettings">
-            WPS due date
+            {{ $t("WPS due date") }}
             <input v-model="periodForm.payroll_due_date" type="date">
           </label>
-          <p v-if="periodError" class="error">{{ periodError }}</p>
-          <button type="submit" :disabled="savingPeriod || Boolean(organizationScope.branchId)">{{ savingPeriod ? 'Saving...' : 'Create period' }}</button>
+          <p v-if="periodError" class="error">{{ $t(periodError) }}</p>
+          <button type="submit" :disabled="savingPeriod || Boolean(organizationScope.branchId)">{{ savingPeriod ? $t("Saving...") : $t("Create period") }}</button>
         </form>
       </ActionFormPanel>
     </section>
 
     <section>
-      <h2>Payroll Periods</h2>
-      <p v-if="loading">Loading payroll...</p>
-      <p v-else-if="loadError" class="error">{{ loadError }}</p>
-      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredPeriods" label="Payroll periods" :focus-index="filteredPeriods.findIndex(period => String(period.id) === route.query.period)">
+      <h2>{{ $t("Payroll Periods") }}</h2>
+      <p v-if="loading">{{ $t("Loading payroll...") }}</p>
+      <p v-else-if="loadError" class="error">{{ $t(loadError) }}</p>
+      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredPeriods" :label="$t('Payroll periods')" :focus-index="filteredPeriods.findIndex(period => String(period.id) === route.query.period)">
         <table>
         <thead>
           <tr>
-            <th>Period</th>
-            <th>Pay date</th>
-            <th>Status</th>
-            <th>Payslips</th>
+            <th>{{ $t("Period") }}</th>
+            <th>{{ $t("Pay date") }}</th>
+            <th>{{ $t("Status") }}</th>
+            <th>{{ $t("Payslips") }}</th>
             <th></th>
           </tr>
           <tr class="column-filter-row">
-            <th><TableColumnFilter v-model="periodColumnFilters.period" label="Filter payroll period" /></th>
-            <th><TableColumnFilter v-model="periodColumnFilters.payDate" label="Filter pay date" type="date" /></th>
-            <th><TableColumnFilter v-model="periodColumnFilters.status" label="Filter payroll status" /></th>
-            <th><TableColumnFilter v-model="periodColumnFilters.payslips" label="Filter payslip count" /></th>
+            <th><TableColumnFilter v-model="periodColumnFilters.period" :label="$t('Filter payroll period')" /></th>
+            <th><TableColumnFilter v-model="periodColumnFilters.payDate" :label="$t('Filter pay date')" type="date" /></th>
+            <th><TableColumnFilter v-model="periodColumnFilters.status" :label="$t('Filter payroll status')" /></th>
+            <th><TableColumnFilter v-model="periodColumnFilters.payslips" :label="$t('Filter payslip count')" /></th>
             <th></th>
           </tr>
         </thead>
         <tbody>
           <template v-for="period in pageRows" :key="period.id">
             <tr :class="{ 'period-row-active': selectedPeriod?.id === period.id }">
-              <td>{{ period.period_start }} to {{ period.period_end }}</td>
+              <td>{{ period.period_start }} {{ $t("to") }} {{ period.period_end }}</td>
               <td>{{ period.pay_date || '-' }}</td>
-              <td>{{ label(period.status) }}</td>
+              <td>{{ $t(label(period.status)) }}</td>
               <td>{{ period.payslips_count ?? 0 }}</td>
               <td class="table-actions">
                 <button type="button" class="secondary" @click="togglePeriod(period)">
-                  {{ selectedPeriod?.id === period.id ? 'Close' : 'Open' }}
+                  {{ selectedPeriod?.id === period.id ? $t("Close") : $t("Open") }}
                 </button>
                 <button
                   v-if="!organizationScope.branchId && period.status !== 'approved'"
@@ -149,14 +149,14 @@
                   class="secondary"
                   @click="runPeriod(period)"
                 >
-                  Run
+                  {{ $t("Run") }}
                 </button>
                 <button
                   v-if="!organizationScope.branchId && period.status === 'processed'"
                   type="button"
                   @click="approvePeriod(period)"
                 >
-                  Approve
+                  {{ $t("Approve") }}
                 </button>
               </td>
             </tr>
@@ -165,8 +165,8 @@
                 <section class="period-detail">
                   <header class="period-detail-heading">
                     <div>
-                      <h3>Payslips</h3>
-                      <p class="muted">{{ selectedPeriod.period_start }} to {{ selectedPeriod.period_end }}</p>
+                      <h3>{{ $t("Payslips") }}</h3>
+                      <p class="muted">{{ selectedPeriod.period_start }} {{ $t("to") }} {{ selectedPeriod.period_end }}</p>
                     </div>
                     <button
                       v-if="!organizationScope.branchId && selectedPeriod.status === 'approved' && canGenerateSalaryTransfers"
@@ -174,36 +174,36 @@
                       :disabled="generatingWps"
                       @click="generateWps(selectedPeriod)"
                     >
-                      {{ generatingWps ? 'Generating...' : 'Generate WPS export' }}
+                      {{ generatingWps ? $t("Generating...") : $t("Generate WPS export") }}
                     </button>
                   </header>
 
                   <section v-if="wpsErrors.length" class="wps-validation">
-                    <strong>WPS export cannot be generated yet</strong>
-                    <p>Correct the following employee details and try again:</p>
+                    <strong>{{ $t("WPS export cannot be generated yet") }}</strong>
+                    <p>{{ $t("Correct the following employee details and try again:") }}</p>
                     <ul>
-                      <li v-for="message in wpsErrors" :key="message">{{ message }}</li>
+                      <li v-for="message in wpsErrors" :key="message">{{ $t(message) }}</li>
                     </ul>
                   </section>
 
-                  <PagedTable v-slot="{ pageRows: payslipRows }" :rows="filteredPayslips" label="Payslips" :focus-index="filteredPayslips.findIndex(payslip => String(payslip.id) === route.query.payslip)">
+                  <PagedTable v-slot="{ pageRows: payslipRows }" :rows="filteredPayslips" :label="$t('Payslips')" :focus-index="filteredPayslips.findIndex(payslip => String(payslip.id) === route.query.payslip)">
                     <table class="payslip-table">
                     <thead>
                       <tr>
-                        <th>Employee</th>
-                        <th>Gross</th>
-                        <th>Deductions</th>
-                        <th>Net</th>
-                        <th>Status</th>
-                        <th>Pay items</th>
+                        <th>{{ $t("Employee") }}</th>
+                        <th>{{ $t("Gross") }}</th>
+                        <th>{{ $t("Deductions") }}</th>
+                        <th>{{ $t("Net") }}</th>
+                        <th>{{ $t("Status") }}</th>
+                        <th>{{ $t("Pay items") }}</th>
                       </tr>
                       <tr class="column-filter-row">
-                        <th><TableColumnFilter v-model="payslipColumnFilters.employee" label="Filter payslip employee" /></th>
-                        <th><TableColumnFilter v-model="payslipColumnFilters.gross" label="Filter gross pay" /></th>
-                        <th><TableColumnFilter v-model="payslipColumnFilters.deductions" label="Filter deductions" /></th>
-                        <th><TableColumnFilter v-model="payslipColumnFilters.net" label="Filter net pay" /></th>
-                        <th><TableColumnFilter v-model="payslipColumnFilters.status" label="Filter payslip status" /></th>
-                        <th><TableColumnFilter v-model="payslipColumnFilters.items" label="Filter pay items" /></th>
+                        <th><TableColumnFilter v-model="payslipColumnFilters.employee" :label="$t('Filter payslip employee')" /></th>
+                        <th><TableColumnFilter v-model="payslipColumnFilters.gross" :label="$t('Filter gross pay')" /></th>
+                        <th><TableColumnFilter v-model="payslipColumnFilters.deductions" :label="$t('Filter deductions')" /></th>
+                        <th><TableColumnFilter v-model="payslipColumnFilters.net" :label="$t('Filter net pay')" /></th>
+                        <th><TableColumnFilter v-model="payslipColumnFilters.status" :label="$t('Filter payslip status')" /></th>
+                        <th><TableColumnFilter v-model="payslipColumnFilters.items" :label="$t('Filter pay items')" /></th>
                       </tr>
                     </thead>
                     <tbody>
@@ -218,7 +218,7 @@
                         <td>{{ payslip.gross_pay }}</td>
                         <td>{{ payslip.total_deductions }}</td>
                         <td>{{ payslip.net_pay }}</td>
-                        <td>{{ label(payslip.status) }}</td>
+                        <td>{{ $t(label(payslip.status)) }}</td>
                         <td>
                           <ul class="payslip-items">
                             <li v-for="item in payslip.items || []" :key="item.id">
@@ -229,7 +229,7 @@
                         </td>
                       </tr>
                       <tr v-if="filteredPayslips.length === 0">
-                        <td colspan="6">Run payroll to generate payslips.</td>
+                        <td colspan="6">{{ $t("Run payroll to generate payslips.") }}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -239,7 +239,7 @@
             </tr>
           </template>
           <tr v-if="filteredPeriods.length === 0">
-            <td colspan="5">No payroll periods found.</td>
+            <td colspan="5">{{ $t("No payroll periods found.") }}</td>
           </tr>
         </tbody>
       </table>
@@ -249,28 +249,28 @@
     <section v-if="canViewSalaryTransfers">
       <div class="section-heading">
         <div>
-          <h2>WPS Exports</h2>
-          <p class="muted">Generated payroll files for UAE Wage Protection System submission tracking.</p>
+          <h2>{{ $t("WPS Exports") }}</h2>
+          <p class="muted">{{ $t("Generated payroll files for UAE Wage Protection System submission tracking.") }}</p>
         </div>
-        <NuxtLink class="secondary-link" to="/payroll/wps">Open WPS operations</NuxtLink>
+        <NuxtLink class="secondary-link" to="/payroll/wps">{{ $t("Open WPS operations") }}</NuxtLink>
       </div>
-      <PagedTable v-slot="{ pageRows }" :rows="filteredWpsBatches" label="WPS exports">
+      <PagedTable v-slot="{ pageRows }" :rows="filteredWpsBatches" :label="$t('WPS exports')">
         <table>
         <thead>
           <tr>
-            <th>Batch</th>
-            <th>Salary month</th>
-            <th>Records</th>
-            <th>Total</th>
-            <th>Status</th>
+            <th>{{ $t("Batch") }}</th>
+            <th>{{ $t("Salary month") }}</th>
+            <th>{{ $t("Records") }}</th>
+            <th>{{ $t("Total") }}</th>
+            <th>{{ $t("Status") }}</th>
             <th></th>
           </tr>
           <tr class="column-filter-row">
-            <th><TableColumnFilter v-model="wpsColumnFilters.batch" label="Filter WPS batch" /></th>
-            <th><TableColumnFilter v-model="wpsColumnFilters.month" label="Filter salary month" /></th>
-            <th><TableColumnFilter v-model="wpsColumnFilters.records" label="Filter WPS record count" /></th>
-            <th><TableColumnFilter v-model="wpsColumnFilters.total" label="Filter WPS total" /></th>
-            <th><TableColumnFilter v-model="wpsColumnFilters.status" label="Filter WPS status" /></th>
+            <th><TableColumnFilter v-model="wpsColumnFilters.batch" :label="$t('Filter WPS batch')" /></th>
+            <th><TableColumnFilter v-model="wpsColumnFilters.month" :label="$t('Filter salary month')" /></th>
+            <th><TableColumnFilter v-model="wpsColumnFilters.records" :label="$t('Filter WPS record count')" /></th>
+            <th><TableColumnFilter v-model="wpsColumnFilters.total" :label="$t('Filter WPS total')" /></th>
+            <th><TableColumnFilter v-model="wpsColumnFilters.status" :label="$t('Filter WPS status')" /></th>
             <th></th>
           </tr>
         </thead>
@@ -280,19 +280,19 @@
             <td>{{ batch.salary_month }}</td>
             <td>{{ batch.record_count }}</td>
             <td>{{ batch.total_amount }}</td>
-            <td>{{ label(batch.status) }}</td>
+            <td>{{ $t(label(batch.status)) }}</td>
             <td v-if="!organizationScope.branchId" class="table-actions">
-              <a class="secondary-link" :href="downloadWpsUrl(batch)" target="_blank">Download</a>
-              <button v-if="batch.status === 'generated'" type="button" class="secondary" @click="updateWpsStatus(batch, 'submitted')">Mark submitted</button>
-              <button v-if="batch.status === 'submitted'" type="button" class="secondary" @click="updateWpsStatus(batch, 'processing')">Mark processing</button>
-              <button v-if="['submitted', 'processing'].includes(batch.status)" type="button" class="secondary" @click="updateWpsStatus(batch, 'accepted')">Mark accepted</button>
-              <button v-if="['submitted', 'processing'].includes(batch.status)" type="button" class="secondary" @click="updateWpsStatus(batch, 'partially_accepted')">Mark partial</button>
-              <button v-if="['submitted', 'processing'].includes(batch.status)" type="button" class="secondary" @click="updateWpsStatus(batch, 'rejected')">Mark rejected</button>
+              <a class="secondary-link" :href="downloadWpsUrl(batch)" target="_blank">{{ $t("Download") }}</a>
+              <button v-if="batch.status === 'generated'" type="button" class="secondary" @click="updateWpsStatus(batch, 'submitted')">{{ $t("Mark submitted") }}</button>
+              <button v-if="batch.status === 'submitted'" type="button" class="secondary" @click="updateWpsStatus(batch, 'processing')">{{ $t("Mark processing") }}</button>
+              <button v-if="['submitted', 'processing'].includes(batch.status)" type="button" class="secondary" @click="updateWpsStatus(batch, 'accepted')">{{ $t("Mark accepted") }}</button>
+              <button v-if="['submitted', 'processing'].includes(batch.status)" type="button" class="secondary" @click="updateWpsStatus(batch, 'partially_accepted')">{{ $t("Mark partial") }}</button>
+              <button v-if="['submitted', 'processing'].includes(batch.status)" type="button" class="secondary" @click="updateWpsStatus(batch, 'rejected')">{{ $t("Mark rejected") }}</button>
             </td>
-            <td v-else>Company-wide actions</td>
+            <td v-else>{{ $t("Company-wide actions") }}</td>
           </tr>
           <tr v-if="filteredWpsBatches.length === 0">
-            <td colspan="6">No WPS exports generated yet.</td>
+            <td colspan="6">{{ $t("No WPS exports generated yet.") }}</td>
           </tr>
         </tbody>
       </table>

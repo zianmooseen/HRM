@@ -2,90 +2,90 @@
   <section class="page">
     <header>
       <div>
-        <h1>Leave</h1>
-        <p class="muted">Submit requests, review approvals, and monitor employee leave balances.</p>
+        <h1>{{ $t("Leave") }}</h1>
+        <p class="muted">{{ $t("Submit requests, review approvals, and monitor employee leave balances.") }}</p>
       </div>
     </header>
 
-    <ActionFormPanel v-if="auth.hasPermission('leave.create') || editingId" v-model:open="forms.leave" action-label="New leave request" :title="editingId ? 'Edit upcoming leave' : undefined" :busy="saving" @create="resetForm" @cancel="resetForm">
+    <ActionFormPanel v-if="auth.hasPermission('leave.create') || editingId" v-model:open="forms.leave" :action-label="$t('New leave request')" :title="editingId ? $t(&quot;Edit upcoming leave&quot;) : undefined" :busy="saving" @create="resetForm" @cancel="resetForm">
       <form class="form-grid" @submit.prevent="submit">
         <label>
-          Employee
+          {{ $t("Employee") }}
           <select v-model.number="form.employee_id" :disabled="Boolean(editingId)" required>
-            <option disabled :value="0">Select employee</option>
+            <option disabled :value="0">{{ $t("Select employee") }}</option>
             <option v-for="employee in employees" :key="employee.id" :value="employee.id">
               {{ employee.display_name }} ({{ employee.employee_code }})
             </option>
           </select>
         </label>
         <label>
-          Leave type
+          {{ $t("Leave type") }}
           <select v-model.number="form.leave_type_id" required>
-            <option disabled :value="0">Select leave type</option>
+            <option disabled :value="0">{{ $t("Select leave type") }}</option>
             <option v-for="leaveType in leaveTypes" :key="leaveType.id" :value="leaveType.id">
               {{ leaveType.name }}
             </option>
           </select>
         </label>
         <label>
-          Start date
+          {{ $t("Start date") }}
           <input ref="leaveStartInput" v-model="form.start_date" type="date" required>
         </label>
         <label>
-          End date
+          {{ $t("End date") }}
           <input v-model="form.end_date" type="date" required>
         </label>
         <section v-if="dayCalculation" class="day-preview">
-          <strong>{{ dayCalculation.working_days }} balance days</strong>
-          <span>{{ dayCalculation.total_days }} calendar days</span>
+          <strong>{{ dayCalculation.working_days }} {{ $t("balance days") }}</strong>
+          <span>{{ dayCalculation.total_days }} {{ $t("calendar days") }}</span>
           <span v-if="dayCalculation.public_holidays_count > 0">
-            {{ dayCalculation.public_holidays_count }} public holiday{{ dayCalculation.public_holidays_count === 1 ? '' : 's' }} excluded
+            {{ dayCalculation.public_holidays_count }} {{ $t("public holiday") }}{{ dayCalculation.public_holidays_count === 1 ? '' : 's' }} {{ $t("excluded") }}
           </span>
         </section>
-        <p v-if="dayCalculationError" class="error full">{{ dayCalculationError }}</p>
+        <p v-if="dayCalculationError" class="error full">{{ $t(dayCalculationError) }}</p>
         <ul v-if="excludedPublicHolidays.length > 0" class="holiday-list full">
           <li v-for="holiday in excludedPublicHolidays" :key="holiday.date">
             {{ holiday.date }} · {{ holiday.name }}
           </li>
         </ul>
         <label v-if="selectedLeaveType?.code === 'sick_leave' || selectedLeaveType?.requires_document">
-          Medical certificate
+          {{ $t("Medical certificate") }}
           <select v-model="form.medical_certificate_document_id">
-            <option value="">Select uploaded certificate</option>
+            <option value="">{{ $t("Select uploaded certificate") }}</option>
             <option v-for="document in medicalCertificates" :key="document.id" :value="String(document.id)">
               {{ document.title }} · {{ document.original_file_name }}
             </option>
           </select>
         </label>
         <label class="full">
-          Reason
+          {{ $t("Reason") }}
           <textarea v-model="form.reason" rows="3" />
         </label>
-        <p v-if="error" class="error">{{ error }}</p>
-        <button type="submit" :disabled="saving">{{ saving ? 'Saving...' : editingId ? 'Save changes' : 'Submit leave request' }}</button>
+        <p v-if="error" class="error">{{ $t(error) }}</p>
+        <button type="submit" :disabled="saving">{{ saving ? $t("Saving...") : editingId ? $t("Save changes") : $t("Submit leave request") }}</button>
       </form>
     </ActionFormPanel>
 
     <section>
-      <h2>Pending approvals</h2>
-      <p v-if="pendingRequests.length === 0" class="muted">No leave requests are waiting for approval.</p>
-      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredPendingRequests" label="Pending leave requests">
+      <h2>{{ $t("Pending approvals") }}</h2>
+      <p v-if="pendingRequests.length === 0" class="muted">{{ $t("No leave requests are waiting for approval.") }}</p>
+      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredPendingRequests" :label="$t('Pending leave requests')">
         <table>
         <thead>
           <tr>
-            <th>Employee</th>
-            <th>Type</th>
-            <th>Dates</th>
-            <th>Requested</th>
-            <th>Available before approval</th>
+            <th>{{ $t("Employee") }}</th>
+            <th>{{ $t("Type") }}</th>
+            <th>{{ $t("Dates") }}</th>
+            <th>{{ $t("Requested") }}</th>
+            <th>{{ $t("Available before approval") }}</th>
             <th></th>
           </tr>
           <tr class="column-filter-row">
-            <th><TableColumnFilter v-model="pendingColumnFilters.employee" label="Filter pending employee" /></th>
-            <th><TableColumnFilter v-model="pendingColumnFilters.type" label="Filter pending leave type" /></th>
-            <th><TableColumnFilter v-model="pendingColumnFilters.dates" label="Filter pending dates" /></th>
-            <th><TableColumnFilter v-model="pendingColumnFilters.requested" label="Filter requested days" /></th>
-            <th><TableColumnFilter v-model="pendingColumnFilters.available" label="Filter available balance" /></th>
+            <th><TableColumnFilter v-model="pendingColumnFilters.employee" :label="$t('Filter pending employee')" /></th>
+            <th><TableColumnFilter v-model="pendingColumnFilters.type" :label="$t('Filter pending leave type')" /></th>
+            <th><TableColumnFilter v-model="pendingColumnFilters.dates" :label="$t('Filter pending dates')" /></th>
+            <th><TableColumnFilter v-model="pendingColumnFilters.requested" :label="$t('Filter requested days')" /></th>
+            <th><TableColumnFilter v-model="pendingColumnFilters.available" :label="$t('Filter available balance')" /></th>
             <th></th>
           </tr>
         </thead>
@@ -93,8 +93,8 @@
           <tr v-for="request in pageRows" :key="`pending-${request.id}`">
             <td>{{ request.employee?.display_name || '-' }}</td>
             <td>{{ request.leave_type?.name || '-' }}</td>
-            <td>{{ request.start_date }} to {{ request.end_date }}</td>
-            <td>{{ request.working_days }} days</td>
+            <td>{{ request.start_date }} {{ $t("to") }} {{ request.end_date }}</td>
+            <td>{{ request.working_days }} {{ $t("days") }}</td>
             <td>{{ availableBeforeApproval(request) }}</td>
             <td class="table-actions">
               <button
@@ -104,7 +104,7 @@
                 class="secondary"
                 @click="approve(request)"
               >
-                Approve
+                {{ $t("Approve") }}
               </button>
               <button
                 v-if="auth.hasPermission('leave.reject')"
@@ -112,7 +112,7 @@
                 class="danger"
                 @click="reject(request)"
               >
-                Reject
+                {{ $t("Reject") }}
               </button>
             </td>
           </tr>
@@ -122,51 +122,51 @@
     </section>
 
     <section>
-      <h2>Requests</h2>
+      <h2>{{ $t("Requests") }}</h2>
       <section class="filters">
         <label>
-          Employee
+          {{ $t("Employee") }}
           <select v-model.number="filters.employee_id" @change="loadRequests">
-            <option :value="0">All employees</option>
+            <option :value="0">{{ $t("All employees") }}</option>
             <option v-for="employee in employees" :key="employee.id" :value="employee.id">
               {{ employee.display_name }}
             </option>
           </select>
         </label>
         <label>
-          Status
+          {{ $t("Status") }}
           <select v-model="filters.status" @change="loadRequests">
-            <option value="">All statuses</option>
-            <option value="pending">Pending</option>
-            <option value="cancelled">Cancelled</option>
-            <option value="approved">Approved</option>
-            <option value="rejected">Rejected</option>
+            <option value="">{{ $t("All statuses") }}</option>
+            <option value="pending">{{ $t("Pending") }}</option>
+            <option value="cancelled">{{ $t("Cancelled") }}</option>
+            <option value="approved">{{ $t("Approved") }}</option>
+            <option value="rejected">{{ $t("Rejected") }}</option>
           </select>
         </label>
       </section>
 
-      <p v-if="actionError" class="error">{{ actionError }}</p>
-      <p v-if="loading">Loading leave requests...</p>
-      <p v-else-if="loadError" class="error">{{ loadError }}</p>
-      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredRequests" label="Leave requests">
+      <p v-if="actionError" class="error">{{ $t(actionError) }}</p>
+      <p v-if="loading">{{ $t("Loading leave requests...") }}</p>
+      <p v-else-if="loadError" class="error">{{ $t(loadError) }}</p>
+      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredRequests" :label="$t('Leave requests')">
         <table>
         <thead>
           <tr>
-            <th>Employee</th>
-            <th>Type</th>
-            <th>Dates</th>
-            <th>Days</th>
-            <th>Status</th>
-            <th>Latest note</th>
+            <th>{{ $t("Employee") }}</th>
+            <th>{{ $t("Type") }}</th>
+            <th>{{ $t("Dates") }}</th>
+            <th>{{ $t("Days") }}</th>
+            <th>{{ $t("Status") }}</th>
+            <th>{{ $t("Latest note") }}</th>
             <th></th>
           </tr>
           <tr class="column-filter-row">
-            <th><TableColumnFilter v-model="requestColumnFilters.employee" label="Filter request employee" /></th>
-            <th><TableColumnFilter v-model="requestColumnFilters.type" label="Filter request leave type" /></th>
-            <th><TableColumnFilter v-model="requestColumnFilters.dates" label="Filter request dates" /></th>
-            <th><TableColumnFilter v-model="requestColumnFilters.days" label="Filter request days" /></th>
-            <th><TableColumnFilter v-model="requestColumnFilters.status" label="Filter request status" /></th>
-            <th><TableColumnFilter v-model="requestColumnFilters.note" label="Filter latest note" /></th>
+            <th><TableColumnFilter v-model="requestColumnFilters.employee" :label="$t('Filter request employee')" /></th>
+            <th><TableColumnFilter v-model="requestColumnFilters.type" :label="$t('Filter request leave type')" /></th>
+            <th><TableColumnFilter v-model="requestColumnFilters.dates" :label="$t('Filter request dates')" /></th>
+            <th><TableColumnFilter v-model="requestColumnFilters.days" :label="$t('Filter request days')" /></th>
+            <th><TableColumnFilter v-model="requestColumnFilters.status" :label="$t('Filter request status')" /></th>
+            <th><TableColumnFilter v-model="requestColumnFilters.note" :label="$t('Filter latest note')" /></th>
             <th></th>
           </tr>
         </thead>
@@ -174,9 +174,9 @@
           <tr v-for="request in pageRows" :key="request.id">
             <td>{{ request.employee?.display_name || '-' }}</td>
             <td>{{ request.leave_type?.name || '-' }}</td>
-            <td>{{ request.start_date }} to {{ request.end_date }}</td>
-            <td>{{ request.working_days }} working / {{ request.total_days }} total</td>
-            <td>{{ label(request.status) }}</td>
+            <td>{{ request.start_date }} {{ $t("to") }} {{ request.end_date }}</td>
+            <td>{{ request.working_days }} {{ $t("working /") }} {{ request.total_days }} {{ $t("total") }}</td>
+            <td>{{ $t(label(request.status)) }}</td>
             <td>{{ latestNote(request) }}</td>
             <td class="table-actions">
               <button
@@ -185,14 +185,14 @@
                 class="secondary"
                 :disabled="saving"
                 @click="editApproved(request)"
-              >Edit upcoming leave</button>
+              >{{ $t("Edit upcoming leave") }}</button>
               <button
                 v-if="request.leave_type?.code === 'sick_leave'"
                 type="button"
                 class="secondary"
                 @click="previewSickPay(request)"
               >
-                Preview pay
+                {{ $t("Preview pay") }}
               </button>
               <button
                 v-if="request.status === 'pending' && auth.hasPermission('leave.approve')"
@@ -200,7 +200,7 @@
                 class="secondary"
                 @click="approve(request)"
               >
-                Approve
+                {{ $t("Approve") }}
               </button>
               <button
                 v-if="request.status === 'pending' && auth.hasPermission('leave.reject')"
@@ -208,12 +208,12 @@
                 class="danger"
                 @click="reject(request)"
               >
-                Reject
+                {{ $t("Reject") }}
               </button>
             </td>
           </tr>
           <tr v-if="filteredRequests.length === 0">
-            <td colspan="7">No leave requests found.</td>
+            <td colspan="7">{{ $t("No leave requests found.") }}</td>
           </tr>
         </tbody>
       </table>
@@ -223,36 +223,36 @@
     <section v-if="sickPayPreview" class="pay-preview">
       <header>
         <div>
-          <h2>Sick Pay Preview</h2>
+          <h2>{{ $t("Sick Pay Preview") }}</h2>
           <p class="muted">
-            Request #{{ sickPayPreview.requestId }} · {{ sickPayPreview.calculation.eligible ? 'Eligible' : sickPayPreview.calculation.reason }}
+            {{ $t("Request #") }}{{ sickPayPreview.requestId }} · {{ sickPayPreview.calculation.eligible ? $t("Eligible") : sickPayPreview.calculation.reason }}
           </p>
         </div>
       </header>
 
-      <PagedTable v-slot="{ pageRows }" :rows="filteredPayItems" label="Leave pay items">
+      <PagedTable v-slot="{ pageRows }" :rows="filteredPayItems" :label="$t('Leave pay items')">
         <table>
         <thead>
           <tr>
-            <th>Tier</th>
-            <th>Days</th>
-            <th>Pay %</th>
-            <th>Daily wage</th>
-            <th>Gross pay</th>
-            <th>Deduction</th>
+            <th>{{ $t("Tier") }}</th>
+            <th>{{ $t("Days") }}</th>
+            <th>{{ $t("Pay %") }}</th>
+            <th>{{ $t("Daily wage") }}</th>
+            <th>{{ $t("Gross pay") }}</th>
+            <th>{{ $t("Deduction") }}</th>
           </tr>
           <tr class="column-filter-row">
-            <th><TableColumnFilter v-model="payColumnFilters.tier" label="Filter pay tier" /></th>
-            <th><TableColumnFilter v-model="payColumnFilters.days" label="Filter pay days" /></th>
-            <th><TableColumnFilter v-model="payColumnFilters.percentage" label="Filter pay percentage" /></th>
-            <th><TableColumnFilter v-model="payColumnFilters.dailyWage" label="Filter daily wage" /></th>
-            <th><TableColumnFilter v-model="payColumnFilters.gross" label="Filter gross pay" /></th>
-            <th><TableColumnFilter v-model="payColumnFilters.deduction" label="Filter deduction" /></th>
+            <th><TableColumnFilter v-model="payColumnFilters.tier" :label="$t('Filter pay tier')" /></th>
+            <th><TableColumnFilter v-model="payColumnFilters.days" :label="$t('Filter pay days')" /></th>
+            <th><TableColumnFilter v-model="payColumnFilters.percentage" :label="$t('Filter pay percentage')" /></th>
+            <th><TableColumnFilter v-model="payColumnFilters.dailyWage" :label="$t('Filter daily wage')" /></th>
+            <th><TableColumnFilter v-model="payColumnFilters.gross" :label="$t('Filter gross pay')" /></th>
+            <th><TableColumnFilter v-model="payColumnFilters.deduction" :label="$t('Filter deduction')" /></th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="item in pageRows" :key="`${sickPayPreview.requestId}-${item.pay_tier}`">
-            <td>{{ label(item.pay_tier) }}</td>
+            <td>{{ $t(label(item.pay_tier)) }}</td>
             <td>{{ item.days }}</td>
             <td>{{ item.pay_percentage }}</td>
             <td>{{ money(item.daily_wage) }}</td>
@@ -265,26 +265,26 @@
     </section>
 
     <section>
-      <h2>Balances</h2>
-      <p v-if="balances.length === 0" class="muted">Balances appear after leave requests are submitted.</p>
-      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredBalances" label="Leave balances">
+      <h2>{{ $t("Balances") }}</h2>
+      <p v-if="balances.length === 0" class="muted">{{ $t("Balances appear after leave requests are submitted.") }}</p>
+      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredBalances" :label="$t('Leave balances')">
         <table>
         <thead>
           <tr>
-            <th>Employee</th>
-            <th>Type</th>
-            <th>Year</th>
-            <th>Used</th>
-            <th>Pending</th>
-            <th>Closing</th>
+            <th>{{ $t("Employee") }}</th>
+            <th>{{ $t("Type") }}</th>
+            <th>{{ $t("Year") }}</th>
+            <th>{{ $t("Used") }}</th>
+            <th>{{ $t("Pending") }}</th>
+            <th>{{ $t("Closing") }}</th>
           </tr>
           <tr class="column-filter-row">
-            <th><TableColumnFilter v-model="balanceColumnFilters.employee" label="Filter balance employee" /></th>
-            <th><TableColumnFilter v-model="balanceColumnFilters.type" label="Filter balance leave type" /></th>
-            <th><TableColumnFilter v-model="balanceColumnFilters.year" label="Filter balance year" /></th>
-            <th><TableColumnFilter v-model="balanceColumnFilters.used" label="Filter used balance" /></th>
-            <th><TableColumnFilter v-model="balanceColumnFilters.pending" label="Filter pending balance" /></th>
-            <th><TableColumnFilter v-model="balanceColumnFilters.closing" label="Filter closing balance" /></th>
+            <th><TableColumnFilter v-model="balanceColumnFilters.employee" :label="$t('Filter balance employee')" /></th>
+            <th><TableColumnFilter v-model="balanceColumnFilters.type" :label="$t('Filter balance leave type')" /></th>
+            <th><TableColumnFilter v-model="balanceColumnFilters.year" :label="$t('Filter balance year')" /></th>
+            <th><TableColumnFilter v-model="balanceColumnFilters.used" :label="$t('Filter used balance')" /></th>
+            <th><TableColumnFilter v-model="balanceColumnFilters.pending" :label="$t('Filter pending balance')" /></th>
+            <th><TableColumnFilter v-model="balanceColumnFilters.closing" :label="$t('Filter closing balance')" /></th>
           </tr>
         </thead>
         <tbody>

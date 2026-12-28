@@ -1,192 +1,192 @@
 <template>
   <section class="page">
     <header>
-      <h1>{{ employee?.display_name || 'Employee' }}</h1>
+      <h1>{{ employee?.display_name || $t("Employee") }}</h1>
       <div class="header-actions">
-        <NuxtLink v-if="payrollReturn" :to="payrollReturn">Back to payroll period</NuxtLink>
+        <NuxtLink v-if="payrollReturn" :to="payrollReturn">{{ $t("Back to payroll period") }}</NuxtLink>
         <NuxtLink v-if="auth.hasPermission('mohre_establishments.view')" :to="`/employees/${route.params.id}/government`">
-          Government identifiers
+          {{ $t("Government identifiers") }}
         </NuxtLink>
-        <NuxtLink :to="`/employees/${route.params.id}/edit`">Edit</NuxtLink>
+        <NuxtLink :to="`/employees/${route.params.id}/edit`">{{ $t("Edit") }}</NuxtLink>
       </div>
     </header>
-    <p v-if="loading">Loading employee...</p>
-    <p v-else-if="error" class="error">{{ error }}</p>
+    <p v-if="loading">{{ $t("Loading employee...") }}</p>
+    <p v-else-if="error" class="error">{{ $t(error) }}</p>
     <dl v-else-if="employee" class="detail-list">
-      <dt>Code</dt>
+      <dt>{{ $t("Code") }}</dt>
       <dd>{{ employee.employee_code }}</dd>
-      <dt>Status</dt>
-      <dd>{{ employee.status }}</dd>
-      <dt>Work email</dt>
+      <dt>{{ $t("Status") }}</dt>
+      <dd>{{ $t(employee.status) }}</dd>
+      <dt>{{ $t("Work email") }}</dt>
       <dd>{{ employee.work_email || '-' }}</dd>
-      <dt>Personal email</dt>
+      <dt>{{ $t("Personal email") }}</dt>
       <dd>{{ employee.personal_email || '-' }}</dd>
-      <dt>Phone</dt>
+      <dt>{{ $t("Phone") }}</dt>
       <dd>{{ employee.phone || '-' }}</dd>
-      <dt>Gender</dt>
-      <dd>{{ employee.gender ? label(employee.gender) : '-' }}</dd>
-      <dt>Date of birth</dt>
+      <dt>{{ $t("Gender") }}</dt>
+      <dd>{{ employee.gender ? $t(label(employee.gender)) : '-' }}</dd>
+      <dt>{{ $t("Date of birth") }}</dt>
       <dd>{{ employee.date_of_birth || '-' }}</dd>
-      <dt>Nationality</dt>
+      <dt>{{ $t("Nationality") }}</dt>
       <dd>{{ employee.nationality || '-' }}</dd>
-      <dt>UAE citizen</dt>
-      <dd>{{ employee.is_uae_citizen ? 'Yes' : 'No' }}</dd>
-      <dt>Skilled worker</dt>
-      <dd>{{ employee.is_skilled_worker ? 'Yes' : 'No' }}</dd>
-      <dt>Skill level</dt>
+      <dt>{{ $t("UAE citizen") }}</dt>
+      <dd>{{ employee.is_uae_citizen ? $t("Yes") : $t("No") }}</dd>
+      <dt>{{ $t("Skilled worker") }}</dt>
+      <dd>{{ employee.is_skilled_worker ? $t("Yes") : $t("No") }}</dd>
+      <dt>{{ $t("Skill level") }}</dt>
       <dd>{{ employee.skill_level || '-' }}</dd>
-      <dt>Work permit type</dt>
+      <dt>{{ $t("Work permit type") }}</dt>
       <dd>{{ employee.work_permit_type || '-' }}</dd>
       <template v-if="employee.government_profile !== undefined">
-        <dt>Work permit number</dt>
+        <dt>{{ $t("Work permit number") }}</dt>
         <dd>{{ employee.work_permit_number || '-' }}</dd>
-        <dt>Labor card number</dt>
+        <dt>{{ $t("Labor card number") }}</dt>
         <dd>{{ employee.labor_card_number || '-' }}</dd>
-        <dt>MoHRE person code</dt>
+        <dt>{{ $t("MoHRE person code") }}</dt>
         <dd>{{ employee.government_profile?.person_code || '-' }}</dd>
-        <dt>WPS employee identifier</dt>
+        <dt>{{ $t("WPS employee identifier") }}</dt>
         <dd>{{ employee.government_profile?.wps_employee_identifier || employee.wps_person_id || '-' }}</dd>
-        <dt>Emirates ID number</dt>
+        <dt>{{ $t("Emirates ID number") }}</dt>
         <dd>{{ employee.government_profile?.emirates_id_number || '-' }}</dd>
-        <dt>Visa file number</dt>
+        <dt>{{ $t("Visa file number") }}</dt>
         <dd>{{ employee.government_profile?.visa_file_number || '-' }}</dd>
-        <dt>Passport number</dt>
+        <dt>{{ $t("Passport number") }}</dt>
         <dd>{{ employee.government_profile?.passport_number || '-' }}</dd>
       </template>
-      <dt>Branch</dt>
+      <dt>{{ $t("Branch") }}</dt>
       <dd>{{ employee.branch?.name || '-' }}</dd>
-      <dt>Department</dt>
+      <dt>{{ $t("Department") }}</dt>
       <dd>{{ employee.department?.name || '-' }}</dd>
-      <dt>Job title</dt>
+      <dt>{{ $t("Job title") }}</dt>
       <dd>{{ employee.job_title?.title || '-' }}</dd>
-      <dt>Manager</dt>
+      <dt>{{ $t("Manager") }}</dt>
       <dd>{{ employee.manager?.display_name || '-' }}</dd>
-      <dt>Hire date</dt>
+      <dt>{{ $t("Hire date") }}</dt>
       <dd>{{ employee.hire_date || '-' }}</dd>
-      <dt>Contract</dt>
-      <dd>{{ employee.contract_start_date || '-' }} to {{ employee.contract_end_date || 'Open-ended' }}</dd>
+      <dt>{{ $t("Contract") }}</dt>
+      <dd>{{ employee.contract_start_date || '-' }} {{ $t("to") }} {{ employee.contract_end_date || $t("Open-ended") }}</dd>
       <template v-if="employee.basic_salary !== undefined">
-        <dt>Basic salary</dt>
+        <dt>{{ $t("Basic salary") }}</dt>
         <dd>{{ employee.basic_salary || '-' }}</dd>
-        <dt>Monthly package estimate</dt>
+        <dt>{{ $t("Monthly package estimate") }}</dt>
         <dd>{{ employee.monthly_salary || '-' }}</dd>
-        <dt>Bank name</dt>
+        <dt>{{ $t("Bank name") }}</dt>
         <dd>{{ employee.bank_name || '-' }}</dd>
-        <dt>Bank IBAN</dt>
+        <dt>{{ $t("Bank IBAN") }}</dt>
         <dd>{{ employee.bank_iban || '-' }}</dd>
-        <dt>Bank routing code</dt>
+        <dt>{{ $t("Bank routing code") }}</dt>
         <dd>{{ employee.bank_routing_code || '-' }}</dd>
-        <dt>WPS person ID</dt>
+        <dt>{{ $t("WPS person ID") }}</dt>
         <dd>{{ employee.wps_person_id || '-' }}</dd>
       </template>
-      <dt>Login account</dt>
-      <dd>{{ employee.user_id ? `User #${employee.user_id}` : 'Not created' }}</dd>
+      <dt>{{ $t("Login account") }}</dt>
+      <dd>{{ employee.user_id ? $t("User #{0}", [employee.user_id]) : $t("Not created") }}</dd>
     </dl>
 
     <section v-if="employee && auth.hasPermission('employees.update') && !employee.user_id" class="account-panel">
-      <h2>Employee login</h2>
-      <ActionFormPanel v-model:open="forms.account" action-label="Create login account" :busy="creatingAccount" @create="resetAccount" @cancel="resetAccount">
+      <h2>{{ $t("Employee login") }}</h2>
+      <ActionFormPanel v-model:open="forms.account" :action-label="$t('Create login account')" :busy="creatingAccount" @create="resetAccount" @cancel="resetAccount">
         <form class="form-grid" @submit.prevent="createEmployeeAccount">
           <label>
-            Username
+            {{ $t("Username") }}
             <input v-model="accountForm.username" required>
           </label>
           <label>
-            Email
+            {{ $t("Email") }}
             <input v-model="accountForm.email" type="email" required>
           </label>
           <label>
-            Password
+            {{ $t("Password") }}
             <input v-model="accountForm.password" type="password" required minlength="6">
           </label>
-          <p v-if="accountError" class="error">{{ accountError }}</p>
-          <button type="submit" :disabled="creatingAccount">{{ creatingAccount ? 'Creating...' : 'Create employee login' }}</button>
+          <p v-if="accountError" class="error">{{ $t(accountError) }}</p>
+          <button type="submit" :disabled="creatingAccount">{{ creatingAccount ? $t("Creating...") : $t("Create employee login") }}</button>
         </form>
       </ActionFormPanel>
       <div v-if="canSendInvitation">
-        <p v-if="invitationAddress">Send a single-use link to {{ invitationAddress }}.</p>
-        <p v-else>Add a work or personal email to send an invitation.</p>
+        <p v-if="invitationAddress">{{ $t("Send a single-use link to") }} {{ invitationAddress }}.</p>
+        <p v-else>{{ $t("Add a work or personal email to send an invitation.") }}</p>
         <button type="button" class="secondary" :disabled="sendingInvitation || creatingAccount || !invitationAddress" @click="sendInvitation">
-          {{ sendingInvitation ? 'Sending...' : 'Send invitation link' }}
+          {{ sendingInvitation ? $t("Sending...") : $t("Send invitation link") }}
         </button>
-        <p v-if="invitationMessage" role="status">{{ invitationMessage }}</p>
-        <p v-if="invitationError" class="error" role="alert">{{ invitationError }}</p>
+        <p v-if="invitationMessage" role="status">{{ $t(invitationMessage) }}</p>
+        <p v-if="invitationError" class="error" role="alert">{{ $t(invitationError) }}</p>
       </div>
     </section>
 
     <section v-if="employee && auth.hasPermission('employees.view')" class="service-period-panel">
       <header>
         <div>
-          <h2>Service Periods</h2>
-          <p class="muted">{{ servicePeriods.length }} contract records</p>
+          <h2>{{ $t("Service Periods") }}</h2>
+          <p class="muted">{{ servicePeriods.length }} {{ $t("contract records") }}</p>
         </div>
       </header>
 
-      <ActionFormPanel v-if="employee.status !== 'terminated' && activeServicePeriod && auth.hasPermission('employees.update')" v-model:open="forms.extension" action-label="Extend contract" :busy="extendingContract">
+      <ActionFormPanel v-if="employee.status !== 'terminated' && activeServicePeriod && auth.hasPermission('employees.update')" v-model:open="forms.extension" :action-label="$t('Extend contract')" :busy="extendingContract">
         <form class="form-grid" @submit.prevent="extendContract">
           <label>
-            New contract end date
+            {{ $t("New contract end date") }}
             <input v-model="extensionForm.end_date" type="date" required>
           </label>
           <label class="full">
-            Extension reason
+            {{ $t("Extension reason") }}
             <textarea v-model="extensionForm.change_reason" rows="3" />
           </label>
-          <p v-if="servicePeriodError" class="error">{{ servicePeriodError }}</p>
-          <button type="submit" :disabled="extendingContract">{{ extendingContract ? 'Extending...' : 'Extend contract' }}</button>
+          <p v-if="servicePeriodError" class="error">{{ $t(servicePeriodError) }}</p>
+          <button type="submit" :disabled="extendingContract">{{ extendingContract ? $t("Extending...") : $t("Extend contract") }}</button>
         </form>
       </ActionFormPanel>
 
-      <ActionFormPanel v-if="employee.status === 'terminated' && auth.hasPermission('employees.update')" v-model:open="forms.rehire" action-label="Rehire employee" :busy="rehiring">
+      <ActionFormPanel v-if="employee.status === 'terminated' && auth.hasPermission('employees.update')" v-model:open="forms.rehire" :action-label="$t('Rehire employee')" :busy="rehiring">
         <form class="form-grid" @submit.prevent="rehireEmployee">
           <label>
-            Rehire start date
+            {{ $t("Rehire start date") }}
             <input v-model="rehireForm.start_date" type="date" required>
           </label>
           <label>
-            Contract end date
+            {{ $t("Contract end date") }}
             <input v-model="rehireForm.end_date" type="date">
           </label>
           <label>
-            Employment type
+            {{ $t("Employment type") }}
             <input v-model="rehireForm.employment_type">
           </label>
           <label>
-            Contract type
+            {{ $t("Contract type") }}
             <input v-model="rehireForm.contract_type">
           </label>
           <label v-if="employee && auth.canManageCompensation(employee)">
-            Basic salary
+            {{ $t("Basic salary") }}
             <input v-model.number="rehireForm.basic_salary" type="number" min="0" step="0.01" max="9999999999.99">
           </label>
           <label class="full">
-            Rehire reason
+            {{ $t("Rehire reason") }}
             <textarea v-model="rehireForm.change_reason" rows="3" />
           </label>
-          <p v-if="servicePeriodError" class="error">{{ servicePeriodError }}</p>
-          <button type="submit" :disabled="rehiring">{{ rehiring ? 'Rehiring...' : 'Rehire employee' }}</button>
+          <p v-if="servicePeriodError" class="error">{{ $t(servicePeriodError) }}</p>
+          <button type="submit" :disabled="rehiring">{{ rehiring ? $t("Rehiring...") : $t("Rehire employee") }}</button>
         </form>
       </ActionFormPanel>
 
-      <p v-if="servicePeriodsLoading">Loading service periods...</p>
-      <PagedTable v-else-if="servicePeriods.length > 0" v-slot="{ pageRows }" :rows="filteredServicePeriods" label="Service periods">
+      <p v-if="servicePeriodsLoading">{{ $t("Loading service periods...") }}</p>
+      <PagedTable v-else-if="servicePeriods.length > 0" v-slot="{ pageRows }" :rows="filteredServicePeriods" :label="$t('Service periods')">
         <table>
         <thead>
           <tr>
-            <th>Start</th>
-            <th>End</th>
-            <th>Employment</th>
-            <th>Contract</th>
-            <th>Status</th>
-            <th>Reason</th>
+            <th>{{ $t("Start") }}</th>
+            <th>{{ $t("End") }}</th>
+            <th>{{ $t("Employment") }}</th>
+            <th>{{ $t("Contract") }}</th>
+            <th>{{ $t("Status") }}</th>
+            <th>{{ $t("Reason") }}</th>
           </tr>
           <tr class="column-filter-row">
-            <th><TableColumnFilter v-model="periodColumnFilters.start" label="Filter service start" type="date" /></th>
-            <th><TableColumnFilter v-model="periodColumnFilters.end" label="Filter service end" /></th>
-            <th><TableColumnFilter v-model="periodColumnFilters.employment" label="Filter employment type" /></th>
-            <th><TableColumnFilter v-model="periodColumnFilters.contract" label="Filter contract type" /></th>
-            <th><TableColumnFilter v-model="periodColumnFilters.status" label="Filter service status" /></th>
-            <th><TableColumnFilter v-model="periodColumnFilters.reason" label="Filter service reason" /></th>
+            <th><TableColumnFilter v-model="periodColumnFilters.start" :label="$t('Filter service start')" type="date" /></th>
+            <th><TableColumnFilter v-model="periodColumnFilters.end" :label="$t('Filter service end')" /></th>
+            <th><TableColumnFilter v-model="periodColumnFilters.employment" :label="$t('Filter employment type')" /></th>
+            <th><TableColumnFilter v-model="periodColumnFilters.contract" :label="$t('Filter contract type')" /></th>
+            <th><TableColumnFilter v-model="periodColumnFilters.status" :label="$t('Filter service status')" /></th>
+            <th><TableColumnFilter v-model="periodColumnFilters.reason" :label="$t('Filter service reason')" /></th>
           </tr>
         </thead>
         <tbody>
@@ -195,7 +195,7 @@
             <td>{{ period.end_date || '-' }}</td>
             <td>{{ period.employment_type || '-' }}</td>
             <td>{{ period.contract_type || '-' }}</td>
-            <td>{{ label(period.status) }}</td>
+            <td>{{ $t(label(period.status)) }}</td>
             <td>{{ period.change_reason || '-' }}</td>
           </tr>
         </tbody>
@@ -206,92 +206,92 @@
     <section v-if="employee && auth.hasPermission('employees.update')" class="termination-panel">
       <header>
         <div>
-          <h2>Termination and Final Settlement</h2>
-          <p class="muted">{{ terminations.length }} termination records</p>
+          <h2>{{ $t("Termination and Final Settlement") }}</h2>
+          <p class="muted">{{ terminations.length }} {{ $t("termination records") }}</p>
         </div>
       </header>
 
-      <ActionFormPanel v-if="employee.status !== 'terminated'" v-model:open="forms.termination" action-label="Create termination" :busy="terminating">
+      <ActionFormPanel v-if="employee.status !== 'terminated'" v-model:open="forms.termination" :action-label="$t('Create termination')" :busy="terminating">
         <form class="form-grid" @submit.prevent="createTermination">
           <label>
-            Termination date
+            {{ $t("Termination date") }}
             <input v-model="terminationForm.termination_date" type="date" required>
           </label>
           <label>
-            Last working date
+            {{ $t("Last working date") }}
             <input v-model="terminationForm.last_working_date" type="date">
           </label>
           <label>
-            Type
+            {{ $t("Type") }}
             <select v-model="terminationForm.termination_type" required>
-              <option value="company_initiated">Company initiated</option>
-              <option value="employee_resignation">Employee resignation</option>
-              <option value="mutual">Mutual</option>
-              <option value="contract_end">Contract end</option>
-              <option value="other">Other</option>
+              <option value="company_initiated">{{ $t("Company initiated") }}</option>
+              <option value="employee_resignation">{{ $t("Employee resignation") }}</option>
+              <option value="mutual">{{ $t("Mutual") }}</option>
+              <option value="contract_end">{{ $t("Contract end") }}</option>
+              <option value="other">{{ $t("Other") }}</option>
             </select>
           </label>
           <label v-if="canViewSettlementFinancials">
-            Basic salary override
+            {{ $t("Basic salary override") }}
             <input v-model.number="terminationForm.basic_salary" type="number" min="0" step="0.01" max="9999999999.99">
           </label>
           <label>
-            Unpaid leave days
+            {{ $t("Unpaid leave days") }}
             <input v-model.number="terminationForm.unpaid_leave_days" type="number" min="0" step="0.5">
           </label>
           <label v-if="canViewSettlementFinancials">
-            Leave encashment
+            {{ $t("Leave encashment") }}
             <input v-model.number="terminationForm.leave_encashment_amount" type="number" min="0" step="0.01">
           </label>
           <label v-if="canViewSettlementFinancials">
-            Notice paid
+            {{ $t("Notice paid") }}
             <input v-model.number="terminationForm.notice_paid_amount" type="number" min="0" step="0.01">
           </label>
           <label v-if="canViewSettlementFinancials">
-            Other earnings
+            {{ $t("Other earnings") }}
             <input v-model.number="terminationForm.other_earnings_amount" type="number" min="0" step="0.01">
           </label>
           <label v-if="canViewSettlementFinancials">
-            Deductions
+            {{ $t("Deductions") }}
             <input v-model.number="terminationForm.deductions_amount" type="number" min="0" step="0.01">
           </label>
           <label class="full">
-            Reason
+            {{ $t("Reason") }}
             <textarea v-model="terminationForm.termination_reason" rows="3" />
           </label>
-          <p v-if="terminationError" class="error">{{ terminationError }}</p>
-          <button type="submit" :disabled="terminating">{{ terminating ? 'Creating...' : 'Create termination settlement' }}</button>
+          <p v-if="terminationError" class="error">{{ $t(terminationError) }}</p>
+          <button type="submit" :disabled="terminating">{{ terminating ? $t("Creating...") : $t("Create termination settlement") }}</button>
         </form>
       </ActionFormPanel>
 
-      <p v-if="terminationsLoading">Loading termination records...</p>
-      <PagedTable v-else-if="terminations.length > 0" v-slot="{ pageRows }" :rows="filteredTerminations" label="Employment terminations">
+      <p v-if="terminationsLoading">{{ $t("Loading termination records...") }}</p>
+      <PagedTable v-else-if="terminations.length > 0" v-slot="{ pageRows }" :rows="filteredTerminations" :label="$t('Employment terminations')">
         <table>
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Type</th>
-            <th v-if="canViewSettlementFinancials">Gratuity</th>
-            <th v-if="canViewSettlementFinancials">Final settlement</th>
-            <th>Status</th>
+            <th>{{ $t("Date") }}</th>
+            <th>{{ $t("Type") }}</th>
+            <th v-if="canViewSettlementFinancials">{{ $t("Gratuity") }}</th>
+            <th v-if="canViewSettlementFinancials">{{ $t("Final settlement") }}</th>
+            <th>{{ $t("Status") }}</th>
             <th></th>
           </tr>
           <tr class="column-filter-row">
-            <th><TableColumnFilter v-model="terminationColumnFilters.date" label="Filter termination date" type="date" /></th>
-            <th><TableColumnFilter v-model="terminationColumnFilters.type" label="Filter termination type" /></th>
-            <th v-if="canViewSettlementFinancials"><TableColumnFilter v-model="terminationColumnFilters.gratuity" label="Filter gratuity amount" /></th>
-            <th v-if="canViewSettlementFinancials"><TableColumnFilter v-model="terminationColumnFilters.settlement" label="Filter settlement amount" /></th>
-            <th><TableColumnFilter v-model="terminationColumnFilters.status" label="Filter termination status" /></th>
+            <th><TableColumnFilter v-model="terminationColumnFilters.date" :label="$t('Filter termination date')" type="date" /></th>
+            <th><TableColumnFilter v-model="terminationColumnFilters.type" :label="$t('Filter termination type')" /></th>
+            <th v-if="canViewSettlementFinancials"><TableColumnFilter v-model="terminationColumnFilters.gratuity" :label="$t('Filter gratuity amount')" /></th>
+            <th v-if="canViewSettlementFinancials"><TableColumnFilter v-model="terminationColumnFilters.settlement" :label="$t('Filter settlement amount')" /></th>
+            <th><TableColumnFilter v-model="terminationColumnFilters.status" :label="$t('Filter termination status')" /></th>
             <th></th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="termination in pageRows" :key="termination.id">
             <td>{{ termination.termination_date }}</td>
-            <td>{{ label(termination.termination_type) }}</td>
+            <td>{{ $t(label(termination.termination_type)) }}</td>
             <td v-if="canViewSettlementFinancials">{{ termination.gratuity_amount }}</td>
             <td v-if="canViewSettlementFinancials">{{ termination.final_settlement_amount }}</td>
-            <td>{{ label(termination.status) }}</td>
+            <td>{{ $t(label(termination.status)) }}</td>
             <td>
               <button
                 v-if="auth.hasPermission('payroll.approve') && termination.final_settlement_amount != null && termination.status !== 'paid'"
@@ -299,7 +299,7 @@
                 class="secondary"
                 @click="markTerminationPaid(termination)"
               >
-                Mark paid
+                {{ $t("Mark paid") }}
               </button>
             </td>
           </tr>
@@ -311,33 +311,33 @@
     <section v-if="employee && auth.hasPermission('employees.view')" class="onboarding-panel">
       <header>
         <div>
-          <h2>Onboarding</h2>
-          <p class="muted">{{ activeOnboardingCase ? label(activeOnboardingCase.status) : 'No active onboarding case' }}</p>
+          <h2>{{ $t("Onboarding") }}</h2>
+          <p class="muted">{{ activeOnboardingCase ? $t(label(activeOnboardingCase.status)) : $t("No active onboarding case") }}</p>
         </div>
       </header>
 
-      <ActionFormPanel v-if="!activeOnboardingCase && auth.hasPermission('employees.update')" v-model:open="forms.onboarding" action-label="Start onboarding" :busy="startingOnboarding">
+      <ActionFormPanel v-if="!activeOnboardingCase && auth.hasPermission('employees.update')" v-model:open="forms.onboarding" :action-label="$t('Start onboarding')" :busy="startingOnboarding">
         <form class="start-onboarding" @submit.prevent="startOnboarding">
           <label>
-            Template
+            {{ $t("Template") }}
             <select v-model.number="selectedTemplateId" required>
-              <option :value="0">Select template</option>
+              <option :value="0">{{ $t("Select template") }}</option>
               <option v-for="template in onboardingTemplates" :key="template.id" :value="template.id">
                 {{ template.name }}
               </option>
             </select>
           </label>
           <button type="submit" :disabled="startingOnboarding">
-            {{ startingOnboarding ? 'Starting...' : 'Start onboarding' }}
+            {{ startingOnboarding ? $t("Starting...") : $t("Start onboarding") }}
           </button>
         </form>
       </ActionFormPanel>
 
-      <p v-if="onboardingError" class="error">{{ onboardingError }}</p>
-      <p v-if="onboardingLoading">Loading onboarding...</p>
+      <p v-if="onboardingError" class="error">{{ $t(onboardingError) }}</p>
+      <p v-if="onboardingLoading">{{ $t("Loading onboarding...") }}</p>
       <div v-else-if="activeOnboardingCase" class="onboarding-case">
         <div class="progress-row">
-          <span>{{ activeOnboardingCase.progress?.completed_tasks || 0 }} / {{ activeOnboardingCase.progress?.total_tasks || 0 }} tasks</span>
+          <span>{{ activeOnboardingCase.progress?.completed_tasks || 0 }} / {{ activeOnboardingCase.progress?.total_tasks || 0 }} {{ $t("tasks") }}</span>
           <span>{{ activeOnboardingCase.progress?.percent || 0 }}%</span>
         </div>
         <div class="progress-track">
@@ -348,21 +348,21 @@
           <li v-for="task in activeOnboardingCase.tasks" :key="task.id">
             <div>
               <strong>{{ task.title }}</strong>
-              <small>{{ label(task.task_type) }} · {{ task.due_date || 'No due date' }}</small>
+              <small>{{ $t(label(task.task_type)) }} · {{ task.due_date || $t("No due date") }}</small>
             </div>
             <select
               v-if="auth.hasPermission('employees.update') && activeOnboardingCase.status !== 'completed'"
               :value="task.status"
               @change="updateTask(task, ($event.target as HTMLSelectElement).value)"
             >
-              <option value="pending">Pending</option>
-              <option value="in_progress">In progress</option>
-              <option value="blocked">Blocked</option>
-              <option value="completed">Completed</option>
-              <option value="skipped">Skipped</option>
-              <option value="cancelled">Cancelled</option>
+              <option value="pending">{{ $t("Pending") }}</option>
+              <option value="in_progress">{{ $t("In progress") }}</option>
+              <option value="blocked">{{ $t("Blocked") }}</option>
+              <option value="completed">{{ $t("Completed") }}</option>
+              <option value="skipped">{{ $t("Skipped") }}</option>
+              <option value="cancelled">{{ $t("Cancelled") }}</option>
             </select>
-            <span v-else>{{ label(task.status) }}</span>
+            <span v-else>{{ $t(label(task.status)) }}</span>
           </li>
         </ul>
 
@@ -372,7 +372,7 @@
           :disabled="completingOnboarding"
           @click="completeOnboarding"
         >
-          {{ completingOnboarding ? 'Completing...' : 'Complete onboarding and activate' }}
+          {{ completingOnboarding ? $t("Completing...") : $t("Complete onboarding and activate") }}
         </button>
       </div>
     </section>
@@ -380,52 +380,52 @@
     <section v-if="employee && auth.hasPermission('documents.view')" class="documents">
       <header>
         <div>
-          <h2>Documents</h2>
-          <p class="muted">{{ documents.length }} files · {{ expiringDocuments.length }} need attention</p>
+          <h2>{{ $t("Documents") }}</h2>
+          <p class="muted">{{ documents.length }} {{ $t("files ·") }} {{ expiringDocuments.length }} {{ $t("need attention") }}</p>
         </div>
       </header>
 
-      <ActionFormPanel v-if="auth.hasPermission('documents.upload')" v-model:open="forms.document" action-label="Upload document" :busy="uploading" @create="resetUpload" @cancel="resetUpload">
+      <ActionFormPanel v-if="auth.hasPermission('documents.upload')" v-model:open="forms.document" :action-label="$t('Upload document')" :busy="uploading" @create="resetUpload" @cancel="resetUpload">
         <form class="form-grid" @submit.prevent="uploadDocument">
           <label>
-            Document type
+            {{ $t("Document type") }}
             <select v-model="documentForm.document_type" required>
-              <option value="passport">Passport</option>
-              <option value="visa">Visa</option>
-              <option value="labor_card">Labor card</option>
-              <option value="emirates_id">Emirates ID</option>
-              <option value="medical_certificate">Medical certificate</option>
-              <option value="contract">Contract</option>
-              <option value="other">Other</option>
+              <option value="passport">{{ $t("Passport") }}</option>
+              <option value="visa">{{ $t("Visa") }}</option>
+              <option value="labor_card">{{ $t("Labor card") }}</option>
+              <option value="emirates_id">{{ $t("Emirates ID") }}</option>
+              <option value="medical_certificate">{{ $t("Medical certificate") }}</option>
+              <option value="contract">{{ $t("Contract") }}</option>
+              <option value="other">{{ $t("Other") }}</option>
             </select>
           </label>
           <label>
-            Title
-            <input v-model="documentForm.title" placeholder="Optional">
+            {{ $t("Title") }}
+            <input v-model="documentForm.title" :placeholder="$t('Optional')">
           </label>
           <label>
-            Issue date
+            {{ $t("Issue date") }}
             <input v-model="documentForm.issue_date" type="date">
           </label>
           <label>
-            Expiry date
+            {{ $t("Expiry date") }}
             <input v-model="documentForm.expiry_date" type="date">
           </label>
           <label class="full">
-            File
+            {{ $t("File") }}
             <input ref="fileInput" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" required @change="selectFile">
           </label>
-          <p v-if="documentError" class="error">{{ documentError }}</p>
-          <button type="submit" :disabled="uploading">{{ uploading ? 'Uploading...' : 'Upload document' }}</button>
+          <p v-if="documentError" class="error">{{ $t(documentError) }}</p>
+          <button type="submit" :disabled="uploading">{{ uploading ? $t("Uploading...") : $t("Upload document") }}</button>
         </form>
       </ActionFormPanel>
 
-      <p v-if="documentsLoading">Loading documents...</p>
-      <p v-else-if="documents.length === 0" class="muted">No documents uploaded yet.</p>
+      <p v-if="documentsLoading">{{ $t("Loading documents...") }}</p>
+      <p v-else-if="documents.length === 0" class="muted">{{ $t("No documents uploaded yet.") }}</p>
       <div v-else class="document-groups">
         <section v-for="group in groupedDocuments" :key="group.type" class="document-group">
           <header>
-            <h3>{{ label(group.type) }}</h3>
+            <h3>{{ $t(label(group.type)) }}</h3>
             <span>{{ group.items.length }}</span>
           </header>
 
@@ -449,14 +449,14 @@
               </div>
 
               <footer>
-                <a :href="downloadHref(document)" target="_blank">Open</a>
+                <a :href="downloadHref(document)" target="_blank">{{ $t("Open") }}</a>
                 <button
                   v-if="auth.hasPermission('documents.delete')"
                   type="button"
                   class="danger"
                   @click="deleteDocument(document)"
                 >
-                  Delete
+                  {{ $t("Delete") }}
                 </button>
               </footer>
             </article>
@@ -483,6 +483,7 @@ const payrollReturn = computed(() => {
   }
 })
 const api = useApiClient()
+const { t } = useInterfaceLanguage()
 const forms = reactive<Record<string, boolean>>({})
 const auth = useAuthStore()
 const loading = ref(true)
@@ -960,7 +961,7 @@ async function uploadDocument() {
 }
 
 async function deleteDocument(document: EmployeeDocument) {
-  if (!window.confirm(`Delete ${document.title}?`)) {
+  if (!window.confirm(t('Delete {0}?', [document.title]))) {
     return
   }
 

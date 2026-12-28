@@ -2,136 +2,136 @@
   <section class="page">
     <header>
       <div>
-        <h1>Compliance</h1>
-        <p class="muted">UAE legal rule defaults and end-of-service gratuity estimates.</p>
+        <h1>{{ $t("Compliance") }}</h1>
+        <p class="muted">{{ $t("UAE legal rule defaults and end-of-service gratuity estimates.") }}</p>
       </div>
     </header>
 
     <section>
-      <h2>Company Compliance Settings</h2>
-      <ActionFormPanel v-if="settings" v-model:open="forms.compliance" action-label="Edit compliance settings" :busy="savingSettings" :disabled="!auth.hasPermission('settings.update')" @create="resetSettings" @cancel="resetSettings">
+      <h2>{{ $t("Company Compliance Settings") }}</h2>
+      <ActionFormPanel v-if="settings" v-model:open="forms.compliance" :action-label="$t('Edit compliance settings')" :busy="savingSettings" :disabled="!auth.hasPermission('settings.update')" @create="resetSettings" @cancel="resetSettings">
         <form class="form-grid" @submit.prevent="saveSettings">
           <label>
-            Payroll day divisor
+            {{ $t("Payroll day divisor") }}
             <select v-model="settingsForm.payroll_day_divisor" required>
-              <option value="calendar_30">30-day calendar</option>
-              <option value="actual_calendar_days">Actual calendar days</option>
-              <option value="working_days">Working days</option>
+              <option value="calendar_30">{{ $t("30-day calendar") }}</option>
+              <option value="actual_calendar_days">{{ $t("Actual calendar days") }}</option>
+              <option value="working_days">{{ $t("Working days") }}</option>
             </select>
           </label>
           <label>
-            Annual leave accrual
+            {{ $t("Annual leave accrual") }}
             <select v-model="settingsForm.annual_leave_accrual_method" required>
-              <option value="monthly">Monthly</option>
-              <option value="annual">Annual</option>
-              <option value="manual">Manual</option>
+              <option value="monthly">{{ $t("Monthly") }}</option>
+              <option value="annual">{{ $t("Annual") }}</option>
+              <option value="manual">{{ $t("Manual") }}</option>
             </select>
           </label>
           <label class="checkbox-label">
             <input v-model="settingsForm.annual_leave_carry_forward_allowed" type="checkbox">
-            Allow annual leave carry-forward
+            {{ $t("Allow annual leave carry-forward") }}
           </label>
           <label>
-            Max carry-forward days
+            {{ $t("Max carry-forward days") }}
             <input v-model.number="settingsForm.annual_leave_max_carry_forward_days" type="number" min="0" max="365" step="0.5">
           </label>
           <label class="checkbox-label">
             <input v-model="settingsForm.public_holidays_count_as_annual_leave" type="checkbox">
-            Count public holidays as annual leave
+            {{ $t("Count public holidays as annual leave") }}
           </label>
           <label class="checkbox-label">
             <input v-model="settingsForm.sick_leave_requires_medical_certificate" type="checkbox">
-            Require medical certificate for sick leave
+            {{ $t("Require medical certificate for sick leave") }}
           </label>
           <label>
-            Sick leave notification days
+            {{ $t("Sick leave notification days") }}
             <input v-model.number="settingsForm.sick_leave_notification_days" type="number" min="0" max="30" required>
           </label>
           <label class="checkbox-label">
             <input v-model="settingsForm.emiratisation_monitoring_enabled" type="checkbox">
-            Enable Emiratisation monitoring
+            {{ $t("Enable Emiratisation monitoring") }}
           </label>
-          <p v-if="settingsError" class="error">{{ settingsError }}</p>
-          <p v-if="settingsSaved" class="muted">Compliance settings saved.</p>
+          <p v-if="settingsError" class="error">{{ $t(settingsError) }}</p>
+          <p v-if="settingsSaved" class="muted">{{ $t("Compliance settings saved.") }}</p>
           <button v-if="auth.hasPermission('settings.update')" type="submit" :disabled="savingSettings">
-            {{ savingSettings ? 'Saving...' : 'Save compliance settings' }}
+            {{ savingSettings ? $t("Saving...") : $t("Save compliance settings") }}
           </button>
         </form>
       </ActionFormPanel>
-      <p v-else-if="loadingSettings">Loading compliance settings...</p>
-      <p v-if="settingsSaved" role="status">Compliance settings saved.</p>
+      <p v-else-if="loadingSettings">{{ $t("Loading compliance settings...") }}</p>
+      <p v-if="settingsSaved" role="status">{{ $t("Compliance settings saved.") }}</p>
       <dl v-if="settings && !forms.compliance" class="detail-list">
-        <dt>Payroll divisor</dt><dd>{{ settings.payroll_day_divisor.replaceAll('_', ' ') }}</dd>
-        <dt>Leave accrual</dt><dd>{{ settings.annual_leave_accrual_method }}</dd>
-        <dt>Carry-forward</dt><dd>{{ settings.annual_leave_carry_forward_allowed ? 'Allowed' : 'Not allowed' }}</dd>
-        <dt>Maximum carry-forward days</dt><dd>{{ settings.annual_leave_max_carry_forward_days ?? '-' }}</dd>
-        <dt>Public holidays count as annual leave</dt><dd>{{ settings.public_holidays_count_as_annual_leave ? 'Yes' : 'No' }}</dd>
-        <dt>Sick leave medical certificate</dt><dd>{{ settings.sick_leave_requires_medical_certificate ? 'Required' : 'Not required' }}</dd>
-        <dt>Sick leave notification days</dt><dd>{{ settings.sick_leave_notification_days }}</dd>
-        <dt>Emiratisation monitoring</dt><dd>{{ settings.emiratisation_monitoring_enabled ? 'Enabled' : 'Disabled' }}</dd>
+        <dt>{{ $t("Payroll divisor") }}</dt><dd>{{ settings.payroll_day_divisor.replaceAll('_', ' ') }}</dd>
+        <dt>{{ $t("Leave accrual") }}</dt><dd>{{ settings.annual_leave_accrual_method }}</dd>
+        <dt>{{ $t("Carry-forward") }}</dt><dd>{{ settings.annual_leave_carry_forward_allowed ? $t("Allowed") : $t("Not allowed") }}</dd>
+        <dt>{{ $t("Maximum carry-forward days") }}</dt><dd>{{ settings.annual_leave_max_carry_forward_days ?? '-' }}</dd>
+        <dt>{{ $t("Public holidays count as annual leave") }}</dt><dd>{{ settings.public_holidays_count_as_annual_leave ? $t("Yes") : $t("No") }}</dd>
+        <dt>{{ $t("Sick leave medical certificate") }}</dt><dd>{{ settings.sick_leave_requires_medical_certificate ? $t("Required") : $t("Not required") }}</dd>
+        <dt>{{ $t("Sick leave notification days") }}</dt><dd>{{ settings.sick_leave_notification_days }}</dd>
+        <dt>{{ $t("Emiratisation monitoring") }}</dt><dd>{{ settings.emiratisation_monitoring_enabled ? $t("Enabled") : $t("Disabled") }}</dd>
       </dl>
     </section>
 
     <section>
-      <h2>Gratuity Calculator</h2>
+      <h2>{{ $t("Gratuity Calculator") }}</h2>
       <form class="form-grid" @submit.prevent="calculate">
         <label>
-          Employee
+          {{ $t("Employee") }}
           <select v-model.number="form.employee_id" required>
-            <option disabled :value="0">Select employee</option>
+            <option disabled :value="0">{{ $t("Select employee") }}</option>
             <option v-for="employee in employees" :key="employee.id" :value="employee.id">
               {{ employee.display_name }} ({{ employee.employee_code }})
             </option>
           </select>
         </label>
         <label>
-          Termination date
+          {{ $t("Termination date") }}
           <input v-model="form.termination_date" type="date" required>
         </label>
         <label>
-          Basic salary override
+          {{ $t("Basic salary override") }}
           <input v-model.number="form.basic_salary" type="number" min="0" step="0.01" max="9999999999.99">
         </label>
         <label>
-          Unpaid leave days
+          {{ $t("Unpaid leave days") }}
           <input v-model.number="form.unpaid_leave_days" type="number" min="0" step="0.5">
         </label>
-        <p v-if="error" class="error">{{ error }}</p>
-        <button type="submit" :disabled="calculating">{{ calculating ? 'Calculating...' : 'Calculate gratuity' }}</button>
+        <p v-if="error" class="error">{{ $t(error) }}</p>
+        <button type="submit" :disabled="calculating">{{ calculating ? $t("Calculating...") : $t("Calculate gratuity") }}</button>
       </form>
 
       <dl v-if="result" class="detail-list">
-        <dt>Employee</dt>
+        <dt>{{ $t("Employee") }}</dt>
         <dd>{{ result.employee.display_name }}</dd>
-        <dt>Service</dt>
-        <dd>{{ result.gratuity.service_years }} years ({{ result.gratuity.service_days }} days)</dd>
-        <dt>Daily wage</dt>
+        <dt>{{ $t("Service") }}</dt>
+        <dd>{{ result.gratuity.service_years }} {{ $t("years (") }}{{ result.gratuity.service_days }} {{ $t("days)") }}</dd>
+        <dt>{{ $t("Daily wage") }}</dt>
         <dd>{{ result.gratuity.currency }} {{ result.gratuity.daily_wage }}</dd>
-        <dt>Gratuity days</dt>
+        <dt>{{ $t("Gratuity days") }}</dt>
         <dd>{{ result.gratuity.gratuity_days }}</dd>
-        <dt>Estimated gratuity</dt>
+        <dt>{{ $t("Estimated gratuity") }}</dt>
         <dd>{{ result.gratuity.currency }} {{ result.gratuity.gratuity_amount }}</dd>
-        <dt>Maximum cap</dt>
+        <dt>{{ $t("Maximum cap") }}</dt>
         <dd>{{ result.gratuity.currency }} {{ result.gratuity.maximum_amount }}</dd>
       </dl>
     </section>
 
     <section>
-      <h2>Active Legal Rules</h2>
-      <p v-if="loadingRules">Loading legal rules...</p>
-      <p v-else-if="!legalRuleSet" class="muted">No active legal rule set found.</p>
-      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredLegalRuleItems" label="Legal rules">
+      <h2>{{ $t("Active Legal Rules") }}</h2>
+      <p v-if="loadingRules">{{ $t("Loading legal rules...") }}</p>
+      <p v-else-if="!legalRuleSet" class="muted">{{ $t("No active legal rule set found.") }}</p>
+      <PagedTable v-else v-slot="{ pageRows }" :rows="filteredLegalRuleItems" :label="$t('Legal rules')">
         <table>
           <thead>
             <tr>
-              <th>Rule set</th>
-              <th>Rule key</th>
-              <th>Value</th>
+              <th>{{ $t("Rule set") }}</th>
+              <th>{{ $t("Rule key") }}</th>
+              <th>{{ $t("Value") }}</th>
             </tr>
             <tr class="column-filter-row">
-              <th><TableColumnFilter v-model="ruleColumnFilters.ruleSet" label="Filter legal rule set" /></th>
-              <th><TableColumnFilter v-model="ruleColumnFilters.key" label="Filter legal rule key" /></th>
-              <th><TableColumnFilter v-model="ruleColumnFilters.value" label="Filter legal rule value" /></th>
+              <th><TableColumnFilter v-model="ruleColumnFilters.ruleSet" :label="$t('Filter legal rule set')" /></th>
+              <th><TableColumnFilter v-model="ruleColumnFilters.key" :label="$t('Filter legal rule key')" /></th>
+              <th><TableColumnFilter v-model="ruleColumnFilters.value" :label="$t('Filter legal rule value')" /></th>
             </tr>
           </thead>
           <tbody>

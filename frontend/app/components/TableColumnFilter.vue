@@ -6,7 +6,7 @@
     :value="modelValue"
     @change="emitValue"
   >
-    <option value="">All</option>
+    <option value="">{{ $t("All") }}</option>
     <option v-for="option in options" :key="option.value" :value="option.value">
       {{ option.label }}
     </option>
@@ -15,7 +15,7 @@
     v-else
     class="column-filter"
     :aria-label="label"
-    :placeholder="placeholder || 'Filter'"
+    :placeholder="placeholder || $t(&quot;Filter&quot;)"
     :type="type"
     :value="modelValue"
     @input="emitValue"

@@ -11,12 +11,12 @@
         :aria-controls="panelId"
         :disabled="busy || (!open && disabled)"
         @click="toggle"
-      >{{ open ? 'Cancel' : actionLabel }}</button>
+      >{{ open ? $t("Cancel") : actionLabel }}</button>
     </div>
     <div v-if="open" :id="panelId" ref="panel" role="region" :aria-labelledby="`${panelId}-title`" :aria-busy="busy">
       <slot />
       <div class="action-form-footer">
-        <button type="button" class="secondary" :disabled="busy" @click="toggle">Cancel</button>
+        <button type="button" class="secondary" :disabled="busy" @click="toggle">{{ $t("Cancel") }}</button>
       </div>
     </div>
   </section>

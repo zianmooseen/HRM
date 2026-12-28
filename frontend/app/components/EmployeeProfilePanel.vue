@@ -1,33 +1,33 @@
 <template>
   <section class="page profile-page">
-    <h1>{{ titles[section] }}</h1>
-    <p v-if="loading" role="status">Loading your details…</p>
-    <p v-else-if="error" role="alert" class="error">{{ error }}</p>
+    <h1>{{ $t(titles[section]) }}</h1>
+    <p v-if="loading" role="status">{{ $t("Loading your details…") }}</p>
+    <p v-else-if="error" role="alert" class="error">{{ $t(error) }}</p>
     <template v-else-if="employee">
-      <section class="profile-banner" aria-label="Employee overview">
+      <section class="profile-banner" :aria-label="$t('Employee overview')">
         <div class="profile-avatar" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="17" r="8" /><path d="M9 41c0-16 30-16 30 0" /></svg></div>
         <div class="profile-identity">
           <h2>{{ employee.display_name }}</h2>
-          <p>{{ employee.job_title?.title || 'Employee' }}<span v-if="employee.department?.name"> · {{ employee.department.name }}</span></p>
+          <p>{{ employee.job_title?.title || $t("Employee") }}<span v-if="employee.department?.name"> · {{ employee.department.name }}</span></p>
           <a v-if="employee.work_email" :href="`mailto:${employee.work_email}`">{{ employee.work_email }}</a>
         </div>
       </section>
       <div class="profile-layout">
         <section class="profile-details">
-          <h2>{{ section === 'summary' ? 'Personal information' : titles[section] }}</h2>
+          <h2>{{ section === 'summary' ? $t("Personal information") : $t(titles[section]) }}</h2>
           <dl class="profile-fields">
             <div v-for="field in fields" :key="field.label">
-              <dt>{{ field.label }}</dt><dd>{{ field.value || 'Not recorded' }}</dd>
+              <dt>{{ $t(field.label) }}</dt><dd>{{ field.value || $t("Not recorded") }}</dd>
             </div>
           </dl>
         </section>
-        <aside class="profile-actions" aria-label="Related employee pages">
-          <h2>Things I can do</h2>
-          <NuxtLink to="/my/personal/contact">View contact details</NuxtLink>
-          <NuxtLink to="/my/personal/key-dates">View status and key dates</NuxtLink>
-          <NuxtLink to="/my/personal/job">View job summary</NuxtLink>
-          <NuxtLink to="/my/company">View my company</NuxtLink>
-          <p>Contact HR if your details need to be updated.</p>
+        <aside class="profile-actions" :aria-label="$t('Related employee pages')">
+          <h2>{{ $t("Things I can do") }}</h2>
+          <NuxtLink to="/my/personal/contact">{{ $t("View contact details") }}</NuxtLink>
+          <NuxtLink to="/my/personal/key-dates">{{ $t("View status and key dates") }}</NuxtLink>
+          <NuxtLink to="/my/personal/job">{{ $t("View job summary") }}</NuxtLink>
+          <NuxtLink to="/my/company">{{ $t("View my company") }}</NuxtLink>
+          <p>{{ $t("Contact HR if your details need to be updated.") }}</p>
         </aside>
       </div>
     </template>
@@ -39,6 +39,7 @@ import type { EmployeeSelfProfile } from '../../../shared/types/self-service'
 const props = withDefaults(defineProps<{ section?: 'summary' | 'contact' | 'key-dates' | 'job' }>(), { section: 'summary' })
 const titles = { summary: 'Employee Summary', contact: 'Name and Contact Details', 'key-dates': 'Status / Key Dates', job: 'Job Summary' }
 const api = useApiClient()
+const { t } = useInterfaceLanguage()
 const employee = ref<EmployeeSelfProfile | null>(null)
 const loading = ref(true)
 const error = ref('')
@@ -65,7 +66,7 @@ const fields = computed(() => {
     ]
   }
 })
-function label(value: string | null) { return value?.replaceAll('_', ' ').replace(/\b\w/g, letter => letter.toUpperCase()) }
+function label(value: string | null) { return t(value?.replaceAll('_', ' ').replace(/\b\w/g, letter => letter.toUpperCase())) }
 onMounted(async () => {
   try { employee.value = (await api.get<{ employee: EmployeeSelfProfile }>('/self/profile')).data.employee }
   catch (err) { error.value = apiErrorMessage(err, 'Unable to load your employee details.') }

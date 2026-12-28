@@ -1,83 +1,83 @@
 <template>
   <section class="page">
     <header>
-      <h1>My leave</h1>
+      <h1>{{ $t("My leave") }}</h1>
     </header>
 
-    <ActionFormPanel v-if="employee" v-model:open="forms.leave" action-label="New leave request" :title="editingId ? 'Edit leave request' : undefined" :busy="saving" @create="resetLeaveDraft" @cancel="resetLeaveDraft">
+    <ActionFormPanel v-if="employee" v-model:open="forms.leave" :action-label="$t('New leave request')" :title="editingId ? $t(&quot;Edit leave request&quot;) : undefined" :busy="saving" @create="resetLeaveDraft" @cancel="resetLeaveDraft">
       <form class="form-grid" @submit.prevent="submit">
         <label>
-          Leave type
+          {{ $t("Leave type") }}
           <select v-model.number="form.leave_type_id" data-testid="self-leave-type" required>
-            <option :value="0">Select leave type</option>
+            <option :value="0">{{ $t("Select leave type") }}</option>
             <option v-for="leaveType in leaveTypes" :key="leaveType.id" :value="leaveType.id">
               {{ leaveType.name }}
             </option>
           </select>
         </label>
         <label>
-          Start date
+          {{ $t("Start date") }}
           <input v-model="form.start_date" data-testid="self-leave-start" type="date" required>
         </label>
         <label>
-          End date
+          {{ $t("End date") }}
           <input v-model="form.end_date" data-testid="self-leave-end" type="date" required>
         </label>
         <label v-if="selectedLeaveType?.code === 'sick_leave' || selectedLeaveType?.requires_document">
-          Medical certificate
+          {{ $t("Medical certificate") }}
           <select v-model="form.medical_certificate_document_id">
-            <option value="">Select uploaded certificate</option>
+            <option value="">{{ $t("Select uploaded certificate") }}</option>
             <option v-for="document in medicalCertificates" :key="document.id" :value="String(document.id)">
               {{ document.title }} · {{ document.original_file_name }}
             </option>
           </select>
         </label>
         <label class="full">
-          Reason
+          {{ $t("Reason") }}
           <textarea v-model="form.reason" data-testid="self-leave-reason" rows="3" />
         </label>
-        <p v-if="error" class="error">{{ error }}</p>
-        <button data-testid="self-leave-submit" type="submit" :disabled="saving">{{ saving ? 'Saving...' : editingId ? 'Save changes' : 'Submit request' }}</button>
+        <p v-if="error" class="error">{{ $t(error) }}</p>
+        <button data-testid="self-leave-submit" type="submit" :disabled="saving">{{ saving ? $t("Saving...") : editingId ? $t("Save changes") : $t("Submit request") }}</button>
       </form>
     </ActionFormPanel>
 
-    <p v-if="actionError" class="error" role="alert">{{ actionError }}</p>
-    <PagedTable v-slot="{ pageRows }" :rows="filteredRequests" label="My leave requests">
+    <p v-if="actionError" class="error" role="alert">{{ $t(actionError) }}</p>
+    <PagedTable v-slot="{ pageRows }" :rows="filteredRequests" :label="$t('My leave requests')">
       <table>
       <thead>
         <tr>
-          <th>Type</th>
-          <th>Dates</th>
-          <th>Days</th>
-          <th>Status</th>
-          <th>Latest note</th>
-          <th>Actions</th>
+          <th>{{ $t("Type") }}</th>
+          <th>{{ $t("Dates") }}</th>
+          <th>{{ $t("Days") }}</th>
+          <th>{{ $t("Status") }}</th>
+          <th>{{ $t("Latest note") }}</th>
+          <th>{{ $t("Actions") }}</th>
         </tr>
         <tr class="column-filter-row">
-          <th><TableColumnFilter v-model="columnFilters.type" label="Filter my leave type" /></th>
-          <th><TableColumnFilter v-model="columnFilters.dates" label="Filter my leave dates" /></th>
-          <th><TableColumnFilter v-model="columnFilters.days" label="Filter my leave days" /></th>
-          <th><TableColumnFilter v-model="columnFilters.status" label="Filter my leave status" /></th>
-          <th><TableColumnFilter v-model="columnFilters.note" label="Filter my leave note" /></th>
+          <th><TableColumnFilter v-model="columnFilters.type" :label="$t('Filter my leave type')" /></th>
+          <th><TableColumnFilter v-model="columnFilters.dates" :label="$t('Filter my leave dates')" /></th>
+          <th><TableColumnFilter v-model="columnFilters.days" :label="$t('Filter my leave days')" /></th>
+          <th><TableColumnFilter v-model="columnFilters.status" :label="$t('Filter my leave status')" /></th>
+          <th><TableColumnFilter v-model="columnFilters.note" :label="$t('Filter my leave note')" /></th>
           <th></th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="request in pageRows" :key="request.id">
           <td>{{ request.leave_type?.name || '-' }}</td>
-          <td>{{ request.start_date }} to {{ request.end_date }}</td>
+          <td>{{ request.start_date }} {{ $t("to") }} {{ request.end_date }}</td>
           <td>{{ request.working_days }}</td>
-          <td>{{ label(request.status) }}</td>
+          <td>{{ $t(label(request.status)) }}</td>
           <td>{{ latestNote(request) }}</td>
           <td>
             <div v-if="request.status === 'pending'" class="table-actions">
-              <button type="button" class="secondary" :disabled="saving || cancelling" @click="editRequest(request)">Edit</button>
-              <button type="button" class="danger" :disabled="saving || cancelling" @click="cancelRequest(request)">Cancel request</button>
+              <button type="button" class="secondary" :disabled="saving || cancelling" @click="editRequest(request)">{{ $t("Edit") }}</button>
+              <button type="button" class="danger" :disabled="saving || cancelling" @click="cancelRequest(request)">{{ $t("Cancel request") }}</button>
             </div>
           </td>
         </tr>
         <tr v-if="filteredRequests.length === 0">
-          <td colspan="6">No leave requests yet.</td>
+          <td colspan="6">{{ $t("No leave requests yet.") }}</td>
         </tr>
       </tbody>
     </table>
@@ -126,6 +126,7 @@ interface EmployeeDocument {
 }
 
 const api = useApiClient()
+const { t } = useInterfaceLanguage()
 const forms = reactive<Record<string, boolean>>({})
 const employee = ref<any>(null)
 const leaveTypes = ref<LeaveType[]>([])
@@ -236,7 +237,7 @@ async function editRequest(request: LeaveRequestRow) {
 }
 
 async function cancelRequest(request: LeaveRequestRow) {
-  if (!window.confirm('Cancel this leave request?')) return
+  if (!window.confirm(t('Cancel this leave request?'))) return
   actionError.value = ''
   cancelling.value = true
   try {

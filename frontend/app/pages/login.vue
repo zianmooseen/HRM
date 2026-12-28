@@ -1,24 +1,25 @@
 <template>
   <section class="login-page">
     <form class="login-form" @submit.prevent="submit">
-      <h1>Sign in</h1>
+      <h1>{{ $t("Sign in") }}</h1>
+      <InterfaceLanguageSelect />
       <label>
-        Username or email
+        {{ $t("Username or email") }}
         <input v-model="login" data-testid="login-identifier" autocomplete="username" required>
       </label>
       <label>
-        Password
+        {{ $t("Password") }}
         <input v-model="password" data-testid="login-password" type="password" autocomplete="current-password" required>
       </label>
       <label v-if="organizations.length">
-        Company
+        {{ $t("Company") }}
         <select v-model="organizationId" data-testid="login-company" required>
-          <option value="" disabled>Choose your company</option>
+          <option value="" disabled>{{ $t("Choose your company") }}</option>
           <option v-for="organization in organizations" :key="organization.id" :value="organization.id">{{ organization.name }}</option>
         </select>
       </label>
-      <p v-if="error" data-testid="login-error" class="error">{{ error }}</p>
-      <button data-testid="login-submit" type="submit" :disabled="loading">{{ loading ? 'Signing in...' : organizations.length ? 'Continue' : 'Sign in' }}</button>
+      <p v-if="error" data-testid="login-error" class="error">{{ $t(error) }}</p>
+      <button data-testid="login-submit" type="submit" :disabled="loading">{{ loading ? $t("Signing in...") : organizations.length ? $t("Continue") : $t("Sign in") }}</button>
     </form>
   </section>
 </template>

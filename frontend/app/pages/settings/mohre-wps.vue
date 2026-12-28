@@ -2,148 +2,148 @@
   <section class="page">
     <header>
       <div>
-        <h1>MoHRE & WPS setup</h1>
-        <p class="muted">Register company establishments and map each one to its WPS provider profile.</p>
+        <h1>{{ $t("MoHRE & WPS setup") }}</h1>
+        <p class="muted">{{ $t("Register company establishments and map each one to its WPS provider profile.") }}</p>
       </div>
     </header>
 
-    <p v-if="loading">Loading compliance setup...</p>
-    <p v-else-if="loadError" class="error">{{ loadError }}</p>
+    <p v-if="loading">{{ $t("Loading compliance setup...") }}</p>
+    <p v-else-if="loadError" class="error">{{ $t(loadError) }}</p>
     <template v-else>
       <section class="panel-grid">
-        <ActionFormPanel v-model:open="forms.establishment" action-label="Add establishment" :busy="saving" :title="establishmentForm.id ? 'Edit establishment' : 'Add establishment'" @create="resetEstablishment" @cancel="resetEstablishment">
+        <ActionFormPanel v-model:open="forms.establishment" :action-label="$t('Add establishment')" :busy="saving" :title="establishmentForm.id ? $t(&quot;Edit establishment&quot;) : $t(&quot;Add establishment&quot;)" @create="resetEstablishment" @cancel="resetEstablishment">
           <form class="form-grid" @submit.prevent="saveEstablishment">
             <label>
-              Establishment name
+              {{ $t("Establishment name") }}
               <input v-model="establishmentForm.establishment_name" required>
             </label>
             <label>
-              MoHRE establishment number
+              {{ $t("MoHRE establishment number") }}
               <input v-model="establishmentForm.mohre_establishment_number" required>
             </label>
             <label>
-              Labour file number
+              {{ $t("Labour file number") }}
               <input v-model="establishmentForm.labour_file_number">
             </label>
             <label>
-              Establishment card number
+              {{ $t("Establishment card number") }}
               <input v-model="establishmentForm.establishment_card_number">
             </label>
             <label>
-              Trade license number
+              {{ $t("Trade license number") }}
               <input v-model="establishmentForm.trade_license_number">
             </label>
             <label>
-              Emirate
+              {{ $t("Emirate") }}
               <input v-model="establishmentForm.emirate">
             </label>
             <label>
-              Issue date
+              {{ $t("Issue date") }}
               <input v-model="establishmentForm.issue_date" type="date">
             </label>
             <label>
-              Expiry date
+              {{ $t("Expiry date") }}
               <input v-model="establishmentForm.expiry_date" type="date">
             </label>
             <label>
-              Status
+              {{ $t("Status") }}
               <select v-model="establishmentForm.status">
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-                <option value="expired">Expired</option>
-                <option value="under_review">Under review</option>
+                <option value="active">{{ $t("Active") }}</option>
+                <option value="inactive">{{ $t("Inactive") }}</option>
+                <option value="expired">{{ $t("Expired") }}</option>
+                <option value="under_review">{{ $t("Under review") }}</option>
               </select>
             </label>
             <label class="check">
               <input v-model="establishmentForm.wps_required" type="checkbox">
-              WPS required
+              {{ $t("WPS required") }}
             </label>
             <label v-if="!establishmentForm.wps_required">
-              Exemption reason
+              {{ $t("Exemption reason") }}
               <textarea v-model="establishmentForm.wps_exemption_reason" rows="3" required />
             </label>
-            <p v-if="formError" class="error">{{ formError }}</p>
+            <p v-if="formError" class="error">{{ $t(formError) }}</p>
             <div class="actions">
-              <button type="submit" :disabled="saving">{{ saving ? 'Saving...' : 'Save establishment' }}</button>
+              <button type="submit" :disabled="saving">{{ saving ? $t("Saving...") : $t("Save establishment") }}</button>
             </div>
           </form>
         </ActionFormPanel>
 
-        <ActionFormPanel v-model:open="forms.wpsSetting" action-label="Configure WPS" :busy="savingSetting" @create="resetWpsSettingDraft" @cancel="resetWpsSettingDraft">
+        <ActionFormPanel v-model:open="forms.wpsSetting" :action-label="$t('Configure WPS')" :busy="savingSetting" @create="resetWpsSettingDraft" @cancel="resetWpsSettingDraft">
           <form class="form-grid" @submit.prevent="saveSetting">
             <label>
-              Establishment
+              {{ $t("Establishment") }}
               <select v-model.number="settingForm.mohre_establishment_id" required>
-                <option disabled :value="0">Select establishment</option>
+                <option disabled :value="0">{{ $t("Select establishment") }}</option>
                 <option v-for="item in establishments" :key="item.id" :value="item.id">{{ item.establishment_name }}</option>
               </select>
             </label>
             <label>
-              WPS provider
+              {{ $t("WPS provider") }}
               <select v-model.number="settingForm.wps_provider_id" required>
-                <option disabled :value="0">Select provider</option>
+                <option disabled :value="0">{{ $t("Select provider") }}</option>
                 <option v-for="provider in providers" :key="provider.id" :value="provider.id">{{ provider.name }}</option>
               </select>
             </label>
             <label>
-              Payroll due day
+              {{ $t("Payroll due day") }}
               <input v-model.number="settingForm.payroll_due_day" type="number" min="1" max="28" required>
             </label>
             <label>
-              Salary period
+              {{ $t("Salary period") }}
               <select v-model="settingForm.salary_period_type">
-                <option value="monthly">Monthly</option>
-                <option value="weekly">Weekly</option>
-                <option value="biweekly">Biweekly</option>
-                <option value="custom">Custom</option>
+                <option value="monthly">{{ $t("Monthly") }}</option>
+                <option value="weekly">{{ $t("Weekly") }}</option>
+                <option value="biweekly">{{ $t("Biweekly") }}</option>
+                <option value="custom">{{ $t("Custom") }}</option>
               </select>
             </label>
             <label>
-              Currency
+              {{ $t("Currency") }}
               <input v-model="settingForm.payment_currency" maxlength="3" required>
             </label>
             <label>
-              Agent code
+              {{ $t("Agent code") }}
               <input v-model="settingForm.agent_code">
             </label>
             <label>
-              Sender ID
+              {{ $t("Sender ID") }}
               <input v-model="settingForm.sender_id">
             </label>
             <label>
-              Provider customer reference
+              {{ $t("Provider customer reference") }}
               <input v-model="settingForm.provider_customer_reference">
             </label>
             <label>
-              Provider portal URL
+              {{ $t("Provider portal URL") }}
               <input v-model="settingForm.provider_portal_url" type="url">
             </label>
-            <label class="check"><input v-model="settingForm.sif_export_enabled" type="checkbox"> SIF export enabled</label>
-            <label class="check"><input v-model="settingForm.auto_mark_paid_allowed" type="checkbox"> Allow automatic paid status</label>
-            <p v-if="settingError" class="error">{{ settingError }}</p>
-            <button type="submit" :disabled="savingSetting">{{ savingSetting ? 'Saving...' : 'Save WPS mapping' }}</button>
+            <label class="check"><input v-model="settingForm.sif_export_enabled" type="checkbox"> {{ $t("SIF export enabled") }}</label>
+            <label class="check"><input v-model="settingForm.auto_mark_paid_allowed" type="checkbox"> {{ $t("Allow automatic paid status") }}</label>
+            <p v-if="settingError" class="error">{{ $t(settingError) }}</p>
+            <button type="submit" :disabled="savingSetting">{{ savingSetting ? $t("Saving...") : $t("Save WPS mapping") }}</button>
           </form>
         </ActionFormPanel>
       </section>
 
       <section>
-        <h2>Registered establishments</h2>
-        <PagedTable v-slot="{ pageRows }" :rows="establishments" label="MoHRE establishments">
+        <h2>{{ $t("Registered establishments") }}</h2>
+        <PagedTable v-slot="{ pageRows }" :rows="establishments" :label="$t('MoHRE establishments')">
           <table>
-            <thead><tr><th>Name</th><th>MoHRE number</th><th>Emirate</th><th>WPS</th><th>Provider</th><th></th></tr></thead>
+            <thead><tr><th>{{ $t("Name") }}</th><th>{{ $t("MoHRE number") }}</th><th>{{ $t("Emirate") }}</th><th>{{ $t("WPS") }}</th><th>{{ $t("Provider") }}</th><th></th></tr></thead>
             <tbody>
               <tr v-for="item in pageRows" :key="item.id">
                 <td>{{ item.establishment_name }}</td>
                 <td>{{ item.mohre_establishment_number }}</td>
                 <td>{{ item.emirate || '-' }}</td>
-                <td>{{ item.wps_required ? 'Required' : 'Exempt' }}</td>
-                <td>{{ item.wps_setting?.provider?.name || 'Not mapped' }}</td>
+                <td>{{ item.wps_required ? $t("Required") : $t("Exempt") }}</td>
+                <td>{{ item.wps_setting?.provider?.name || $t("Not mapped") }}</td>
                 <td class="table-actions">
-                  <button type="button" class="secondary" @click="editEstablishment(item)">Edit</button>
-                  <button type="button" class="secondary" @click="editSetting(item)">Configure WPS</button>
+                  <button type="button" class="secondary" @click="editEstablishment(item)">{{ $t("Edit") }}</button>
+                  <button type="button" class="secondary" @click="editSetting(item)">{{ $t("Configure WPS") }}</button>
                 </td>
               </tr>
-              <tr v-if="establishments.length === 0"><td colspan="6">No MoHRE establishments configured.</td></tr>
+              <tr v-if="establishments.length === 0"><td colspan="6">{{ $t("No MoHRE establishments configured.") }}</td></tr>
             </tbody>
           </table>
         </PagedTable>

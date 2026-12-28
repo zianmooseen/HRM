@@ -2,65 +2,65 @@
   <section class="page">
     <header>
       <div>
-        <h1>WPS providers & risk</h1>
-        <p class="muted">Platform administration for supported providers and company salary-transfer exposure.</p>
+        <h1>{{ $t("WPS providers & risk") }}</h1>
+        <p class="muted">{{ $t("Platform administration for supported providers and company salary-transfer exposure.") }}</p>
       </div>
     </header>
 
     <section class="panel-grid">
-      <ActionFormPanel v-model:open="forms.provider" action-label="Add provider" :busy="saving" :title="providerForm.id ? 'Edit provider' : 'Add provider'" @create="resetProvider" @cancel="resetProvider">
+      <ActionFormPanel v-model:open="forms.provider" :action-label="$t('Add provider')" :busy="saving" :title="providerForm.id ? $t(&quot;Edit provider&quot;) : $t(&quot;Add provider&quot;)" @create="resetProvider" @cancel="resetProvider">
         <form class="form-grid" @submit.prevent="saveProvider">
-          <label>Name<input v-model="providerForm.name" required></label>
-          <label>Code<input v-model="providerForm.code" required></label>
+          <label>{{ $t("Name") }}<input v-model="providerForm.name" required></label>
+          <label>{{ $t("Code") }}<input v-model="providerForm.code" required></label>
           <label>
-            Type
+            {{ $t("Type") }}
             <select v-model="providerForm.provider_type">
-              <option value="bank">Bank</option>
-              <option value="exchange_house">Exchange house</option>
-              <option value="financial_institution">Financial institution</option>
-              <option value="digital_wallet">Digital wallet</option>
-              <option value="other">Other</option>
+              <option value="bank">{{ $t("Bank") }}</option>
+              <option value="exchange_house">{{ $t("Exchange house") }}</option>
+              <option value="financial_institution">{{ $t("Financial institution") }}</option>
+              <option value="digital_wallet">{{ $t("Digital wallet") }}</option>
+              <option value="other">{{ $t("Other") }}</option>
             </select>
           </label>
           <label>
-            Integration
+            {{ $t("Integration") }}
             <select v-model="providerForm.integration_type">
-              <option value="manual_upload">Manual upload</option>
-              <option value="file_export">File export</option>
-              <option value="api">API</option>
+              <option value="manual_upload">{{ $t("Manual upload") }}</option>
+              <option value="file_export">{{ $t("File export") }}</option>
+              <option value="api">{{ $t("API") }}</option>
             </select>
           </label>
           <label>
-            Export profile
+            {{ $t("Export profile") }}
             <select v-model="providerForm.export_profile">
-              <option value="generic">Generic SIF</option>
-              <option value="fab">FAB</option>
-              <option value="emirates_nbd">Emirates NBD</option>
+              <option value="generic">{{ $t("Generic SIF") }}</option>
+              <option value="fab">{{ $t("FAB") }}</option>
+              <option value="emirates_nbd">{{ $t("Emirates NBD") }}</option>
             </select>
           </label>
-          <label>Website<input v-model="providerForm.website" type="url"></label>
-          <label>Contact email<input v-model="providerForm.contact_email" type="email"></label>
-          <label>Contact phone<input v-model="providerForm.contact_phone"></label>
-          <label>Status<select v-model="providerForm.status"><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
-          <p v-if="providerError" class="error">{{ providerError }}</p>
+          <label>{{ $t("Website") }}<input v-model="providerForm.website" type="url"></label>
+          <label>{{ $t("Contact email") }}<input v-model="providerForm.contact_email" type="email"></label>
+          <label>{{ $t("Contact phone") }}<input v-model="providerForm.contact_phone"></label>
+          <label>{{ $t("Status") }}<select v-model="providerForm.status"><option value="active">{{ $t("Active") }}</option><option value="inactive">{{ $t("Inactive") }}</option></select></label>
+          <p v-if="providerError" class="error">{{ $t(providerError) }}</p>
           <div class="actions">
-            <button type="submit" :disabled="saving">{{ saving ? 'Saving...' : 'Save provider' }}</button>
+            <button type="submit" :disabled="saving">{{ saving ? $t("Saving...") : $t("Save provider") }}</button>
           </div>
         </form>
       </ActionFormPanel>
 
       <section>
-        <h2>Providers</h2>
-        <PagedTable v-slot="{ pageRows }" :rows="providers" label="WPS providers">
+        <h2>{{ $t("Providers") }}</h2>
+        <PagedTable v-slot="{ pageRows }" :rows="providers" :label="$t('WPS providers')">
           <table>
-          <thead><tr><th>Name</th><th>Type</th><th>Integration</th><th>Status</th><th></th></tr></thead>
+          <thead><tr><th>{{ $t("Name") }}</th><th>{{ $t("Type") }}</th><th>{{ $t("Integration") }}</th><th>{{ $t("Status") }}</th><th></th></tr></thead>
           <tbody>
             <tr v-for="provider in pageRows" :key="provider.id">
               <td>{{ provider.name }}</td>
-              <td>{{ label(provider.provider_type) }}</td>
-              <td>{{ label(provider.integration_type) }}</td>
-              <td>{{ label(provider.status) }}</td>
-              <td><button type="button" class="secondary" @click="editProvider(provider)">Edit</button></td>
+              <td>{{ $t(label(provider.provider_type)) }}</td>
+              <td>{{ $t(label(provider.integration_type)) }}</td>
+              <td>{{ $t(label(provider.status)) }}</td>
+              <td><button type="button" class="secondary" @click="editProvider(provider)">{{ $t("Edit") }}</button></td>
             </tr>
           </tbody>
         </table>
@@ -69,21 +69,21 @@
     </section>
 
     <section>
-      <h2>Company WPS risk</h2>
-      <p v-if="loading">Loading WPS risk...</p>
-      <p v-else-if="loadError" class="error">{{ loadError }}</p>
-      <PagedTable v-else v-slot="{ pageRows }" :rows="companies" label="Company WPS risk">
+      <h2>{{ $t("Company WPS risk") }}</h2>
+      <p v-if="loading">{{ $t("Loading WPS risk...") }}</p>
+      <p v-else-if="loadError" class="error">{{ $t(loadError) }}</p>
+      <PagedTable v-else v-slot="{ pageRows }" :rows="companies" :label="$t('Company WPS risk')">
         <table>
-        <thead><tr><th>Company</th><th>Risk</th><th>Open batches</th><th>Latest period</th><th>Due date</th></tr></thead>
+        <thead><tr><th>{{ $t("Company") }}</th><th>{{ $t("Risk") }}</th><th>{{ $t("Open batches") }}</th><th>{{ $t("Latest period") }}</th><th>{{ $t("Due date") }}</th></tr></thead>
         <tbody>
           <tr v-for="company in pageRows" :key="company.company_id">
             <td>{{ company.company_name }}</td>
-            <td><span :class="['status', company.risk_status]">{{ label(company.risk_status) }}</span></td>
+            <td><span :class="['status', company.risk_status]">{{ $t(label(company.risk_status)) }}</span></td>
             <td>{{ company.open_alerts }}</td>
             <td>{{ company.periods[0]?.period_end || '-' }}</td>
             <td>{{ company.periods[0]?.due_date || '-' }}</td>
           </tr>
-          <tr v-if="companies.length === 0"><td colspan="5">No active companies found.</td></tr>
+          <tr v-if="companies.length === 0"><td colspan="5">{{ $t("No active companies found.") }}</td></tr>
         </tbody>
       </table>
       </PagedTable>

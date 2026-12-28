@@ -1,6 +1,6 @@
 <template>
   <span v-if="messages?.length" :id="id" class="field-error">
-    <span v-for="(message, index) in messages" :key="index">{{ message }}</span>
+    <span v-for="(message, index) in messages" :key="index">{{ $t(message) }}</span>
   </span>
 </template>
 

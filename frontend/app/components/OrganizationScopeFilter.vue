@@ -1,30 +1,30 @@
 <template>
-  <section v-if="scope.enabled" class="organization-filter" aria-label="Company and branch filters">
+  <section v-if="scope.enabled" class="organization-filter" :aria-label="$t('Company and branch filters')">
     <div class="filter-fields">
       <label>
-        Company
+        {{ $t("Company") }}
         <select :value="scope.companyId ?? ''" :disabled="!scope.companies.length" @change="changeCompany">
-          <option v-if="!scope.companies.length" value="">No company available</option>
+          <option v-if="!scope.companies.length" value="">{{ $t("No company available") }}</option>
           <option v-for="company in scope.companies" :key="company.id" :value="company.id">{{ company.name }}</option>
         </select>
       </label>
       <span aria-hidden="true" class="filter-arrow">→</span>
       <label>
-        Branch
+        {{ $t("Branch") }}
         <select :value="scope.branchId ?? ''" :disabled="!scope.companyId" @change="changeBranch">
-          <option value="">All branches</option>
+          <option value="">{{ $t("All branches") }}</option>
           <option v-for="branch in scope.branches" :key="branch.id" :value="branch.id">{{ branch.name }} ({{ branch.code }})</option>
         </select>
       </label>
     </div>
-    <p v-if="scope.error" role="alert" class="error">{{ scope.error }} <button type="button" @click="retry">Retry</button></p>
+    <p v-if="scope.error" role="alert" class="error">{{ $t(scope.error) }} <button type="button" @click="retry">{{ $t("Retry") }}</button></p>
     <p v-else class="filter-summary" aria-live="polite">
-      Applies across all pages. {{ scope.branchId ? 'Employee records are filtered by branch. Shared settings and billing apply to the whole company.' : 'Showing the selected company across all branches.' }}
+      {{ $t("Applies across all pages.") }} {{ scope.branchId ? $t("Employee records are filtered by branch. Shared settings and billing apply to the whole company.") : $t("Showing the selected company across all branches.") }}
     </p>
-    <p v-if="scope.branchId && isPayrollPage" class="filter-summary">Select All branches to run or approve payroll, update WPS batches, or download bank files and proofs.</p>
-    <p v-if="isCompanyWidePage" class="filter-summary"><strong>Company-wide:</strong> these settings and totals apply to every branch in {{ scope.company?.name }}.</p>
-    <p v-if="scope.branchId && route.path === '/settings/emiratisation'" class="filter-summary">Select All branches to save a company compliance snapshot.</p>
-    <p v-if="scope.branchId && route.path === '/settings/branches'" class="filter-summary">Select All branches to create a new branch.</p>
+    <p v-if="scope.branchId && isPayrollPage" class="filter-summary">{{ $t("Select All branches to run or approve payroll, update WPS batches, or download bank files and proofs.") }}</p>
+    <p v-if="isCompanyWidePage" class="filter-summary"><strong>{{ $t("Company-wide:") }}</strong> {{ $t("these settings and totals apply to every branch in") }} {{ scope.company?.name }}.</p>
+    <p v-if="scope.branchId && route.path === '/settings/emiratisation'" class="filter-summary">{{ $t("Select All branches to save a company compliance snapshot.") }}</p>
+    <p v-if="scope.branchId && route.path === '/settings/branches'" class="filter-summary">{{ $t("Select All branches to create a new branch.") }}</p>
   </section>
 </template>
 

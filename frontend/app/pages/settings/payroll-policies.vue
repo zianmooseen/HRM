@@ -2,34 +2,34 @@
   <section class="page">
     <header>
       <div>
-        <h1>Payroll Policies</h1>
-        <p class="muted">Configure payroll calculation basis used by salary-linked leave and payroll outputs.</p>
+        <h1>{{ $t("Payroll Policies") }}</h1>
+        <p class="muted">{{ $t("Configure payroll calculation basis used by salary-linked leave and payroll outputs.") }}</p>
       </div>
     </header>
 
-    <ActionFormPanel v-if="settings" v-model:open="forms.payrollPolicy" action-label="Edit payroll policy" :busy="saving" :disabled="!auth.hasPermission('settings.update')" @create="resetPolicy" @cancel="resetPolicy">
+    <ActionFormPanel v-if="settings" v-model:open="forms.payrollPolicy" :action-label="$t('Edit payroll policy')" :busy="saving" :disabled="!auth.hasPermission('settings.update')" @create="resetPolicy" @cancel="resetPolicy">
       <form class="form-grid" @submit.prevent="save">
         <label>
-          Daily wage divisor
+          {{ $t("Daily wage divisor") }}
           <select v-model="form.payroll_day_divisor" required>
-            <option value="calendar_30">30-day calendar</option>
-            <option value="actual_calendar_days">Actual calendar days</option>
-            <option value="working_days">Working days in month</option>
+            <option value="calendar_30">{{ $t("30-day calendar") }}</option>
+            <option value="actual_calendar_days">{{ $t("Actual calendar days") }}</option>
+            <option value="working_days">{{ $t("Working days in month") }}</option>
           </select>
         </label>
         <section class="policy-preview">
           <strong>{{ divisorLabel }}</strong>
           <span>{{ divisorDescription }}</span>
         </section>
-        <p v-if="error" class="error">{{ error }}</p>
-        <p v-if="saved" class="muted">Payroll policy saved.</p>
+        <p v-if="error" class="error">{{ $t(error) }}</p>
+        <p v-if="saved" class="muted">{{ $t("Payroll policy saved.") }}</p>
         <button v-if="auth.hasPermission('settings.update')" type="submit" :disabled="saving">
-          {{ saving ? 'Saving...' : 'Save payroll policy' }}
+          {{ saving ? $t("Saving...") : $t("Save payroll policy") }}
         </button>
       </form>
     </ActionFormPanel>
-    <p v-else-if="loading">Loading payroll policy...</p>
-    <p v-if="saved" role="status">Payroll policy saved.</p>
+    <p v-else-if="loading">{{ $t("Loading payroll policy...") }}</p>
+    <p v-if="saved" role="status">{{ $t("Payroll policy saved.") }}</p>
     <section v-if="settings && !forms.payrollPolicy" class="policy-preview">
       <strong>{{ divisorLabels[settings.payroll_day_divisor] }}</strong>
       <span>{{ divisorDescriptions[settings.payroll_day_divisor] }}</span>

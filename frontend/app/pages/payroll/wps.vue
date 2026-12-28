@@ -2,27 +2,27 @@
   <section class="page">
     <header>
       <div>
-        <h1>WPS salary transfers</h1>
-        <p class="muted">Track SIF generation, provider submission, payment confirmation, and compliance evidence.</p>
+        <h1>{{ $t("WPS salary transfers") }}</h1>
+        <p class="muted">{{ $t("Track SIF generation, provider submission, payment confirmation, and compliance evidence.") }}</p>
       </div>
-      <NuxtLink to="/payroll">Back to payroll</NuxtLink>
+      <NuxtLink to="/payroll">{{ $t("Back to payroll") }}</NuxtLink>
     </header>
 
-    <p v-if="loading">Loading WPS operations...</p>
-    <p v-else-if="loadError" class="error">{{ loadError }}</p>
+    <p v-if="loading">{{ $t("Loading WPS operations...") }}</p>
+    <p v-else-if="loadError" class="error">{{ $t(loadError) }}</p>
     <template v-else>
       <section class="summary-grid">
-        <article><span>Current risk</span><strong>{{ label(summary?.risk_status || 'not_scheduled') }}</strong></article>
-        <article><span>Open batches</span><strong>{{ summary?.open_alerts || 0 }}</strong></article>
-        <article><span>Tracked periods</span><strong>{{ summary?.periods.length || 0 }}</strong></article>
+        <article><span>{{ $t("Current risk") }}</span><strong>{{ $t(label(summary?.risk_status || 'not_scheduled')) }}</strong></article>
+        <article><span>{{ $t("Open batches") }}</span><strong>{{ summary?.open_alerts || 0 }}</strong></article>
+        <article><span>{{ $t("Tracked periods") }}</span><strong>{{ summary?.periods.length || 0 }}</strong></article>
       </section>
 
       <section>
-        <h2>Salary transfer batches</h2>
-        <PagedTable v-slot="{ pageRows }" :rows="batches" label="WPS salary transfer batches">
+        <h2>{{ $t("Salary transfer batches") }}</h2>
+        <PagedTable v-slot="{ pageRows }" :rows="batches" :label="$t('WPS salary transfer batches')">
           <table>
           <thead>
-            <tr><th>Batch</th><th>Establishment</th><th>Provider</th><th>Due</th><th>Total</th><th>Status</th><th>Proof</th><th></th></tr>
+            <tr><th>{{ $t("Batch") }}</th><th>{{ $t("Establishment") }}</th><th>{{ $t("Provider") }}</th><th>{{ $t("Due") }}</th><th>{{ $t("Total") }}</th><th>{{ $t("Status") }}</th><th>{{ $t("Proof") }}</th><th></th></tr>
           </thead>
           <tbody>
             <tr v-for="batch in pageRows" :key="batch.id">
@@ -31,14 +31,14 @@
               <td>{{ batch.wps_provider?.name || batch.provider }}</td>
               <td>{{ batch.payroll_due_date || '-' }}</td>
               <td>{{ batch.total_amount }}</td>
-              <td>{{ label(batch.status) }}</td>
-              <td>{{ label(batch.proof_status || 'missing') }}</td>
+              <td>{{ $t(label(batch.status)) }}</td>
+              <td>{{ $t(label(batch.proof_status || 'missing')) }}</td>
               <td class="table-actions">
-                <button type="button" class="secondary" :aria-expanded="selectedBatch?.id === batch.id" :disabled="updatingStatus || uploadingProof" @click="selectBatch(batch)">Manage</button>
-                <a v-if="!organizationScope.branchId" class="secondary-link" :href="downloadUrl(batch)" target="_blank">SIF</a>
+                <button type="button" class="secondary" :aria-expanded="selectedBatch?.id === batch.id" :disabled="updatingStatus || uploadingProof" @click="selectBatch(batch)">{{ $t("Manage") }}</button>
+                <a v-if="!organizationScope.branchId" class="secondary-link" :href="downloadUrl(batch)" target="_blank">{{ $t("SIF") }}</a>
               </td>
             </tr>
-            <tr v-if="batches.length === 0"><td colspan="8">No WPS salary transfer batches generated.</td></tr>
+            <tr v-if="batches.length === 0"><td colspan="8">{{ $t("No WPS salary transfer batches generated.") }}</td></tr>
           </tbody>
         </table>
         </PagedTable>
@@ -46,82 +46,82 @@
 
       <section v-if="selectedBatch" :key="selectedBatch.id" class="operations-grid">
         <form class="form-grid" @submit.prevent="updateStatus">
-          <h2 ref="managementHeading" tabindex="-1">Manage {{ selectedBatch.batch_number }}</h2>
+          <h2 ref="managementHeading" tabindex="-1">{{ $t("Manage") }} {{ selectedBatch.batch_number }}</h2>
           <label>
-            Next status
+            {{ $t("Next status") }}
             <select v-model="statusForm.status" required>
-              <option v-for="status in availableStatuses(selectedBatch.status)" :key="status" :value="status">{{ label(status) }}</option>
+              <option v-for="status in availableStatuses(selectedBatch.status)" :key="status" :value="status">{{ $t(label(status)) }}</option>
             </select>
           </label>
-          <label>Provider reference<input v-model="statusForm.provider_reference"></label>
-          <label>Bank reference<input v-model="statusForm.bank_reference"></label>
-          <label v-if="statusForm.status === 'rejected'">Rejection reason<textarea v-model="statusForm.rejection_reason" required rows="3" /></label>
-          <label v-if="statusForm.status === 'failed'">Failure reason<textarea v-model="statusForm.failure_reason" required rows="3" /></label>
-          <label v-if="statusForm.status === 'manual_override'">Override reason<textarea v-model="statusForm.manual_override_reason" required rows="3" /></label>
-          <p v-if="statusError" class="error">{{ statusError }}</p>
+          <label>{{ $t("Provider reference") }}<input v-model="statusForm.provider_reference"></label>
+          <label>{{ $t("Bank reference") }}<input v-model="statusForm.bank_reference"></label>
+          <label v-if="statusForm.status === 'rejected'">{{ $t("Rejection reason") }}<textarea v-model="statusForm.rejection_reason" required rows="3" /></label>
+          <label v-if="statusForm.status === 'failed'">{{ $t("Failure reason") }}<textarea v-model="statusForm.failure_reason" required rows="3" /></label>
+          <label v-if="statusForm.status === 'manual_override'">{{ $t("Override reason") }}<textarea v-model="statusForm.manual_override_reason" required rows="3" /></label>
+          <p v-if="statusError" class="error">{{ $t(statusError) }}</p>
           <div class="button-row">
             <button type="submit" :disabled="updatingStatus || !statusForm.status || Boolean(organizationScope.branchId)">
-              {{ updatingStatus ? 'Updating...' : 'Update batch status' }}
+              {{ updatingStatus ? $t("Updating...") : $t("Update batch status") }}
             </button>
-            <button type="button" class="secondary" :disabled="updatingStatus || uploadingProof" @click="closeBatch">Cancel</button>
+            <button type="button" class="secondary" :disabled="updatingStatus || uploadingProof" @click="closeBatch">{{ $t("Cancel") }}</button>
           </div>
         </form>
 
         <form class="form-grid" @submit.prevent="uploadProof">
-          <h2>Transfer proof</h2>
+          <h2>{{ $t("Transfer proof") }}</h2>
           <label>
-            Proof type
+            {{ $t("Proof type") }}
             <select v-model="proofForm.proof_type">
-              <option value="provider_receipt">Provider receipt</option>
-              <option value="bank_confirmation">Bank confirmation</option>
-              <option value="exchange_house_receipt">Exchange house receipt</option>
-              <option value="wps_report">WPS report</option>
-              <option value="manual_reference">Manual reference</option>
-              <option value="api_confirmation">API confirmation</option>
+              <option value="provider_receipt">{{ $t("Provider receipt") }}</option>
+              <option value="bank_confirmation">{{ $t("Bank confirmation") }}</option>
+              <option value="exchange_house_receipt">{{ $t("Exchange house receipt") }}</option>
+              <option value="wps_report">{{ $t("WPS report") }}</option>
+              <option value="manual_reference">{{ $t("Manual reference") }}</option>
+              <option value="api_confirmation">{{ $t("API confirmation") }}</option>
             </select>
           </label>
-          <label>Provider reference<input v-model="proofForm.provider_reference"></label>
-          <label>Transaction reference<input v-model="proofForm.transaction_reference"></label>
-          <label>Evidence file<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.csv,.xls,.xlsx" @change="setProofFile"></label>
-          <label>Notes<textarea v-model="proofForm.notes" rows="3" /></label>
-          <p v-if="proofError" class="error">{{ proofError }}</p>
+          <label>{{ $t("Provider reference") }}<input v-model="proofForm.provider_reference"></label>
+          <label>{{ $t("Transaction reference") }}<input v-model="proofForm.transaction_reference"></label>
+          <label>{{ $t("Evidence file") }}<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.csv,.xls,.xlsx" @change="setProofFile"></label>
+          <label>{{ $t("Notes") }}<textarea v-model="proofForm.notes" rows="3" /></label>
+          <p v-if="proofError" class="error">{{ $t(proofError) }}</p>
           <div class="button-row">
-            <button type="submit" :disabled="uploadingProof || Boolean(organizationScope.branchId)">{{ uploadingProof ? 'Uploading...' : 'Save transfer proof' }}</button>
-            <button type="button" class="secondary" :disabled="updatingStatus || uploadingProof" @click="closeBatch">Cancel</button>
+            <button type="submit" :disabled="uploadingProof || Boolean(organizationScope.branchId)">{{ uploadingProof ? $t("Uploading...") : $t("Save transfer proof") }}</button>
+            <button type="button" class="secondary" :disabled="updatingStatus || uploadingProof" @click="closeBatch">{{ $t("Cancel") }}</button>
           </div>
         </form>
 
         <section>
-          <h2>Evidence history</h2>
+          <h2>{{ $t("Evidence history") }}</h2>
           <ul class="proof-list">
             <li v-for="proof in selectedBatch.proofs" :key="proof.id">
               <div>
-                <strong>{{ label(proof.proof_type) }}</strong>
-                <span>{{ proof.provider_reference || proof.transaction_reference || proof.original_file_name || 'Reference only' }}</span>
-                <small>{{ label(proof.status) }} · {{ proof.created_at }}</small>
+                <strong>{{ $t(label(proof.proof_type)) }}</strong>
+                <span>{{ proof.provider_reference || proof.transaction_reference || proof.original_file_name || $t("Reference only") }}</span>
+                <small>{{ $t(label(proof.status)) }} · {{ proof.created_at }}</small>
               </div>
               <div class="table-actions">
-                <a v-if="!organizationScope.branchId && proof.original_file_name" class="secondary-link" :href="proofDownloadUrl(proof)" target="_blank">Download</a>
-                <button v-if="!organizationScope.branchId && proof.status === 'uploaded'" type="button" class="secondary" @click="verifyProof(proof, 'verified')">Verify</button>
-                <button v-if="!organizationScope.branchId && proof.status === 'uploaded'" type="button" class="secondary" @click="verifyProof(proof, 'rejected')">Reject</button>
+                <a v-if="!organizationScope.branchId && proof.original_file_name" class="secondary-link" :href="proofDownloadUrl(proof)" target="_blank">{{ $t("Download") }}</a>
+                <button v-if="!organizationScope.branchId && proof.status === 'uploaded'" type="button" class="secondary" @click="verifyProof(proof, 'verified')">{{ $t("Verify") }}</button>
+                <button v-if="!organizationScope.branchId && proof.status === 'uploaded'" type="button" class="secondary" @click="verifyProof(proof, 'rejected')">{{ $t("Reject") }}</button>
               </div>
             </li>
-            <li v-if="selectedBatch.proofs.length === 0">No transfer proof uploaded.</li>
+            <li v-if="selectedBatch.proofs.length === 0">{{ $t("No transfer proof uploaded.") }}</li>
           </ul>
         </section>
       </section>
 
       <section>
-        <h2>Compliance timeline</h2>
-        <PagedTable v-slot="{ pageRows }" :rows="summary?.periods || []" label="WPS deadlines">
+        <h2>{{ $t("Compliance timeline") }}</h2>
+        <PagedTable v-slot="{ pageRows }" :rows="summary?.periods || []" :label="$t('WPS deadlines')">
           <table>
-          <thead><tr><th>Period</th><th>Due date</th><th>WPS status</th><th>Compliance</th><th>Days after due</th></tr></thead>
+          <thead><tr><th>{{ $t("Period") }}</th><th>{{ $t("Due date") }}</th><th>{{ $t("WPS status") }}</th><th>{{ $t("Compliance") }}</th><th>{{ $t("Days after due") }}</th></tr></thead>
           <tbody>
             <tr v-for="period in pageRows" :key="period.payroll_period_id">
-              <td>{{ period.period_start }} to {{ period.period_end }}</td>
+              <td>{{ period.period_start }} {{ $t("to") }} {{ period.period_end }}</td>
               <td>{{ period.due_date || '-' }}</td>
-              <td>{{ label(period.wps_status || 'not_started') }}</td>
-              <td>{{ label(period.status) }}</td>
+              <td>{{ $t(label(period.wps_status || 'not_started')) }}</td>
+              <td>{{ $t(label(period.status)) }}</td>
               <td>{{ period.days_after_due ?? '-' }}</td>
             </tr>
           </tbody>

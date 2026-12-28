@@ -2,93 +2,93 @@
   <section class="page">
     <header>
       <div>
-        <h1>Platform Billing</h1>
-        <p class="muted">Manage SaaS plans, company subscriptions, and client invoices.</p>
+        <h1>{{ $t("Platform Billing") }}</h1>
+        <p class="muted">{{ $t("Manage SaaS plans, company subscriptions, and client invoices.") }}</p>
       </div>
     </header>
 
-    <p v-if="loadError" class="error">{{ loadError }}</p>
+    <p v-if="loadError" class="error">{{ $t(loadError) }}</p>
 
     <section class="panel">
       <header>
         <div>
-          <h2>Subscription Plans</h2>
-          <p class="muted">Internal plan catalog used when assigning companies to billing tiers.</p>
+          <h2>{{ $t("Subscription Plans") }}</h2>
+          <p class="muted">{{ $t("Internal plan catalog used when assigning companies to billing tiers.") }}</p>
         </div>
       </header>
-      <ActionFormPanel v-model:open="forms.plan" action-label="Create plan" :busy="savingPlan" @create="resetPlanDraft" @cancel="resetPlanDraft">
+      <ActionFormPanel v-model:open="forms.plan" :action-label="$t('Create plan')" :busy="savingPlan" @create="resetPlanDraft" @cancel="resetPlanDraft">
         <form class="form-grid" @submit.prevent="createPlan">
           <label>
-            Name
+            {{ $t("Name") }}
             <input v-model="planForm.name" required>
           </label>
           <label>
-            Code
+            {{ $t("Code") }}
             <input v-model="planForm.code" required>
           </label>
           <label>
-            Cycle
+            {{ $t("Cycle") }}
             <select v-model="planForm.billing_cycle">
-              <option value="monthly">Monthly</option>
-              <option value="yearly">Yearly</option>
+              <option value="monthly">{{ $t("Monthly") }}</option>
+              <option value="yearly">{{ $t("Yearly") }}</option>
             </select>
           </label>
           <label>
-            Price
+            {{ $t("Price") }}
             <input v-model.number="planForm.price" type="number" min="0" step="0.01" required>
           </label>
           <label>
-            Currency
+            {{ $t("Currency") }}
             <input v-model="planForm.currency" maxlength="3" required>
           </label>
           <label>
-            Max employees
+            {{ $t("Max employees") }}
             <input v-model.number="planForm.max_employees" type="number" min="1">
           </label>
           <label>
-            Status
+            {{ $t("Status") }}
             <select v-model="planForm.status">
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
+              <option value="active">{{ $t("Active") }}</option>
+              <option value="inactive">{{ $t("Inactive") }}</option>
             </select>
           </label>
           <label class="full">
-            Features
-            <input v-model="planFeaturesText" placeholder="Comma separated features">
+            {{ $t("Features") }}
+            <input v-model="planFeaturesText" :placeholder="$t('Comma separated features')">
           </label>
-          <p v-if="planError" class="error">{{ planError }}</p>
-          <button type="submit" :disabled="savingPlan">{{ savingPlan ? 'Creating...' : 'Create plan' }}</button>
+          <p v-if="planError" class="error">{{ $t(planError) }}</p>
+          <button type="submit" :disabled="savingPlan">{{ savingPlan ? $t("Creating...") : $t("Create plan") }}</button>
         </form>
       </ActionFormPanel>
 
-      <PagedTable v-slot="{ pageRows }" :rows="filteredPlans" label="Billing plans">
+      <PagedTable v-slot="{ pageRows }" :rows="filteredPlans" :label="$t('Billing plans')">
         <table>
         <thead>
           <tr>
-            <th>Plan</th>
-            <th>Cycle</th>
-            <th>Price</th>
-            <th>Limit</th>
-            <th>Status</th>
+            <th>{{ $t("Plan") }}</th>
+            <th>{{ $t("Cycle") }}</th>
+            <th>{{ $t("Price") }}</th>
+            <th>{{ $t("Limit") }}</th>
+            <th>{{ $t("Status") }}</th>
           </tr>
           <tr class="column-filter-row">
-            <th><TableColumnFilter v-model="planColumnFilters.plan" label="Filter billing plan" /></th>
-            <th><TableColumnFilter v-model="planColumnFilters.cycle" label="Filter billing cycle" /></th>
-            <th><TableColumnFilter v-model="planColumnFilters.price" label="Filter plan price" /></th>
-            <th><TableColumnFilter v-model="planColumnFilters.limit" label="Filter employee limit" /></th>
-            <th><TableColumnFilter v-model="planColumnFilters.status" label="Filter plan status" /></th>
+            <th><TableColumnFilter v-model="planColumnFilters.plan" :label="$t('Filter billing plan')" /></th>
+            <th><TableColumnFilter v-model="planColumnFilters.cycle" :label="$t('Filter billing cycle')" /></th>
+            <th><TableColumnFilter v-model="planColumnFilters.price" :label="$t('Filter plan price')" /></th>
+            <th><TableColumnFilter v-model="planColumnFilters.limit" :label="$t('Filter employee limit')" /></th>
+            <th><TableColumnFilter v-model="planColumnFilters.status" :label="$t('Filter plan status')" /></th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="plan in pageRows" :key="plan.id">
             <td>{{ plan.name }} <small>{{ plan.code }}</small></td>
-            <td>{{ label(plan.billing_cycle) }}</td>
+            <td>{{ $t(label(plan.billing_cycle)) }}</td>
             <td>{{ money(plan.price, plan.currency) }}</td>
-            <td>{{ plan.max_employees || 'Unlimited' }}</td>
-            <td>{{ label(plan.status) }}</td>
+            <td>{{ plan.max_employees || $t("Unlimited") }}</td>
+            <td>{{ $t(label(plan.status)) }}</td>
           </tr>
           <tr v-if="filteredPlans.length === 0">
-            <td colspan="5">No plans configured yet.</td>
+            <td colspan="5">{{ $t("No plans configured yet.") }}</td>
           </tr>
         </tbody>
       </table>
@@ -98,85 +98,85 @@
     <section class="panel">
       <header>
         <div>
-          <h2>Assign Subscription</h2>
-          <p class="muted">Create a subscription record for a company.</p>
+          <h2>{{ $t("Assign Subscription") }}</h2>
+          <p class="muted">{{ $t("Create a subscription record for a company.") }}</p>
         </div>
       </header>
-      <ActionFormPanel v-model:open="forms.subscription" action-label="Assign subscription" :busy="savingSubscription" @create="resetSubscriptionDraft" @cancel="resetSubscriptionDraft">
+      <ActionFormPanel v-model:open="forms.subscription" :action-label="$t('Assign subscription')" :busy="savingSubscription" @create="resetSubscriptionDraft" @cancel="resetSubscriptionDraft">
         <form class="form-grid" @submit.prevent="assignSubscription">
           <label>
-            Company
+            {{ $t("Company") }}
             <select v-model.number="subscriptionForm.company_id" required>
-              <option disabled :value="0">Select company</option>
+              <option disabled :value="0">{{ $t("Select company") }}</option>
               <option v-for="company in companies" :key="company.id" :value="company.id">{{ company.name }}</option>
             </select>
           </label>
           <label>
-            Plan
+            {{ $t("Plan") }}
             <select v-model.number="subscriptionForm.subscription_plan_id" required>
-              <option disabled :value="0">Select plan</option>
+              <option disabled :value="0">{{ $t("Select plan") }}</option>
               <option v-for="plan in plans" :key="plan.id" :value="plan.id">{{ plan.name }}</option>
             </select>
           </label>
           <label>
-            Status
+            {{ $t("Status") }}
             <select v-model="subscriptionForm.status">
-              <option value="trialing">Trialing</option>
-              <option value="active">Active</option>
-              <option value="past_due">Past due</option>
-              <option value="cancelled">Cancelled</option>
+              <option value="trialing">{{ $t("Trialing") }}</option>
+              <option value="active">{{ $t("Active") }}</option>
+              <option value="past_due">{{ $t("Past due") }}</option>
+              <option value="cancelled">{{ $t("Cancelled") }}</option>
             </select>
           </label>
           <label>
-            Starts on
+            {{ $t("Starts on") }}
             <input v-model="subscriptionForm.starts_on" type="date" required>
           </label>
           <label>
-            Trial ends
+            {{ $t("Trial ends") }}
             <input v-model="subscriptionForm.trial_ends_on" type="date">
           </label>
           <label>
-            Period starts
+            {{ $t("Period starts") }}
             <input v-model="subscriptionForm.current_period_starts_on" type="date">
           </label>
           <label>
-            Period ends
+            {{ $t("Period ends") }}
             <input v-model="subscriptionForm.current_period_ends_on" type="date">
           </label>
           <label class="full">
-            Notes
+            {{ $t("Notes") }}
             <textarea v-model="subscriptionForm.notes" rows="2" />
           </label>
-          <p v-if="subscriptionError" class="error">{{ subscriptionError }}</p>
-          <button type="submit" :disabled="savingSubscription">{{ savingSubscription ? 'Assigning...' : 'Assign subscription' }}</button>
+          <p v-if="subscriptionError" class="error">{{ $t(subscriptionError) }}</p>
+          <button type="submit" :disabled="savingSubscription">{{ savingSubscription ? $t("Assigning...") : $t("Assign subscription") }}</button>
         </form>
       </ActionFormPanel>
 
-      <PagedTable v-slot="{ pageRows }" :rows="filteredSubscriptions" label="Subscriptions">
+      <PagedTable v-slot="{ pageRows }" :rows="filteredSubscriptions" :label="$t('Subscriptions')">
         <table>
         <thead>
           <tr>
-            <th>Company</th>
-            <th>Plan</th>
-            <th>Status</th>
-            <th>Current period</th>
+            <th>{{ $t("Company") }}</th>
+            <th>{{ $t("Plan") }}</th>
+            <th>{{ $t("Status") }}</th>
+            <th>{{ $t("Current period") }}</th>
           </tr>
           <tr class="column-filter-row">
-            <th><TableColumnFilter v-model="subscriptionColumnFilters.company" label="Filter subscription company" /></th>
-            <th><TableColumnFilter v-model="subscriptionColumnFilters.plan" label="Filter subscription plan" /></th>
-            <th><TableColumnFilter v-model="subscriptionColumnFilters.status" label="Filter subscription status" /></th>
-            <th><TableColumnFilter v-model="subscriptionColumnFilters.period" label="Filter subscription period" /></th>
+            <th><TableColumnFilter v-model="subscriptionColumnFilters.company" :label="$t('Filter subscription company')" /></th>
+            <th><TableColumnFilter v-model="subscriptionColumnFilters.plan" :label="$t('Filter subscription plan')" /></th>
+            <th><TableColumnFilter v-model="subscriptionColumnFilters.status" :label="$t('Filter subscription status')" /></th>
+            <th><TableColumnFilter v-model="subscriptionColumnFilters.period" :label="$t('Filter subscription period')" /></th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="subscription in pageRows" :key="subscription.id">
             <td>{{ subscription.company?.name || subscription.company_id }}</td>
             <td>{{ subscription.plan?.name || subscription.subscription_plan_id }}</td>
-            <td>{{ label(subscription.status) }}</td>
-            <td>{{ subscription.current_period_starts_on || '-' }} to {{ subscription.current_period_ends_on || '-' }}</td>
+            <td>{{ $t(label(subscription.status)) }}</td>
+            <td>{{ subscription.current_period_starts_on || '-' }} {{ $t("to") }} {{ subscription.current_period_ends_on || '-' }}</td>
           </tr>
           <tr v-if="filteredSubscriptions.length === 0">
-            <td colspan="4">No company subscriptions yet.</td>
+            <td colspan="4">{{ $t("No company subscriptions yet.") }}</td>
           </tr>
         </tbody>
       </table>
@@ -186,92 +186,92 @@
     <section class="panel">
       <header>
         <div>
-          <h2>Invoices</h2>
-          <p class="muted">Create and mark client invoices paid.</p>
+          <h2>{{ $t("Invoices") }}</h2>
+          <p class="muted">{{ $t("Create and mark client invoices paid.") }}</p>
         </div>
       </header>
-      <ActionFormPanel v-model:open="forms.invoice" action-label="Create invoice" :busy="savingInvoice" @create="resetInvoiceDraft" @cancel="resetInvoiceDraft">
+      <ActionFormPanel v-model:open="forms.invoice" :action-label="$t('Create invoice')" :busy="savingInvoice" @create="resetInvoiceDraft" @cancel="resetInvoiceDraft">
         <form class="form-grid" @submit.prevent="createInvoice">
           <label>
-            Company
+            {{ $t("Company") }}
             <select v-model.number="invoiceForm.company_id" required>
-              <option disabled :value="0">Select company</option>
+              <option disabled :value="0">{{ $t("Select company") }}</option>
               <option v-for="company in companies" :key="company.id" :value="company.id">{{ company.name }}</option>
             </select>
           </label>
           <label>
-            Subscription
+            {{ $t("Subscription") }}
             <select v-model.number="invoiceForm.company_subscription_id">
-              <option :value="null">No subscription link</option>
+              <option :value="null">{{ $t("No subscription link") }}</option>
               <option v-for="subscription in subscriptionsForInvoice" :key="subscription.id" :value="subscription.id">
-                {{ subscription.plan?.name || subscription.id }} ({{ label(subscription.status) }})
+                {{ subscription.plan?.name || subscription.id }} ({{ $t(label(subscription.status)) }})
               </option>
             </select>
           </label>
           <label>
-            Invoice number
+            {{ $t("Invoice number") }}
             <input v-model="invoiceForm.invoice_number" required>
           </label>
           <label>
-            Issue date
+            {{ $t("Issue date") }}
             <input v-model="invoiceForm.issue_date" type="date" required>
           </label>
           <label>
-            Due date
+            {{ $t("Due date") }}
             <input v-model="invoiceForm.due_date" type="date" required>
           </label>
           <label>
-            Subtotal
+            {{ $t("Subtotal") }}
             <input v-model.number="invoiceForm.subtotal" type="number" min="0" step="0.01" required>
           </label>
           <label>
-            Tax
+            {{ $t("Tax") }}
             <input v-model.number="invoiceForm.tax_amount" type="number" min="0" step="0.01">
           </label>
           <label>
-            Total
+            {{ $t("Total") }}
             <input v-model.number="invoiceForm.total_amount" type="number" min="0" step="0.01" required>
           </label>
           <label>
-            Currency
+            {{ $t("Currency") }}
             <input v-model="invoiceForm.currency" maxlength="3" required>
           </label>
           <label>
-            Status
+            {{ $t("Status") }}
             <select v-model="invoiceForm.status">
-              <option value="draft">Draft</option>
-              <option value="open">Open</option>
-              <option value="paid">Paid</option>
-              <option value="void">Void</option>
-              <option value="uncollectible">Uncollectible</option>
+              <option value="draft">{{ $t("Draft") }}</option>
+              <option value="open">{{ $t("Open") }}</option>
+              <option value="paid">{{ $t("Paid") }}</option>
+              <option value="void">{{ $t("Void") }}</option>
+              <option value="uncollectible">{{ $t("Uncollectible") }}</option>
             </select>
           </label>
           <label v-if="invoiceForm.status === 'paid'">
-            Payment reference
+            {{ $t("Payment reference") }}
             <input v-model.trim="invoiceForm.payment_reference" maxlength="255">
           </label>
-          <p v-if="invoiceError" class="error">{{ invoiceError }}</p>
-          <button type="submit" :disabled="savingInvoice">{{ savingInvoice ? 'Creating...' : 'Create invoice' }}</button>
+          <p v-if="invoiceError" class="error">{{ $t(invoiceError) }}</p>
+          <button type="submit" :disabled="savingInvoice">{{ savingInvoice ? $t("Creating...") : $t("Create invoice") }}</button>
         </form>
       </ActionFormPanel>
 
-      <PagedTable v-slot="{ pageRows }" :rows="filteredInvoices" label="Invoices">
+      <PagedTable v-slot="{ pageRows }" :rows="filteredInvoices" :label="$t('Invoices')">
         <table>
         <thead>
           <tr>
-            <th>Invoice</th>
-            <th>Company</th>
-            <th>Due</th>
-            <th>Total</th>
-            <th>Status</th>
+            <th>{{ $t("Invoice") }}</th>
+            <th>{{ $t("Company") }}</th>
+            <th>{{ $t("Due") }}</th>
+            <th>{{ $t("Total") }}</th>
+            <th>{{ $t("Status") }}</th>
             <th></th>
           </tr>
           <tr class="column-filter-row">
-            <th><TableColumnFilter v-model="invoiceColumnFilters.invoice" label="Filter invoice number" /></th>
-            <th><TableColumnFilter v-model="invoiceColumnFilters.company" label="Filter invoice company" /></th>
-            <th><TableColumnFilter v-model="invoiceColumnFilters.due" label="Filter invoice due date" type="date" /></th>
-            <th><TableColumnFilter v-model="invoiceColumnFilters.total" label="Filter invoice total" /></th>
-            <th><TableColumnFilter v-model="invoiceColumnFilters.status" label="Filter invoice status" /></th>
+            <th><TableColumnFilter v-model="invoiceColumnFilters.invoice" :label="$t('Filter invoice number')" /></th>
+            <th><TableColumnFilter v-model="invoiceColumnFilters.company" :label="$t('Filter invoice company')" /></th>
+            <th><TableColumnFilter v-model="invoiceColumnFilters.due" :label="$t('Filter invoice due date')" type="date" /></th>
+            <th><TableColumnFilter v-model="invoiceColumnFilters.total" :label="$t('Filter invoice total')" /></th>
+            <th><TableColumnFilter v-model="invoiceColumnFilters.status" :label="$t('Filter invoice status')" /></th>
             <th></th>
           </tr>
         </thead>
@@ -281,13 +281,13 @@
             <td>{{ invoice.company?.name || invoice.company_id }}</td>
             <td>{{ invoice.due_date }}</td>
             <td>{{ money(invoice.total_amount, invoice.currency) }}</td>
-            <td>{{ label(invoice.status) }}</td>
+            <td>{{ $t(label(invoice.status)) }}</td>
             <td>
-              <button v-if="invoice.status !== 'paid'" type="button" class="secondary" @click="markPaid(invoice)">Mark paid</button>
+              <button v-if="invoice.status !== 'paid'" type="button" class="secondary" @click="markPaid(invoice)">{{ $t("Mark paid") }}</button>
             </td>
           </tr>
           <tr v-if="filteredInvoices.length === 0">
-            <td colspan="6">No invoices yet.</td>
+            <td colspan="6">{{ $t("No invoices yet.") }}</td>
           </tr>
         </tbody>
       </table>

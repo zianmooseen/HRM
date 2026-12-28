@@ -3,57 +3,57 @@
     <template v-if="isEmployeeSelfService">
       <header class="dashboard-hero">
         <div>
-          <h1>Welcome back, {{ employeeDashboard?.employee.display_name || auth.user?.name }}</h1>
-          <p class="muted">Your personal HR workspace.</p>
+          <h1>{{ $t("Welcome back,") }} {{ employeeDashboard?.employee.display_name || auth.user?.name }}</h1>
+          <p class="muted">{{ $t("Your personal HR workspace.") }}</p>
         </div>
         <div class="hero-actions">
-          <NuxtLink class="primary-action" to="/my/leave">Request Leave</NuxtLink>
-          <NuxtLink class="ghost-action" to="/my/attendance">My Attendance</NuxtLink>
+          <NuxtLink class="primary-action" to="/my/leave">{{ $t("Request Leave") }}</NuxtLink>
+          <NuxtLink class="ghost-action" to="/my/attendance">{{ $t("My Attendance") }}</NuxtLink>
         </div>
       </header>
 
-      <p v-if="loading" class="loading-state">Loading your dashboard...</p>
-      <p v-else-if="error" class="error">{{ error }}</p>
+      <p v-if="loading" class="loading-state">{{ $t("Loading your dashboard...") }}</p>
+      <p v-else-if="error" class="error">{{ $t(error) }}</p>
 
       <template v-else-if="employeeDashboard">
         <section class="metric-grid employee-metrics">
           <article class="metric-card metric-card-feature">
             <div class="metric-topline">
-              <span>Today</span>
-              <NuxtLink to="/my/attendance" aria-label="Open my attendance">></NuxtLink>
+              <span>{{ $t("Today") }}</span>
+              <NuxtLink to="/my/attendance" :aria-label="$t('Open my attendance')">></NuxtLink>
             </div>
-            <strong>{{ employeeDashboard.attendance_today ? label(employeeDashboard.attendance_today.status) : 'Not recorded' }}</strong>
+            <strong>{{ employeeDashboard.attendance_today ? $t(label(employeeDashboard.attendance_today.status)) : $t("Not recorded") }}</strong>
             <small>
-              {{ employeeDashboard.attendance_today?.check_in || '-' }} to
+              {{ employeeDashboard.attendance_today?.check_in || '-' }} {{ $t("to") }}
               {{ employeeDashboard.attendance_today?.check_out || '-' }}
             </small>
           </article>
 
           <article class="metric-card">
             <div class="metric-topline">
-              <span>Pending Leave</span>
-              <NuxtLink to="/my/leave" aria-label="Open my leave">></NuxtLink>
+              <span>{{ $t("Pending Leave") }}</span>
+              <NuxtLink to="/my/leave" :aria-label="$t('Open my leave')">></NuxtLink>
             </div>
             <strong>{{ employeeDashboard.leave.pending_requests }}</strong>
-            <small>{{ employeeDashboard.leave.approved_upcoming }} approved upcoming</small>
+            <small>{{ employeeDashboard.leave.approved_upcoming }} {{ $t("approved upcoming") }}</small>
           </article>
 
           <article class="metric-card">
             <div class="metric-topline">
-              <span>Documents</span>
-              <NuxtLink to="/my/documents" aria-label="Open my documents">></NuxtLink>
+              <span>{{ $t("Documents") }}</span>
+              <NuxtLink to="/my/documents" :aria-label="$t('Open my documents')">></NuxtLink>
             </div>
             <strong>{{ employeeDashboard.documents.total }}</strong>
-            <small>{{ employeeDashboard.documents.expiring_soon }} expiring within 60 days</small>
+            <small>{{ employeeDashboard.documents.expiring_soon }} {{ $t("expiring within 60 days") }}</small>
           </article>
 
           <article class="metric-card">
             <div class="metric-topline">
-              <span>Corrections</span>
-              <NuxtLink to="/my/attendance" aria-label="Open attendance corrections">></NuxtLink>
+              <span>{{ $t("Corrections") }}</span>
+              <NuxtLink to="/my/attendance" :aria-label="$t('Open attendance corrections')">></NuxtLink>
             </div>
             <strong>{{ employeeDashboard.pending_attendance_corrections }}</strong>
-            <small>Attendance requests pending</small>
+            <small>{{ $t("Attendance requests pending") }}</small>
           </article>
         </section>
 
@@ -61,23 +61,23 @@
           <section class="panel">
             <header>
               <div>
-                <h2>My Employment</h2>
-                <p class="muted">Your current organization details.</p>
+                <h2>{{ $t("My Employment") }}</h2>
+                <p class="muted">{{ $t("Your current organization details.") }}</p>
               </div>
-              <NuxtLink to="/my/profile">View profile</NuxtLink>
+              <NuxtLink to="/my/profile">{{ $t("View profile") }}</NuxtLink>
             </header>
             <dl class="employee-summary">
-              <dt>Employee code</dt>
+              <dt>{{ $t("Employee code") }}</dt>
               <dd>{{ employeeDashboard.employee.employee_code }}</dd>
-              <dt>Status</dt>
-              <dd>{{ label(employeeDashboard.employee.status) }}</dd>
-              <dt>Branch</dt>
+              <dt>{{ $t("Status") }}</dt>
+              <dd>{{ $t(label(employeeDashboard.employee.status)) }}</dd>
+              <dt>{{ $t("Branch") }}</dt>
               <dd>{{ employeeDashboard.employee.branch?.name || '-' }}</dd>
-              <dt>Department</dt>
+              <dt>{{ $t("Department") }}</dt>
               <dd>{{ employeeDashboard.employee.department?.name || '-' }}</dd>
-              <dt>Job title</dt>
+              <dt>{{ $t("Job title") }}</dt>
               <dd>{{ employeeDashboard.employee.job_title?.title || '-' }}</dd>
-              <dt>Hire date</dt>
+              <dt>{{ $t("Hire date") }}</dt>
               <dd>{{ employeeDashboard.employee.hire_date || '-' }}</dd>
             </dl>
           </section>
@@ -85,10 +85,10 @@
           <section class="panel">
             <header>
               <div>
-                <h2>Recent Leave</h2>
-                <p class="muted">Your latest requests.</p>
+                <h2>{{ $t("Recent Leave") }}</h2>
+                <p class="muted">{{ $t("Your latest requests.") }}</p>
               </div>
-              <NuxtLink to="/my/leave">Manage leave</NuxtLink>
+              <NuxtLink to="/my/leave">{{ $t("Manage leave") }}</NuxtLink>
             </header>
             <div v-if="employeeDashboard.leave.recent_requests.length" class="reminder-list">
               <article
@@ -97,13 +97,13 @@
                 class="reminder-row"
               >
                 <span>
-                  <strong>{{ request.type || 'Leave' }}</strong>
-                  <small>{{ request.start_date }} to {{ request.end_date }}</small>
+                  <strong>{{ request.type || $t("Leave") }}</strong>
+                  <small>{{ request.start_date }} {{ $t("to") }} {{ request.end_date }}</small>
                 </span>
-                <em>{{ label(request.status) }}</em>
+                <em>{{ $t(label(request.status)) }}</em>
               </article>
             </div>
-            <p v-else class="muted empty-state">No leave requests yet.</p>
+            <p v-else class="muted empty-state">{{ $t("No leave requests yet.") }}</p>
           </section>
         </section>
       </template>
@@ -112,24 +112,24 @@
     <template v-else>
       <header class="dashboard-hero">
       <div>
-        <h1>Dashboard</h1>
+        <h1>{{ $t("Dashboard") }}</h1>
         <p class="muted">
           {{ dashboardScopeLabel }}
         </p>
       </div>
       <div class="hero-actions">
-        <NuxtLink class="primary-action" to="/employees/create">Add Employee</NuxtLink>
-        <NuxtLink class="ghost-action" to="/reports/compliance">Compliance Reports</NuxtLink>
+        <NuxtLink class="primary-action" to="/employees/create">{{ $t("Add Employee") }}</NuxtLink>
+        <NuxtLink class="ghost-action" to="/reports/compliance">{{ $t("Compliance Reports") }}</NuxtLink>
       </div>
     </header>
 
-    <p v-if="loading" class="loading-state">Loading dashboard...</p>
-    <p v-else-if="error" class="error">{{ error }}</p>
+    <p v-if="loading" class="loading-state">{{ $t("Loading dashboard...") }}</p>
+    <p v-else-if="error" class="error">{{ $t(error) }}</p>
 
     <template v-else-if="dashboard">
       <section v-if="!organizationScope.enabled" class="scope-panel">
         <label v-if="dashboard.scope.can_select_company">
-          Organization
+          {{ $t("Organization") }}
           <select v-model.number="selectedCompanyId" @change="changeCompany">
             <option v-for="company in dashboard.scope.companies" :key="company.id" :value="company.id">
               {{ company.name }}
@@ -137,9 +137,9 @@
           </select>
         </label>
         <label>
-          Branch
+          {{ $t("Branch") }}
           <select v-model="selectedBranchId" @change="loadDashboard">
-            <option value="">All branches</option>
+            <option value="">{{ $t("All branches") }}</option>
             <option v-for="branch in dashboard.scope.branches" :key="branch.id" :value="String(branch.id)">
               {{ branch.name }} ({{ branch.code }})
             </option>
@@ -150,38 +150,38 @@
       <section class="metric-grid">
         <article class="metric-card metric-card-feature">
           <div class="metric-topline">
-            <span>Active Employees</span>
-            <NuxtLink to="/employees" aria-label="Open employees">></NuxtLink>
+            <span>{{ $t("Active Employees") }}</span>
+            <NuxtLink to="/employees" :aria-label="$t('Open employees')">></NuxtLink>
           </div>
           <strong>{{ dashboard.employee_counts.active }}</strong>
-          <small>{{ dashboard.employee_counts.total }} total employee records</small>
+          <small>{{ dashboard.employee_counts.total }} {{ $t("total employee records") }}</small>
         </article>
 
         <article class="metric-card">
           <div class="metric-topline">
-            <span>Onboarding</span>
-            <NuxtLink to="/onboarding" aria-label="Open onboarding">></NuxtLink>
+            <span>{{ $t("Onboarding") }}</span>
+            <NuxtLink to="/onboarding" :aria-label="$t('Open onboarding')">></NuxtLink>
           </div>
           <strong>{{ dashboard.employee_counts.onboarding }}</strong>
-          <small>Employees in setup</small>
+          <small>{{ $t("Employees in setup") }}</small>
         </article>
 
         <article class="metric-card">
           <div class="metric-topline">
-            <span>Pending Leave</span>
-            <NuxtLink to="/leave" aria-label="Open leave">></NuxtLink>
+            <span>{{ $t("Pending Leave") }}</span>
+            <NuxtLink to="/leave" :aria-label="$t('Open leave')">></NuxtLink>
           </div>
           <strong>{{ dashboard.leave.pending_requests }}</strong>
-          <small>Requests awaiting action</small>
+          <small>{{ $t("Requests awaiting action") }}</small>
         </article>
 
         <article class="metric-card">
           <div class="metric-topline">
-            <span>Attendance Today</span>
-            <NuxtLink to="/attendance" aria-label="Open attendance">></NuxtLink>
+            <span>{{ $t("Attendance Today") }}</span>
+            <NuxtLink to="/attendance" :aria-label="$t('Open attendance')">></NuxtLink>
           </div>
           <strong>{{ dashboard.attendance_today.recorded }}</strong>
-          <small>{{ dashboard.attendance_today.present }} present, {{ dashboard.attendance_today.late }} late</small>
+          <small>{{ dashboard.attendance_today.present }} {{ $t("present,") }} {{ dashboard.attendance_today.late }} {{ $t("late") }}</small>
         </article>
       </section>
 
@@ -190,10 +190,10 @@
           <section class="panel">
             <header>
               <div>
-                <h2>Contract Reminders</h2>
-                <p class="muted">Fixed-term contracts needing review in the next 60 days.</p>
+                <h2>{{ $t("Contract Reminders") }}</h2>
+                <p class="muted">{{ $t("Fixed-term contracts needing review in the next 60 days.") }}</p>
               </div>
-              <NuxtLink to="/employees">View employees</NuxtLink>
+              <NuxtLink to="/employees">{{ $t("View employees") }}</NuxtLink>
             </header>
 
             <div v-if="dashboard.alerts.contracts_expiring.length > 0" class="reminder-list">
@@ -205,21 +205,21 @@
               >
                 <span>
                   <strong>{{ employee.display_name }}</strong>
-                  <small>Contract ends {{ employee.contract_end_date }}</small>
+                  <small>{{ $t("Contract ends") }} {{ employee.contract_end_date }}</small>
                 </span>
-                <em>{{ employee.days_remaining }} days</em>
+                <em>{{ employee.days_remaining }} {{ $t("days") }}</em>
               </NuxtLink>
             </div>
-            <p v-else class="muted empty-state">No contracts expiring in the next 60 days.</p>
+            <p v-else class="muted empty-state">{{ $t("No contracts expiring in the next 60 days.") }}</p>
           </section>
 
           <section class="panel activity-panel">
             <header>
               <div>
-                <h2>Recent Activity</h2>
-                <p class="muted">Latest company audit events.</p>
+                <h2>{{ $t("Recent Activity") }}</h2>
+                <p class="muted">{{ $t("Latest company audit events.") }}</p>
               </div>
-              <NuxtLink to="/platform/audit-logs">Audit logs</NuxtLink>
+              <NuxtLink to="/platform/audit-logs">{{ $t("Audit logs") }}</NuxtLink>
             </header>
             <div v-if="dashboard.recent_audit_logs.length > 0" class="activity-list">
               <article v-for="log in dashboard.recent_audit_logs" :key="`${log.action}-${log.auditable_id}-${log.created_at}`" class="activity-row">
@@ -230,22 +230,22 @@
                 </div>
               </article>
             </div>
-            <p v-else class="muted empty-state">No audit events recorded yet.</p>
+            <p v-else class="muted empty-state">{{ $t("No audit events recorded yet.") }}</p>
           </section>
 
           <section class="panel qa-panel">
             <header>
               <div>
-                <h2>Q&A</h2>
-                <p class="muted">Common dashboard questions and the next action to take.</p>
+                <h2>{{ $t("Q&A") }}</h2>
+                <p class="muted">{{ $t("Common dashboard questions and the next action to take.") }}</p>
               </div>
             </header>
 
             <div class="qa-list">
               <details v-for="item in dashboardQuestions" :key="item.question">
-                <summary>{{ item.question }}</summary>
+                <summary>{{ $t(item.question) }}</summary>
                 <p>{{ item.answer }}</p>
-                <NuxtLink :to="item.to">{{ item.action }}</NuxtLink>
+                <NuxtLink :to="item.to">{{ $t(item.action) }}</NuxtLink>
               </details>
             </div>
           </section>
@@ -253,73 +253,73 @@
 
         <aside class="side-column">
           <section class="panel focus-panel">
-            <h2>Payroll</h2>
-            <strong>{{ payrollStatus }}</strong>
+            <h2>{{ $t("Payroll") }}</h2>
+            <strong>{{ $t(payrollStatus) }}</strong>
             <p class="muted">{{ payrollPeriodLabel }}</p>
-            <NuxtLink to="/payroll">Open payroll</NuxtLink>
+            <NuxtLink to="/payroll">{{ $t("Open payroll") }}</NuxtLink>
           </section>
 
           <section class="panel focus-panel" :class="`wps-${dashboard.wps.compliance_status}`">
-            <h2>WPS Readiness</h2>
+            <h2>{{ $t("WPS Readiness") }}</h2>
             <strong>{{ wpsReadinessPercent }}%</strong>
             <p class="muted">
-              {{ dashboard.wps.ready_employees }} of {{ dashboard.wps.active_employees }} employees ready
+              {{ dashboard.wps.ready_employees }} {{ $t("of") }} {{ dashboard.wps.active_employees }} {{ $t("employees ready") }}
             </p>
             <p v-if="dashboard.wps.employees_missing_details > 0" class="wps-warning">
-              {{ dashboard.wps.employees_missing_details }} employee(s) need WPS details.
+              {{ dashboard.wps.employees_missing_details }} {{ $t("employee(s) need WPS details.") }}
             </p>
             <p v-if="dashboard.wps.payment_due_date" class="muted">
-              Due {{ dashboard.wps.payment_due_date }} · {{ label(dashboard.wps.compliance_status) }}
+              {{ $t("Due") }} {{ dashboard.wps.payment_due_date }} · {{ $t(label(dashboard.wps.compliance_status)) }}
             </p>
-            <NuxtLink to="/payroll">Open WPS payroll</NuxtLink>
+            <NuxtLink to="/payroll">{{ $t("Open WPS payroll") }}</NuxtLink>
           </section>
 
           <section class="panel project-list">
             <header>
-              <h2>Operations</h2>
-              <NuxtLink to="/leave">Review</NuxtLink>
+              <h2>{{ $t("Operations") }}</h2>
+              <NuxtLink to="/leave">{{ $t("Review") }}</NuxtLink>
             </header>
             <div class="operation-row">
               <span class="operation-icon icon-leave"></span>
               <div>
-                <strong>Approved Leave</strong>
-                <small>{{ dashboard.leave.approved_this_month }} this month</small>
+                <strong>{{ $t("Approved Leave") }}</strong>
+                <small>{{ dashboard.leave.approved_this_month }} {{ $t("this month") }}</small>
               </div>
             </div>
             <div class="operation-row">
               <span class="operation-icon icon-absent"></span>
               <div>
-                <strong>Absent Today</strong>
-                <small>{{ dashboard.attendance_today.absent }} employee records</small>
+                <strong>{{ $t("Absent Today") }}</strong>
+                <small>{{ dashboard.attendance_today.absent }} {{ $t("employee records") }}</small>
               </div>
             </div>
             <div class="operation-row">
               <span class="operation-icon icon-remote"></span>
               <div>
-                <strong>Remote Today</strong>
-                <small>{{ dashboard.attendance_today.remote }} employee records</small>
+                <strong>{{ $t("Remote Today") }}</strong>
+                <small>{{ dashboard.attendance_today.remote }} {{ $t("employee records") }}</small>
               </div>
             </div>
             <div class="operation-row">
               <span class="operation-icon icon-onleave"></span>
               <div>
-                <strong>On Leave Today</strong>
-                <small>{{ dashboard.attendance_today.on_leave }} employee records</small>
+                <strong>{{ $t("On Leave Today") }}</strong>
+                <small>{{ dashboard.attendance_today.on_leave }} {{ $t("employee records") }}</small>
               </div>
             </div>
           </section>
 
           <section class="compliance-card">
-            <h2>Emiratisation</h2>
-            <strong>{{ emiratisationStatus }}</strong>
+            <h2>{{ $t("Emiratisation") }}</h2>
+            <strong>{{ $t(emiratisationStatus) }}</strong>
             <p>{{ emiratisationDetail }}</p>
-            <NuxtLink to="/settings/emiratisation">Open compliance</NuxtLink>
+            <NuxtLink to="/settings/emiratisation">{{ $t("Open compliance") }}</NuxtLink>
           </section>
 
           <section class="panel document-panel">
             <header>
-              <h2>Documents</h2>
-              <NuxtLink to="/employees">Files</NuxtLink>
+              <h2>{{ $t("Documents") }}</h2>
+              <NuxtLink to="/employees">{{ $t("Files") }}</NuxtLink>
             </header>
             <div v-if="dashboard.alerts.documents_expiring.length > 0" class="document-list">
               <NuxtLink
@@ -332,7 +332,7 @@
                 <small>{{ document.expiry_date }}</small>
               </NuxtLink>
             </div>
-            <p v-else class="muted empty-state">No documents expiring soon.</p>
+            <p v-else class="muted empty-state">{{ $t("No documents expiring soon.") }}</p>
           </section>
         </aside>
       </section>
@@ -343,6 +343,7 @@
 
 <script setup lang="ts">
 definePageMeta({ middleware: ['auth'] })
+const { t } = useInterfaceLanguage()
 
 interface DashboardSummary {
   scope: {
@@ -517,7 +518,7 @@ const payrollStatus = computed(() => {
 const payrollPeriodLabel = computed(() => {
   const period = dashboard.value?.payroll.latest_period
 
-  return period ? `${period.period_start} to ${period.period_end}` : 'No payroll period yet'
+  return period ? t('{0} to {1}', [period.period_start, period.period_end]) : t('No payroll period yet')
 })
 const wpsReadinessPercent = computed(() => {
   const wps = dashboard.value?.wps
@@ -536,165 +537,165 @@ const emiratisationDetail = computed(() => {
   const snapshot = dashboard.value?.compliance.latest_emiratisation_snapshot
 
   if (!snapshot) {
-    return 'No saved snapshot'
+    return t('No saved snapshot')
   }
 
-  return `${snapshot.missing_uae_citizens} missing of ${snapshot.required_uae_citizens} required`
+  return t('{0} missing of {1} required', [snapshot.missing_uae_citizens, snapshot.required_uae_citizens])
 })
 const dashboardQuestions = computed(() => [
   {
     question: 'What should I set up first?',
-    answer: 'Start with company settings, branches, departments, and job titles. After that, create employees and assign onboarding tasks so attendance, leave, and payroll have clean source data.',
+    answer: t("Start with company settings, branches, departments, and job titles. After that, create employees and assign onboarding tasks so attendance, leave, and payroll have clean source data."),
     action: 'Open company settings',
     to: '/settings/company',
   },
   {
     question: 'How do I add a new employee?',
-    answer: 'Use Add Employee to create the HR profile, assign the branch, department, job title, manager, contract dates, and salary basis before moving into onboarding.',
+    answer: t("Use Add Employee to create the HR profile, assign the branch, department, job title, manager, contract dates, and salary basis before moving into onboarding."),
     action: 'Add employee',
     to: '/employees/create',
   },
   {
     question: 'Who is still in onboarding?',
-    answer: `${dashboard.value?.employee_counts.onboarding ?? 0} employee record(s) are currently in onboarding. Open Onboarding to review templates, generated tasks, and case progress.`,
+    answer: t("{0} employee record(s) are currently in onboarding. Open Onboarding to review templates, generated tasks, and case progress.", [dashboard.value?.employee_counts.onboarding ?? 0]),
     action: 'Open onboarding',
     to: '/onboarding',
   },
   {
     question: 'Which employees are missing documents?',
-    answer: 'Open employee records and review each employee file. Required document collection is handled through employee documents and onboarding tasks.',
+    answer: t("Open employee records and review each employee file. Required document collection is handled through employee documents and onboarding tasks."),
     action: 'View employees',
     to: '/employees',
   },
   {
     question: 'Which contracts are expiring soon?',
-    answer: `${dashboard.value?.alerts.contracts_expiring.length ?? 0} contract(s) need review in the next 60 days. Open the employee profile to extend the contract, renew the service period, or prepare termination.`,
+    answer: t("{0} contract(s) need review in the next 60 days. Open the employee profile to extend the contract, renew the service period, or prepare termination.", [dashboard.value?.alerts.contracts_expiring.length ?? 0]),
     action: 'Review contracts',
     to: '/employees',
   },
   {
     question: 'Who is absent today?',
-    answer: `${dashboard.value?.attendance_today.absent ?? 0} employee record(s) are marked absent today. Open Attendance to inspect records by date, employee, or department.`,
+    answer: t("{0} employee record(s) are marked absent today. Open Attendance to inspect records by date, employee, or department.", [dashboard.value?.attendance_today.absent ?? 0]),
     action: 'Open attendance',
     to: '/attendance',
   },
   {
     question: 'Who has missing check-out times?',
-    answer: 'Use the Attendance page to filter today or a selected date range, then inspect incomplete records and correct them through the manual attendance flow.',
+    answer: t("Use the Attendance page to filter today or a selected date range, then inspect incomplete records and correct them through the manual attendance flow."),
     action: 'Check attendance',
     to: '/attendance',
   },
   {
     question: 'Which branch has the most attendance issues?',
-    answer: 'Attendance records are ready for branch-level review. Open Attendance and compare records using employee branch and department filters.',
+    answer: t("Attendance records are ready for branch-level review. Open Attendance and compare records using employee branch and department filters."),
     action: 'Review attendance',
     to: '/attendance',
   },
   {
     question: 'How do I handle pending leave?',
-    answer: `${dashboard.value?.leave.pending_requests ?? 0} leave request(s) are waiting for review. Open Leave to approve, reject, or inspect balances before deciding.`,
+    answer: t("{0} leave request(s) are waiting for review. Open Leave to approve, reject, or inspect balances before deciding.", [dashboard.value?.leave.pending_requests ?? 0]),
     action: 'Review leave requests',
     to: '/leave',
   },
   {
     question: 'How do I check attendance issues?',
-    answer: `${dashboard.value?.attendance_today.absent ?? 0} absent, ${dashboard.value?.attendance_today.late ?? 0} late, and ${dashboard.value?.attendance_today.remote ?? 0} remote record(s) are visible today. Open Attendance to filter or correct records.`,
+    answer: t("{0} absent, {1} late, and {2} remote record(s) are visible today. Open Attendance to filter or correct records.", [dashboard.value?.attendance_today.absent ?? 0, dashboard.value?.attendance_today.late ?? 0, dashboard.value?.attendance_today.remote ?? 0]),
     action: 'Open attendance',
     to: '/attendance',
   },
   {
     question: 'Who is currently on leave?',
-    answer: `${dashboard.value?.attendance_today.on_leave ?? 0} employee record(s) are marked on leave today. Open Leave to review approved requests and balances.`,
+    answer: t("{0} employee record(s) are marked on leave today. Open Leave to review approved requests and balances.", [dashboard.value?.attendance_today.on_leave ?? 0]),
     action: 'Open leave',
     to: '/leave',
   },
   {
     question: 'Who has low annual leave balance?',
-    answer: 'Open Leave to review employee balances before approving requests. This helps avoid approving more paid annual leave than the available balance.',
+    answer: t("Open Leave to review employee balances before approving requests. This helps avoid approving more paid annual leave than the available balance."),
     action: 'Review leave balances',
     to: '/leave',
   },
   {
     question: 'Are public holidays counted correctly in leave?',
-    answer: 'Public holiday treatment is controlled by company compliance settings and public holiday records. Review both before running final leave calculations.',
+    answer: t("Public holiday treatment is controlled by company compliance settings and public holiday records. Review both before running final leave calculations."),
     action: 'Open public holidays',
     to: '/settings/public-holidays',
   },
   {
     question: 'How do I follow up expiring documents?',
-    answer: `${dashboard.value?.alerts.documents_expiring.length ?? 0} document(s) are expiring soon. Open the employee file and upload a replacement document when available.`,
+    answer: t("{0} document(s) are expiring soon. Open the employee file and upload a replacement document when available.", [dashboard.value?.alerts.documents_expiring.length ?? 0]),
     action: 'Open employee files',
     to: '/employees',
   },
   {
     question: 'Which documents expire in the next 30 days?',
-    answer: `${dashboard.value?.alerts.documents_expiring.length ?? 0} document(s) are listed as expiring soon. Open employee files to replace passports, visas, labor cards, or other tracked documents.`,
+    answer: t("{0} document(s) are listed as expiring soon. Open employee files to replace passports, visas, labor cards, or other tracked documents.", [dashboard.value?.alerts.documents_expiring.length ?? 0]),
     action: 'Review documents',
     to: '/employees',
   },
   {
     question: 'How do I continue payroll work?',
-    answer: `The latest payroll status is ${payrollStatus.value}. Open Payroll to run, review, approve, or prepare WPS output.`,
+    answer: t("The latest payroll status is {0}. Open Payroll to run, review, approve, or prepare WPS output.", [t(payrollStatus.value)]),
     action: 'Open payroll',
     to: '/payroll',
   },
   {
     question: 'Is payroll ready to run this month?',
-    answer: `The latest payroll period is ${payrollPeriodLabel.value} with status ${payrollStatus.value}. Check employee salary components and attendance before running payroll.`,
+    answer: t("The latest payroll period is {0} with status {1}. Check employee salary components and attendance before running payroll.", [payrollPeriodLabel.value, t(payrollStatus.value)]),
     action: 'Open payroll',
     to: '/payroll',
   },
   {
     question: 'Which employees are missing salary components?',
-    answer: 'Open Payroll to review salary setup. Basic salary and allowances should be configured before running payslips or final settlement.',
+    answer: t("Open Payroll to review salary setup. Basic salary and allowances should be configured before running payslips or final settlement."),
     action: 'Review payroll setup',
     to: '/payroll',
   },
   {
     question: 'Are there unpaid final settlements?',
-    answer: 'Open Payroll and review employees with termination records. Final settlement should include gratuity, unused annual leave, deductions, and any pending pay.',
+    answer: t("Open Payroll and review employees with termination records. Final settlement should include gratuity, unused annual leave, deductions, and any pending pay."),
     action: 'Open payroll',
     to: '/payroll',
   },
   {
     question: 'Which payslips are pending approval?',
-    answer: 'Use Payroll to inspect the latest payroll period, review generated payslips, and approve or rerun payroll when corrections are needed.',
+    answer: t("Use Payroll to inspect the latest payroll period, review generated payslips, and approve or rerun payroll when corrections are needed."),
     action: 'Review payslips',
     to: '/payroll',
   },
   {
     question: 'How do I review Emiratisation risk?',
-    answer: `Current Emiratisation status is ${emiratisationStatus.value}. Open Emiratisation to review missing UAE citizen counts and update snapshots.`,
+    answer: t("Current Emiratisation status is {0}. Open Emiratisation to review missing UAE citizen counts and update snapshots.", [t(emiratisationStatus.value)]),
     action: 'Open Emiratisation',
     to: '/settings/emiratisation',
   },
   {
     question: 'Are we compliant with Emiratisation?',
-    answer: `Current Emiratisation status is ${emiratisationStatus.value}. ${emiratisationDetail.value}. Review the snapshot and mark it for review if company records differ from MoHRE.`,
+    answer: t("Current Emiratisation status is {0}. {1}. Review the snapshot and mark it for review if company records differ from MoHRE.", [t(emiratisationStatus.value), emiratisationDetail.value]),
     action: 'Review Emiratisation',
     to: '/settings/emiratisation',
   },
   {
     question: 'Which employees are missing UAE labor data?',
-    answer: 'Open Employees and review nationality, UAE citizen status, skill level, work permit type, and salary details used by compliance calculations.',
+    answer: t("Open Employees and review nationality, UAE citizen status, skill level, work permit type, and salary details used by compliance calculations."),
     action: 'Review employees',
     to: '/employees',
   },
   {
     question: 'Are public holidays configured for this year?',
-    answer: 'Open Public Holidays and verify this year’s UAE holidays before approving leave or running payroll calculations.',
+    answer: t("Open Public Holidays and verify this year’s UAE holidays before approving leave or running payroll calculations."),
     action: 'Open public holidays',
     to: '/settings/public-holidays',
   },
   {
     question: 'How do I start a guided tour?',
-    answer: 'Use the Guide button in the left sidebar. The tour highlights the current page flow and points you to the controls that matter for that feature.',
+    answer: t("Use the Guide button in the left sidebar. The tour highlights the current page flow and points you to the controls that matter for that feature."),
     action: 'Stay on dashboard',
     to: '/',
   },
   {
     question: 'Which module needs attention today?',
-    answer: 'Start with pending leave, attendance exceptions, expiring contracts, expiring documents, payroll status, and Emiratisation status. Those are the dashboard signals most likely to need action.',
+    answer: t("Start with pending leave, attendance exceptions, expiring contracts, expiring documents, payroll status, and Emiratisation status. Those are the dashboard signals most likely to need action."),
     action: 'Review dashboard',
     to: '/',
   },

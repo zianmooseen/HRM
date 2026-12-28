@@ -2,78 +2,78 @@
   <section class="page audit-page">
     <header>
       <div>
-        <h1>Audit Logs</h1>
-        <p class="muted">{{ platformAudit ? 'Search platform administration and billing activity.' : 'Search company activity and understand what changed.' }}</p>
+        <h1>{{ $t("Audit Logs") }}</h1>
+        <p class="muted">{{ platformAudit ? $t("Search platform administration and billing activity.") : $t("Search company activity and understand what changed.") }}</p>
       </div>
     </header>
 
     <form class="filter-grid" @submit.prevent="loadLogs(1)">
       <label>
-        Module
+        {{ $t("Module") }}
         <select v-model="filters.module">
-          <option value="">All modules</option>
+          <option value="">{{ $t("All modules") }}</option>
           <option v-for="module in modules" :key="module" :value="module">{{ moduleLabel(module) }}</option>
         </select>
       </label>
       <label>
-        Action contains
-        <input v-model="filters.action" placeholder="created, approved, payroll">
+        {{ $t("Action contains") }}
+        <input v-model="filters.action" :placeholder="$t('created, approved, payroll')">
       </label>
       <label v-if="platformAudit">
-        Company ID
+        {{ $t("Company ID") }}
         <input v-model="filters.company_id" inputmode="numeric">
       </label>
       <label v-else>
-        Employee ID
+        {{ $t("Employee ID") }}
         <input v-model="filters.employee_id" inputmode="numeric">
       </label>
       <label>
-        Actor user ID
+        {{ $t("Actor user ID") }}
         <input v-model="filters.actor_user_id" inputmode="numeric">
       </label>
       <label>
-        From
+        {{ $t("From") }}
         <input v-model="filters.date_from" type="date">
       </label>
       <label>
-        To
+        {{ $t("To") }}
         <input v-model="filters.date_to" type="date">
       </label>
       <div class="button-row">
-        <button type="submit" :disabled="loading">{{ loading ? 'Searching...' : 'Search' }}</button>
-        <button type="button" class="secondary" @click="resetFilters">Reset</button>
+        <button type="submit" :disabled="loading">{{ loading ? $t("Searching...") : $t("Search") }}</button>
+        <button type="button" class="secondary" @click="resetFilters">{{ $t("Reset") }}</button>
       </div>
     </form>
 
-    <p v-if="error" class="error">{{ error }}</p>
+    <p v-if="error" class="error">{{ $t(error) }}</p>
 
     <section class="audit-layout">
       <section class="panel">
         <header>
           <div>
-            <h2>Activity</h2>
-            <p class="muted">{{ meta.total }} event{{ meta.total === 1 ? '' : 's' }}</p>
+            <h2>{{ $t("Activity") }}</h2>
+            <p class="muted">{{ meta.total }} {{ $t("event") }}{{ meta.total === 1 ? '' : 's' }}</p>
           </div>
         </header>
 
-        <p v-if="loading">Loading audit logs...</p>
-        <div v-else class="audit-table-scroll" role="region" aria-label="Audit activity" tabindex="0">
+        <p v-if="loading">{{ $t("Loading audit logs...") }}</p>
+        <div v-else class="audit-table-scroll" role="region" :aria-label="$t('Audit activity')" tabindex="0">
         <table>
           <thead>
             <tr>
-              <th>Date</th>
-              <th>Module</th>
-              <th>Action</th>
-              <th>Record</th>
-              <th>Actor</th>
-              <th class="audit-action-column">Details</th>
+              <th>{{ $t("Date") }}</th>
+              <th>{{ $t("Module") }}</th>
+              <th>{{ $t("Action") }}</th>
+              <th>{{ $t("Record") }}</th>
+              <th>{{ $t("Actor") }}</th>
+              <th class="audit-action-column">{{ $t("Details") }}</th>
             </tr>
             <tr class="column-filter-row">
-              <th><TableColumnFilter v-model="columnFilters.date" label="Filter audit date" /></th>
-              <th><TableColumnFilter v-model="columnFilters.module" label="Filter audit module" /></th>
-              <th><TableColumnFilter v-model="columnFilters.action" label="Filter audit action" /></th>
-              <th><TableColumnFilter v-model="columnFilters.record" label="Filter audit record" /></th>
-              <th><TableColumnFilter v-model="columnFilters.actor" label="Filter audit actor" /></th>
+              <th><TableColumnFilter v-model="columnFilters.date" :label="$t('Filter audit date')" /></th>
+              <th><TableColumnFilter v-model="columnFilters.module" :label="$t('Filter audit module')" /></th>
+              <th><TableColumnFilter v-model="columnFilters.action" :label="$t('Filter audit action')" /></th>
+              <th><TableColumnFilter v-model="columnFilters.record" :label="$t('Filter audit record')" /></th>
+              <th><TableColumnFilter v-model="columnFilters.actor" :label="$t('Filter audit actor')" /></th>
               <th class="audit-action-column" />
             </tr>
           </thead>
@@ -83,11 +83,11 @@
               <td>{{ moduleLabel(log.module) }}</td>
               <td>{{ actionLabel(log.action) }}</td>
               <td>{{ log.auditable_type }} #{{ log.auditable_id || '-' }}</td>
-              <td>{{ log.actor_user_id || 'System' }}</td>
-              <td class="audit-action-column"><button type="button" class="secondary" :aria-label="`Details for event ${log.id}`" @click="selectLog(log.id)">Details</button></td>
+              <td>{{ log.actor_user_id || $t("System") }}</td>
+              <td class="audit-action-column"><button type="button" class="secondary" :aria-label="$t(&quot;Details for event {0}&quot;, [log.id])" @click="selectLog(log.id)">{{ $t("Details") }}</button></td>
             </tr>
             <tr v-if="filteredLogs.length === 0">
-              <td colspan="6">No audit logs match these filters.</td>
+              <td colspan="6">{{ $t("No audit logs match these filters.") }}</td>
             </tr>
           </tbody>
         </table>
@@ -95,11 +95,11 @@
 
         <div class="pagination">
           <button type="button" class="secondary" :disabled="meta.current_page <= 1 || loading" @click="loadLogs(meta.current_page - 1)">
-            Previous
+            {{ $t("Previous") }}
           </button>
-          <span>Page {{ meta.current_page }} of {{ meta.last_page }}</span>
+          <span>{{ $t("Page") }} {{ meta.current_page }} {{ $t("of") }} {{ meta.last_page }}</span>
           <button type="button" class="secondary" :disabled="meta.current_page >= meta.last_page || loading" @click="loadLogs(meta.current_page + 1)">
-            Next
+            {{ $t("Next") }}
           </button>
         </div>
       </section>
@@ -107,56 +107,56 @@
       <aside class="panel detail-panel">
         <header>
           <div>
-            <h2>Event Detail</h2>
-            <p class="muted">Select an event to see what happened.</p>
+            <h2>{{ $t("Event Detail") }}</h2>
+            <p class="muted">{{ $t("Select an event to see what happened.") }}</p>
           </div>
         </header>
 
-        <p v-if="detailLoading">Loading event...</p>
-        <p v-else-if="detailError" class="error">{{ detailError }}</p>
+        <p v-if="detailLoading">{{ $t("Loading event...") }}</p>
+        <p v-else-if="detailError" class="error">{{ $t(detailError) }}</p>
         <template v-else-if="selectedLog">
           <p class="event-explanation">{{ explanation.summary }}</p>
           <dl class="details-grid">
             <div>
-              <dt>Action</dt>
+              <dt>{{ $t("Action") }}</dt>
               <dd>{{ actionLabel(selectedLog.action) }}</dd>
             </div>
             <div>
-              <dt>Record</dt>
+              <dt>{{ $t("Record") }}</dt>
               <dd>{{ selectedLog.reference_labels?._record?.[String(selectedLog.auditable_id)] || `${selectedLog.auditable_type} #${selectedLog.auditable_id || '-'}` }}</dd>
             </div>
             <div>
-              <dt>IP address</dt>
+              <dt>{{ $t("IP address") }}</dt>
               <dd>{{ selectedLog.ip_address || '-' }}</dd>
             </div>
             <div>
-              <dt>Created</dt>
+              <dt>{{ $t("Created") }}</dt>
               <dd>{{ formatDate(selectedLog.created_at) }}</dd>
             </div>
           </dl>
 
           <p v-if="!selectedLog.snapshots_visible" class="muted">
-            Snapshot details are hidden because this event contains sensitive data outside your permissions.
+            {{ $t("Snapshot details are hidden because this event contains sensitive data outside your permissions.") }}
           </p>
           <template v-else>
             <div class="detail-heading">
-              <h3>What was recorded</h3>
-              <button type="button" class="secondary" :aria-expanded="showRaw" aria-controls="raw-audit-snapshots" @click="showRaw = !showRaw">{{ showRaw ? 'Hide raw' : 'Raw' }}</button>
+              <h3>{{ $t("What was recorded") }}</h3>
+              <button type="button" class="secondary" :aria-expanded="showRaw" aria-controls="raw-audit-snapshots" @click="showRaw = !showRaw">{{ showRaw ? $t("Hide raw") : $t("Raw") }}</button>
             </div>
             <ul v-if="explanation.details.length" class="event-facts">
               <li v-for="(detail, index) in explanation.details" :key="index">{{ detail }}</li>
             </ul>
-            <p v-else class="muted">No additional field changes were recorded for this event.</p>
-            <p v-if="Object.keys(selectedLog.reference_labels || {}).length" class="muted">Names reflect current records. Raw preserves the recorded IDs.</p>
+            <p v-else class="muted">{{ $t("No additional field changes were recorded for this event.") }}</p>
+            <p v-if="Object.keys(selectedLog.reference_labels || {}).length" class="muted">{{ $t("Names reflect current records. Raw preserves the recorded IDs.") }}</p>
             <div v-if="showRaw" id="raw-audit-snapshots">
-              <h3>Before</h3>
+              <h3>{{ $t("Before") }}</h3>
               <pre>{{ json(selectedLog.before) }}</pre>
-              <h3>After</h3>
+              <h3>{{ $t("After") }}</h3>
               <pre>{{ json(selectedLog.after) }}</pre>
             </div>
           </template>
         </template>
-        <p v-else class="muted">No event selected.</p>
+        <p v-else class="muted">{{ $t("No event selected.") }}</p>
       </aside>
     </section>
   </section>

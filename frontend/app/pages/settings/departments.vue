@@ -1,45 +1,45 @@
 <template>
   <section class="page">
-    <h1>Departments</h1>
-    <ActionFormPanel v-model:open="forms.department" action-label="Add department" :title="editingId ? 'Edit department' : 'Add department'" :busy="saving" @create="resetForm" @cancel="resetForm">
+    <h1>{{ $t("Departments") }}</h1>
+    <ActionFormPanel v-model:open="forms.department" :action-label="$t('Add department')" :title="editingId ? $t(&quot;Edit department&quot;) : $t(&quot;Add department&quot;)" :busy="saving" @create="resetForm" @cancel="resetForm">
       <form class="form-grid" @submit.prevent="saveDepartment">
         <label>
-          Name
+          {{ $t("Name") }}
           <input v-model="form.name" required>
         </label>
         <label>
-          Code
+          {{ $t("Code") }}
           <input v-model="form.code" required>
         </label>
         <label>
-          Branch
+          {{ $t("Branch") }}
           <select v-model="form.branch_id">
-            <option :value="null">No branch</option>
+            <option :value="null">{{ $t("No branch") }}</option>
             <option v-for="branch in branches" :key="branch.id" :value="branch.id">{{ branch.name }}</option>
           </select>
         </label>
         <label>
-          Status
+          {{ $t("Status") }}
           <select v-model="form.status">
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
+            <option value="active">{{ $t("Active") }}</option>
+            <option value="inactive">{{ $t("Inactive") }}</option>
           </select>
         </label>
-        <p v-if="error" class="error">{{ error }}</p>
+        <p v-if="error" class="error">{{ $t(error) }}</p>
         <div class="button-row">
-          <button type="submit" :disabled="saving">{{ saving ? 'Saving...' : editingId ? 'Save department' : 'Create department' }}</button>
+          <button type="submit" :disabled="saving">{{ saving ? $t("Saving...") : editingId ? $t("Save department") : $t("Create department") }}</button>
         </div>
       </form>
     </ActionFormPanel>
-    <p v-if="error && !forms.department" class="error" role="alert">{{ error }}</p>
-    <PagedTable v-slot="{ pageRows }" :rows="filteredDepartments" label="Departments">
+    <p v-if="error && !forms.department" class="error" role="alert">{{ $t(error) }}</p>
+    <PagedTable v-slot="{ pageRows }" :rows="filteredDepartments" :label="$t('Departments')">
       <table>
         <thead>
-          <tr><th>Name</th><th>Code</th><th>Status</th><th></th></tr>
+          <tr><th>{{ $t("Name") }}</th><th>{{ $t("Code") }}</th><th>{{ $t("Status") }}</th><th></th></tr>
           <tr class="column-filter-row">
-            <th><TableColumnFilter v-model="columnFilters.name" label="Filter department name" /></th>
-            <th><TableColumnFilter v-model="columnFilters.code" label="Filter department code" /></th>
-            <th><TableColumnFilter v-model="columnFilters.status" label="Filter department status" /></th>
+            <th><TableColumnFilter v-model="columnFilters.name" :label="$t('Filter department name')" /></th>
+            <th><TableColumnFilter v-model="columnFilters.code" :label="$t('Filter department code')" /></th>
+            <th><TableColumnFilter v-model="columnFilters.status" :label="$t('Filter department status')" /></th>
             <th></th>
           </tr>
         </thead>
@@ -47,10 +47,10 @@
           <tr v-for="department in pageRows" :key="department.id">
             <td>{{ department.name }}</td>
             <td>{{ department.code }}</td>
-            <td>{{ department.status }}</td>
+            <td>{{ $t(department.status) }}</td>
             <td class="table-actions">
-              <button type="button" class="secondary" @click="editDepartment(department)">Edit</button>
-              <button type="button" class="danger" @click="deleteDepartment(department.id)">Delete</button>
+              <button type="button" class="secondary" @click="editDepartment(department)">{{ $t("Edit") }}</button>
+              <button type="button" class="danger" @click="deleteDepartment(department.id)">{{ $t("Delete") }}</button>
             </td>
           </tr>
         </tbody>

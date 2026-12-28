@@ -2,43 +2,43 @@
   <section class="page">
     <header>
       <div>
-        <h1>Compliance Reports</h1>
-        <p class="muted">Review company compliance posture and export supporting records for audit review.</p>
+        <h1>{{ $t("Compliance Reports") }}</h1>
+        <p class="muted">{{ $t("Review company compliance posture and export supporting records for audit review.") }}</p>
       </div>
     </header>
 
-    <p v-if="loading">Loading compliance report...</p>
-    <p v-else-if="error" class="error">{{ error }}</p>
+    <p v-if="loading">{{ $t("Loading compliance report...") }}</p>
+    <p v-else-if="error" class="error">{{ $t(error) }}</p>
 
     <template v-else-if="summary">
       <section class="metric-grid">
         <article>
-          <span>Company</span>
+          <span>{{ $t("Company") }}</span>
           <strong>{{ summary.company.name }}</strong>
           <small>{{ categoryLabel(summary.company.emiratisation_category) }}</small>
         </article>
         <article>
-          <span>Public holidays</span>
+          <span>{{ $t("Public holidays") }}</span>
           <strong>{{ summary.public_holiday_count }}</strong>
-          <small>Active holidays</small>
+          <small>{{ $t("Active holidays") }}</small>
         </article>
         <article>
-          <span>Emiratisation</span>
-          <strong>{{ statusLabel(summary.latest_emiratisation_snapshot?.compliance_status || 'needs_review') }}</strong>
-          <small>Latest saved snapshot</small>
+          <span>{{ $t("Emiratisation") }}</span>
+          <strong>{{ $t(statusLabel(summary.latest_emiratisation_snapshot?.compliance_status || 'needs_review')) }}</strong>
+          <small>{{ $t("Latest saved snapshot") }}</small>
         </article>
         <article>
-          <span>Payroll basis</span>
+          <span>{{ $t("Payroll basis") }}</span>
           <strong>{{ payrollDivisorLabel(summary.settings?.payroll_day_divisor) }}</strong>
-          <small>Daily wage divisor</small>
+          <small>{{ $t("Daily wage divisor") }}</small>
         </article>
       </section>
 
       <section class="report-panel">
         <header>
           <div>
-            <h2>CSV Exports</h2>
-            <p class="muted">Exports are scoped to the current company and require your signed-in session.</p>
+            <h2>{{ $t("CSV Exports") }}</h2>
+            <p class="muted">{{ $t("Exports are scoped to the current company and require your signed-in session.") }}</p>
           </div>
         </header>
         <div class="export-grid">
@@ -49,91 +49,91 @@
       </section>
 
       <section class="report-panel">
-        <h2>Policy Snapshot</h2>
+        <h2>{{ $t("Policy Snapshot") }}</h2>
         <dl v-if="summary.settings" class="details-grid">
           <div>
-            <dt>Annual leave accrual</dt>
-            <dd>{{ label(summary.settings.annual_leave_accrual_method) }}</dd>
+            <dt>{{ $t("Annual leave accrual") }}</dt>
+            <dd>{{ $t(label(summary.settings.annual_leave_accrual_method)) }}</dd>
           </div>
           <div>
-            <dt>Carry forward</dt>
-            <dd>{{ summary.settings.annual_leave_carry_forward_allowed === 'yes' ? 'Allowed' : 'Not allowed' }}</dd>
+            <dt>{{ $t("Carry forward") }}</dt>
+            <dd>{{ summary.settings.annual_leave_carry_forward_allowed === 'yes' ? $t("Allowed") : $t("Not allowed") }}</dd>
           </div>
           <div>
-            <dt>Carry forward limit</dt>
-            <dd>{{ summary.settings.annual_leave_max_carry_forward_days || 'Not set' }}</dd>
+            <dt>{{ $t("Carry forward limit") }}</dt>
+            <dd>{{ summary.settings.annual_leave_max_carry_forward_days || $t("Not set") }}</dd>
           </div>
           <div>
-            <dt>Public holidays count as annual leave</dt>
-            <dd>{{ summary.settings.public_holidays_count_as_annual_leave === 'yes' ? 'Yes' : 'No' }}</dd>
+            <dt>{{ $t("Public holidays count as annual leave") }}</dt>
+            <dd>{{ summary.settings.public_holidays_count_as_annual_leave === 'yes' ? $t("Yes") : $t("No") }}</dd>
           </div>
           <div>
-            <dt>Sick leave medical certificate</dt>
-            <dd>{{ summary.settings.sick_leave_requires_medical_certificate === 'yes' ? 'Required' : 'Not required' }}</dd>
+            <dt>{{ $t("Sick leave medical certificate") }}</dt>
+            <dd>{{ summary.settings.sick_leave_requires_medical_certificate === 'yes' ? $t("Required") : $t("Not required") }}</dd>
           </div>
           <div>
-            <dt>Sick leave notification days</dt>
+            <dt>{{ $t("Sick leave notification days") }}</dt>
             <dd>{{ summary.settings.sick_leave_notification_days }}</dd>
           </div>
           <div>
-            <dt>Emiratisation monitoring</dt>
-            <dd>{{ summary.settings.emiratisation_monitoring_enabled === 'yes' ? 'Enabled' : 'Disabled' }}</dd>
+            <dt>{{ $t("Emiratisation monitoring") }}</dt>
+            <dd>{{ summary.settings.emiratisation_monitoring_enabled === 'yes' ? $t("Enabled") : $t("Disabled") }}</dd>
           </div>
         </dl>
-        <p v-else class="muted">Compliance settings have not been configured yet.</p>
+        <p v-else class="muted">{{ $t("Compliance settings have not been configured yet.") }}</p>
       </section>
 
       <section class="report-panel">
-        <h2>Latest Emiratisation Snapshot</h2>
+        <h2>{{ $t("Latest Emiratisation Snapshot") }}</h2>
         <dl v-if="summary.latest_emiratisation_snapshot" class="details-grid">
           <div>
-            <dt>Snapshot date</dt>
+            <dt>{{ $t("Snapshot date") }}</dt>
             <dd>{{ summary.latest_emiratisation_snapshot.snapshot_date }}</dd>
           </div>
           <div>
-            <dt>Active workers</dt>
+            <dt>{{ $t("Active workers") }}</dt>
             <dd>{{ summary.latest_emiratisation_snapshot.total_active_workers }}</dd>
           </div>
           <div>
-            <dt>Skilled workers</dt>
+            <dt>{{ $t("Skilled workers") }}</dt>
             <dd>{{ summary.latest_emiratisation_snapshot.total_skilled_workers }}</dd>
           </div>
           <div>
-            <dt>Skilled UAE citizens</dt>
+            <dt>{{ $t("Skilled UAE citizens") }}</dt>
             <dd>{{ summary.latest_emiratisation_snapshot.total_skilled_uae_citizens }}</dd>
           </div>
           <div>
-            <dt>Required UAE citizens</dt>
+            <dt>{{ $t("Required UAE citizens") }}</dt>
             <dd>{{ summary.latest_emiratisation_snapshot.required_uae_citizens }}</dd>
           </div>
           <div>
-            <dt>Missing UAE citizens</dt>
+            <dt>{{ $t("Missing UAE citizens") }}</dt>
             <dd>{{ summary.latest_emiratisation_snapshot.missing_uae_citizens }}</dd>
           </div>
           <div>
-            <dt>Estimated exposure</dt>
+            <dt>{{ $t("Estimated exposure") }}</dt>
             <dd>{{ money(summary.latest_emiratisation_snapshot.estimated_contribution_amount) }}</dd>
           </div>
         </dl>
-        <p v-else class="muted">No Emiratisation snapshot has been saved yet.</p>
+        <p v-else class="muted">{{ $t("No Emiratisation snapshot has been saved yet.") }}</p>
       </section>
 
       <section class="report-panel">
-        <h2>Recent Compliance Audit History</h2>
-        <PagedTable v-slot="{ pageRows }" :rows="filteredAuditLogs" label="Compliance audit history">
+        <h2>{{ $t("Recent Compliance Audit History") }}</h2>
+        <PagedTable v-slot="{ pageRows }" :rows="filteredAuditLogs" :label="$t('Compliance audit history')">
           <table>
           <thead>
             <tr>
-              <th>Date</th>
-              <th>Action</th>
-              <th>Record</th>
-              <th>Actor</th>
+              <th>{{ $t("Date") }}</th>
+              <th>{{ $t("Action") }}</th>
+              <th>{{ $t("Record") }}</th>
+              <th>{{ $t("Actor") }}</th>
             </tr>
             <tr class="column-filter-row">
-              <th><TableColumnFilter v-model="auditColumnFilters.date" label="Filter compliance audit date" /></th>
-              <th><TableColumnFilter v-model="auditColumnFilters.action" label="Filter compliance audit action" /></th>
-              <th><TableColumnFilter v-model="auditColumnFilters.record" label="Filter compliance audit record" /></th>
-              <th><TableColumnFilter v-model="auditColumnFilters.actor" label="Filter compliance audit actor" /></th>
+              <th><TableColumnFilter v-model="auditColumnFilters.date" :label="$t('Filter compliance audit date')" /></th>
+              <th><TableColumnFilter v-model="auditColumnFilters.action" :label="$t('Filter compliance audit action')" /></th>
+              <th><TableColumnFilter v-model="auditColumnFilters.record" :label="$t('Filter compliance audit record')" /></th>
+              <th><TableColumnFilter v-model="auditColumnFilters.actor" :label="$t('Filter compliance audit actor')" /></th>
             </tr>
           </thead>
           <tbody>
@@ -141,10 +141,10 @@
               <td>{{ log.created_at }}</td>
               <td>{{ actionLabel(log.action) }}</td>
               <td>{{ log.auditable_type }} #{{ log.auditable_id }}</td>
-              <td>{{ log.actor_user_id || 'System' }}</td>
+              <td>{{ log.actor_user_id || $t("System") }}</td>
             </tr>
             <tr v-if="filteredAuditLogs.length === 0">
-              <td colspan="4">No compliance audit events recorded yet.</td>
+              <td colspan="4">{{ $t("No compliance audit events recorded yet.") }}</td>
             </tr>
           </tbody>
         </table>

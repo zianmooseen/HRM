@@ -1,52 +1,52 @@
 <template>
   <section class="page">
     <header>
-      <h1>Employees</h1>
-      <NuxtLink to="/employees/create">Create employee</NuxtLink>
+      <h1>{{ $t("Employees") }}</h1>
+      <NuxtLink to="/employees/create">{{ $t("Create employee") }}</NuxtLink>
     </header>
     <div class="filters-bar">
       <label class="filter-control">
-        Search
-        <input v-model="search" type="search" placeholder="Code, name, or email" @input="onSearchInput">
+        {{ $t("Search") }}
+        <input v-model="search" type="search" :placeholder="$t('Code, name, or email')" @input="onSearchInput">
       </label>
       <label class="filter-control">
-        WPS readiness
+        {{ $t("WPS readiness") }}
         <select v-model="wpsStatus" @change="resetAndLoad">
-          <option value="">All employees</option>
-          <option value="ready">Ready for WPS</option>
-          <option value="missing_details">Missing WPS details</option>
-          <option value="invalid_iban">Invalid UAE IBAN</option>
-          <option value="missing_work_permit">Missing work permit</option>
+          <option value="">{{ $t("All employees") }}</option>
+          <option value="ready">{{ $t("Ready for WPS") }}</option>
+          <option value="missing_details">{{ $t("Missing WPS details") }}</option>
+          <option value="invalid_iban">{{ $t("Invalid UAE IBAN") }}</option>
+          <option value="missing_work_permit">{{ $t("Missing work permit") }}</option>
         </select>
       </label>
     </div>
-    <p v-if="loading">Loading employees...</p>
-    <p v-else-if="error" class="error">{{ error }}</p>
-    <PagedTable v-else v-slot="{ pageRows }" :rows="filteredEmployees" label="Employees" :paginate="!meta">
+    <p v-if="loading">{{ $t("Loading employees...") }}</p>
+    <p v-else-if="error" class="error">{{ $t(error) }}</p>
+    <PagedTable v-else v-slot="{ pageRows }" :rows="filteredEmployees" :label="$t('Employees')" :paginate="!meta">
       <table>
       <thead>
         <tr>
-          <th>Code</th>
-          <th>Name</th>
-          <th>Status</th>
-          <th>Contract</th>
-          <th>Branch</th>
-          <th>Department</th>
+          <th>{{ $t("Code") }}</th>
+          <th>{{ $t("Name") }}</th>
+          <th>{{ $t("Status") }}</th>
+          <th>{{ $t("Contract") }}</th>
+          <th>{{ $t("Branch") }}</th>
+          <th>{{ $t("Department") }}</th>
           <th></th>
         </tr>
         <tr class="column-filter-row">
-          <th><TableColumnFilter v-model="columnFilters.code" label="Filter employee code" /></th>
-          <th><TableColumnFilter v-model="columnFilters.name" label="Filter employee name" /></th>
+          <th><TableColumnFilter v-model="columnFilters.code" :label="$t('Filter employee code')" /></th>
+          <th><TableColumnFilter v-model="columnFilters.name" :label="$t('Filter employee name')" /></th>
           <th>
             <TableColumnFilter
               v-model="columnFilters.status"
-              label="Filter employee status"
+              :label="$t('Filter employee status')"
               :options="statusOptions"
             />
           </th>
-          <th><TableColumnFilter v-model="columnFilters.contract" label="Filter contract" /></th>
-          <th><TableColumnFilter v-model="columnFilters.branch" label="Filter branch" /></th>
-          <th><TableColumnFilter v-model="columnFilters.department" label="Filter department" /></th>
+          <th><TableColumnFilter v-model="columnFilters.contract" :label="$t('Filter contract')" /></th>
+          <th><TableColumnFilter v-model="columnFilters.branch" :label="$t('Filter branch')" /></th>
+          <th><TableColumnFilter v-model="columnFilters.department" :label="$t('Filter department')" /></th>
           <th></th>
         </tr>
       </thead>
@@ -54,7 +54,7 @@
         <tr v-for="employee in pageRows" :key="employee.id">
           <td>{{ employee.employee_code }}</td>
           <td>{{ employee.display_name }}</td>
-          <td>{{ employee.status }}</td>
+          <td>{{ $t(employee.status) }}</td>
           <td>
             <span :class="['status-pill', employee.contract_expiry_status]">
               {{ contractLabel(employee) }}
@@ -62,18 +62,18 @@
           </td>
           <td>{{ employee.branch?.name || '-' }}</td>
           <td>{{ employee.department?.name || '-' }}</td>
-          <td><NuxtLink :to="`/employees/${employee.id}`">Open</NuxtLink></td>
+          <td><NuxtLink :to="`/employees/${employee.id}`">{{ $t("Open") }}</NuxtLink></td>
         </tr>
         <tr v-if="filteredEmployees.length === 0">
-          <td colspan="7">No employees match the selected filters.</td>
+          <td colspan="7">{{ $t("No employees match the selected filters.") }}</td>
         </tr>
       </tbody>
     </table>
     </PagedTable>
-    <nav v-if="!loading && !error && meta && meta.last_page > 1" class="pagination" aria-label="Employees pagination">
-      <button type="button" :disabled="page <= 1" @click="goToPage(page - 1)">Previous</button>
-      <span>Page {{ meta.current_page }} of {{ meta.last_page }} ({{ meta.total }} employees)</span>
-      <button type="button" :disabled="page >= meta.last_page" @click="goToPage(page + 1)">Next</button>
+    <nav v-if="!loading && !error && meta && meta.last_page > 1" class="pagination" :aria-label="$t('Employees pagination')">
+      <button type="button" :disabled="page <= 1" @click="goToPage(page - 1)">{{ $t("Previous") }}</button>
+      <span>{{ $t("Page") }} {{ meta.current_page }} {{ $t("of") }} {{ meta.last_page }} ({{ meta.total }} {{ $t("employees)") }}</span>
+      <button type="button" :disabled="page >= meta.last_page" @click="goToPage(page + 1)">{{ $t("Next") }}</button>
     </nav>
   </section>
 </template>

@@ -1,222 +1,222 @@
 <template>
   <section class="page">
     <header>
-      <h1>Edit employee</h1>
-      <button type="button" class="secondary" :disabled="saving" @click="cancel">Cancel</button>
+      <h1>{{ $t("Edit employee") }}</h1>
+      <button type="button" class="secondary" :disabled="saving" @click="cancel">{{ $t("Cancel") }}</button>
     </header>
     <form v-if="loaded" ref="employeeForm" class="form-grid" @submit.prevent="submit">
       <label>
-        Employee code
+        {{ $t("Employee code") }}
         <input v-bind="fieldAttributes('employee_code')" v-model="form.employee_code" required>
         <FormFieldError :id="fieldErrorId('employee_code')" :messages="fieldErrors.employee_code" />
       </label>
       <label>
-        First name
+        {{ $t("First name") }}
         <input v-bind="fieldAttributes('first_name')" v-model="form.first_name" required>
         <FormFieldError :id="fieldErrorId('first_name')" :messages="fieldErrors.first_name" />
       </label>
       <label>
-        Last name
+        {{ $t("Last name") }}
         <input v-bind="fieldAttributes('last_name')" v-model="form.last_name" required>
         <FormFieldError :id="fieldErrorId('last_name')" :messages="fieldErrors.last_name" />
       </label>
       <label>
-        Work email
+        {{ $t("Work email") }}
         <input v-bind="fieldAttributes('work_email')" v-model="form.work_email" type="email">
         <FormFieldError :id="fieldErrorId('work_email')" :messages="fieldErrors.work_email" />
       </label>
       <label>
-        Personal email
+        {{ $t("Personal email") }}
         <input v-bind="fieldAttributes('personal_email')" v-model="form.personal_email" type="email">
         <FormFieldError :id="fieldErrorId('personal_email')" :messages="fieldErrors.personal_email" />
       </label>
       <label>
-        Phone
+        {{ $t("Phone") }}
         <input v-bind="fieldAttributes('phone')" v-model="form.phone">
         <FormFieldError :id="fieldErrorId('phone')" :messages="fieldErrors.phone" />
       </label>
       <label>
-        Gender
+        {{ $t("Gender") }}
         <select v-bind="fieldAttributes('gender')" v-model="form.gender">
-          <option value="">Not specified</option>
-          <option value="female">Female</option>
-          <option value="male">Male</option>
-          <option value="other">Other</option>
+          <option value="">{{ $t("Not specified") }}</option>
+          <option value="female">{{ $t("Female") }}</option>
+          <option value="male">{{ $t("Male") }}</option>
+          <option value="other">{{ $t("Other") }}</option>
         </select>
         <FormFieldError :id="fieldErrorId('gender')" :messages="fieldErrors.gender" />
       </label>
       <label>
-        Date of birth
+        {{ $t("Date of birth") }}
         <input v-bind="fieldAttributes('date_of_birth')" v-model="form.date_of_birth" type="date">
         <FormFieldError :id="fieldErrorId('date_of_birth')" :messages="fieldErrors.date_of_birth" />
       </label>
       <label>
-        Nationality
+        {{ $t("Nationality") }}
         <input v-bind="fieldAttributes('nationality')" v-model="form.nationality">
         <FormFieldError :id="fieldErrorId('nationality')" :messages="fieldErrors.nationality" />
       </label>
       <label class="checkbox-label">
         <input v-bind="fieldAttributes('is_uae_citizen')" v-model="form.is_uae_citizen" type="checkbox">
-        UAE citizen
+        {{ $t("UAE citizen") }}
         <FormFieldError :id="fieldErrorId('is_uae_citizen')" :messages="fieldErrors.is_uae_citizen" />
       </label>
       <label>
-        Skill level
+        {{ $t("Skill level") }}
         <input v-bind="fieldAttributes('skill_level')" v-model="form.skill_level">
         <FormFieldError :id="fieldErrorId('skill_level')" :messages="fieldErrors.skill_level" />
       </label>
       <label class="checkbox-label">
         <input v-bind="fieldAttributes('is_skilled_worker')" v-model="form.is_skilled_worker" type="checkbox">
-        Skilled worker
+        {{ $t("Skilled worker") }}
         <FormFieldError :id="fieldErrorId('is_skilled_worker')" :messages="fieldErrors.is_skilled_worker" />
       </label>
       <label>
-        Work permit type
+        {{ $t("Work permit type") }}
         <input v-bind="fieldAttributes('work_permit_type')" v-model="form.work_permit_type">
         <FormFieldError :id="fieldErrorId('work_permit_type')" :messages="fieldErrors.work_permit_type" />
       </label>
       <label>
-        Work permit number
+        {{ $t("Work permit number") }}
         <input v-bind="fieldAttributes('work_permit_number')" v-model="form.work_permit_number">
         <FormFieldError :id="fieldErrorId('work_permit_number')" :messages="fieldErrors.work_permit_number" />
       </label>
       <label>
-        Labor card number
+        {{ $t("Labor card number") }}
         <input v-bind="fieldAttributes('labor_card_number')" v-model="form.labor_card_number">
         <FormFieldError :id="fieldErrorId('labor_card_number')" :messages="fieldErrors.labor_card_number" />
       </label>
       <label>
-        Hire date
+        {{ $t("Hire date") }}
         <input v-bind="fieldAttributes('hire_date')" v-model="form.hire_date" type="date">
         <FormFieldError :id="fieldErrorId('hire_date')" :messages="fieldErrors.hire_date" />
       </label>
       <label>
-        Probation end date
+        {{ $t("Probation end date") }}
         <input v-bind="fieldAttributes('probation_end_date')" v-model="form.probation_end_date" type="date">
         <FormFieldError :id="fieldErrorId('probation_end_date')" :messages="fieldErrors.probation_end_date" />
       </label>
       <label>
-        Contract start date
+        {{ $t("Contract start date") }}
         <input v-bind="fieldAttributes('contract_start_date')" v-model="form.contract_start_date" type="date">
         <FormFieldError :id="fieldErrorId('contract_start_date')" :messages="fieldErrors.contract_start_date" />
       </label>
       <label>
-        Contract end date
+        {{ $t("Contract end date") }}
         <input v-bind="fieldAttributes('contract_end_date')" v-model="form.contract_end_date" type="date">
         <FormFieldError :id="fieldErrorId('contract_end_date')" :messages="fieldErrors.contract_end_date" />
       </label>
       <label>
-        Employment type
+        {{ $t("Employment type") }}
         <input v-bind="fieldAttributes('employment_type')" v-model="form.employment_type">
         <FormFieldError :id="fieldErrorId('employment_type')" :messages="fieldErrors.employment_type" />
       </label>
       <label>
-        Contract type
+        {{ $t("Contract type") }}
         <input v-bind="fieldAttributes('contract_type')" v-model="form.contract_type">
         <FormFieldError :id="fieldErrorId('contract_type')" :messages="fieldErrors.contract_type" />
       </label>
       <label>
-        Branch
+        {{ $t("Branch") }}
         <select v-bind="fieldAttributes('branch_id')" v-model="form.branch_id">
-          <option :value="null">No branch</option>
+          <option :value="null">{{ $t("No branch") }}</option>
           <option v-for="branch in branches" :key="branch.id" :value="branch.id">{{ branch.name }}</option>
         </select>
         <FormFieldError :id="fieldErrorId('branch_id')" :messages="fieldErrors.branch_id" />
       </label>
       <label>
-        Department
+        {{ $t("Department") }}
         <select v-bind="fieldAttributes('department_id')" v-model="form.department_id">
-          <option :value="null">No department</option>
+          <option :value="null">{{ $t("No department") }}</option>
           <option v-for="department in departments" :key="department.id" :value="department.id">{{ department.name }}</option>
         </select>
         <FormFieldError :id="fieldErrorId('department_id')" :messages="fieldErrors.department_id" />
       </label>
       <label>
-        Job title
+        {{ $t("Job title") }}
         <select v-bind="fieldAttributes('job_title_id')" v-model="form.job_title_id">
-          <option :value="null">No job title</option>
+          <option :value="null">{{ $t("No job title") }}</option>
           <option v-for="jobTitle in jobTitles" :key="jobTitle.id" :value="jobTitle.id">{{ jobTitle.title }}</option>
         </select>
         <FormFieldError :id="fieldErrorId('job_title_id')" :messages="fieldErrors.job_title_id" />
       </label>
       <label>
-        Search managers
+        {{ $t("Search managers") }}
         <input v-model="managerSearch" type="search" maxlength="120">
       </label>
       <label>
-        Manager
+        {{ $t("Manager") }}
         <select v-bind="fieldAttributes('manager_employee_id')" v-model="form.manager_employee_id">
-          <option :value="null">No manager</option>
+          <option :value="null">{{ $t("No manager") }}</option>
           <option v-for="employee in managerCandidates" :key="employee.id" :value="employee.id">
             {{ employee.display_name }}
           </option>
         </select>
         <FormFieldError :id="fieldErrorId('manager_employee_id')" :messages="fieldErrors.manager_employee_id" />
       </label>
-      <p v-if="managerLoading" role="status">Loading managers…</p>
-      <p v-else-if="managerError" class="error" role="status">{{ managerError }}</p>
-      <p v-else-if="!managerCandidates.length && managerSearch" role="status">No managers found.</p>
+      <p v-if="managerLoading" role="status">{{ $t("Loading managers…") }}</p>
+      <p v-else-if="managerError" class="error" role="status">{{ $t(managerError) }}</p>
+      <p v-else-if="!managerCandidates.length && managerSearch" role="status">{{ $t("No managers found.") }}</p>
       <label>
-        Status
+        {{ $t("Status") }}
         <select v-bind="fieldAttributes('status')" v-model="form.status">
-          <option value="draft">Draft</option>
-          <option value="onboarding">Onboarding</option>
-          <option value="active">Active</option>
-          <option value="on_leave">On leave</option>
-          <option value="suspended">Suspended</option>
-          <option value="terminated">Terminated</option>
-          <option value="archived">Archived</option>
+          <option value="draft">{{ $t("Draft") }}</option>
+          <option value="onboarding">{{ $t("Onboarding") }}</option>
+          <option value="active">{{ $t("Active") }}</option>
+          <option value="on_leave">{{ $t("On leave") }}</option>
+          <option value="suspended">{{ $t("Suspended") }}</option>
+          <option value="terminated">{{ $t("Terminated") }}</option>
+          <option value="archived">{{ $t("Archived") }}</option>
         </select>
         <FormFieldError :id="fieldErrorId('status')" :messages="fieldErrors.status" />
       </label>
       <label v-if="auth.canManageCompensation(form)">
-        Basic salary
+        {{ $t("Basic salary") }}
         <input v-bind="fieldAttributes('basic_salary')" v-model.number="form.basic_salary" type="number" min="0" step="0.01" max="9999999999.99">
         <FormFieldError :id="fieldErrorId('basic_salary')" :messages="fieldErrors.basic_salary" />
       </label>
       <label v-if="auth.canManageCompensation(form)">
-        Monthly package estimate
+        {{ $t("Monthly package estimate") }}
         <input v-bind="fieldAttributes('monthly_salary')" v-model.number="form.monthly_salary" type="number" min="0" step="0.01" max="9999999999.99">
         <FormFieldError :id="fieldErrorId('monthly_salary')" :messages="fieldErrors.monthly_salary" />
       </label>
       <label>
-        Bank name
+        {{ $t("Bank name") }}
         <input v-bind="fieldAttributes('bank_name')" v-model="form.bank_name">
         <FormFieldError :id="fieldErrorId('bank_name')" :messages="fieldErrors.bank_name" />
       </label>
       <label>
-        UAE IBAN
+        {{ $t("UAE IBAN") }}
         <input
           v-bind="fieldAttributes('bank_iban', 'bank-iban-help')"
           v-model="form.bank_iban"
           maxlength="34"
-          placeholder="AE07 0331 2345 6789 0123 456"
+          :placeholder="$t('AE07 0331 2345 6789 0123 456')"
           @blur="normalizeIban"
         >
         <small id="bank-iban-help" class="field-hint">
-          23 characters starting with AE. Copy the exact IBAN from the bank statement or banking app.
+          {{ $t("23 characters starting with AE. Copy the exact IBAN from the bank statement or banking app.") }}
         </small>
         <FormFieldError :id="fieldErrorId('bank_iban')" :messages="fieldErrors.bank_iban" />
       </label>
       <label>
-        Bank routing code
+        {{ $t("Bank routing code") }}
         <input v-bind="fieldAttributes('bank_routing_code')" v-model="form.bank_routing_code">
         <FormFieldError :id="fieldErrorId('bank_routing_code')" :messages="fieldErrors.bank_routing_code" />
       </label>
       <label>
-        WPS person ID
+        {{ $t("WPS person ID") }}
         <input v-bind="fieldAttributes('wps_person_id')" v-model="form.wps_person_id">
         <FormFieldError :id="fieldErrorId('wps_person_id')" :messages="fieldErrors.wps_person_id" />
       </label>
-      <p v-if="error" class="error" role="alert">{{ error }}</p>
-      <button v-if="conflict" type="button" :disabled="saving" @click="reloadLatest">Reload latest information</button>
+      <p v-if="error" class="error" role="alert">{{ $t(error) }}</p>
+      <button v-if="conflict" type="button" :disabled="saving" @click="reloadLatest">{{ $t("Reload latest information") }}</button>
       <details v-if="conflictDraft">
-        <summary>Your unsaved draft</summary>
-        <textarea :value="conflictDraft" readonly aria-label="Your unsaved draft" />
+        <summary>{{ $t("Your unsaved draft") }}</summary>
+        <textarea :value="conflictDraft" readonly :aria-label="$t('Your unsaved draft')" />
       </details>
       <div class="button-row">
-        <button type="submit" :disabled="saving || conflict">{{ saving ? 'Saving...' : 'Save employee' }}</button>
-        <button type="button" class="secondary" :disabled="saving" @click="cancel">Cancel</button>
+        <button type="submit" :disabled="saving || conflict">{{ saving ? $t("Saving...") : $t("Save employee") }}</button>
+        <button type="button" class="secondary" :disabled="saving" @click="cancel">{{ $t("Cancel") }}</button>
       </div>
     </form>
   </section>

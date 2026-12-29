@@ -26,7 +26,6 @@ required_paths=(
   "backend/config/seeding.php"
   "shared/types/api.ts"
   ".github/workflows/deploy-digitalocean.yml"
-  ".github/workflows/droplet-release.yml"
   ".github/workflows/release-qa.yml"
   ".github/workflows/reset-disposable-staging.yml"
   "scripts/deploy-production.sh"

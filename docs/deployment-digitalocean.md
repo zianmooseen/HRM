@@ -8,6 +8,8 @@ Install Nginx, PostgreSQL client tools and a PostgreSQL server if using local da
 
 Prepare this layout on each host. `releases` should be setgid to the application group so newly uploaded code inherits the FPM group. The services read the `current` link after activation. Give the deploy and FPM accounts inherited write permissions to `shared/backend-storage` using owner/group permissions or scoped ACLs. Preserve restrictive permissions on `.env`, private files and deployment markers.
 
+The activation script preserves group inheritance on backend release directories and grants the application group read and directory traversal access to Composer dependencies before maintenance. The deploy account and PHP-FPM must both belong to the release group.
+
 ```text
 /var/www/uae-hrm/
   current -> releases/<sha>-<run>-<attempt>

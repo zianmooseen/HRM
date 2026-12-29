@@ -52,13 +52,21 @@ run_systemctl() {
 }
 
 umask 027
+mkdir -p "$release/backend/bootstrap/cache"
+cd "$release/backend"
+# Inherit the release group for Composer packages and generated Laravel caches.
+if ! find . -type d -exec chmod g+s {} + || [[ ! -g . || ! -g bootstrap/cache ]]; then
+  refuse 'The deploy account must belong to the backend release group.'
+fi
 ln -s "$shared/backend.env" "$release/backend/.env"
 ln -s "$shared/backend-storage" "$release/backend/storage"
-mkdir -p "$shared/backend-storage/"{app,framework/cache/data,framework/sessions,framework/views,logs} "$release/backend/bootstrap/cache"
-cd "$release/backend"
+mkdir -p "$shared/backend-storage/"{app,framework/cache/data,framework/sessions,framework/views,logs}
 
 log 'Install locked dependencies in the inactive release'
 composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+# Some distribution archives install owner-only files or reset group inheritance.
+chgrp -R --reference=. vendor
+chmod -R g+rX,o-rwx vendor
 php artisan config:deployment-preflight --expected-environment="$target"
 php artisan cache:preflight
 php artisan schema:preflight

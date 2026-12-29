@@ -104,7 +104,7 @@ done
 if command -v actionlint >/dev/null; then
   actionlint
 elif command -v ruby >/dev/null; then
-  ruby -ryaml -e 'ARGV.each { |file| YAML.load_file(file) }' .github/workflows/*.yml
+  ruby -ryaml -e 'ARGV.each { |file| YAML.safe_load(File.read(file), aliases: true, filename: file) }' .github/workflows/*.yml
 else
   echo 'Workflow YAML validation skipped. Install actionlint or Ruby.' >&2
 fi

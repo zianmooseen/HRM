@@ -25,7 +25,7 @@ php artisan storage:preflight
 - `FILESYSTEM_DISK=s3` uses a private bucket with public access blocked and least-privilege object credentials.
 - `AWS_BUCKET`, `AWS_DEFAULT_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (or provider-supported workload credentials). For private DigitalOcean Spaces, configure `AWS_ENDPOINT` and `AWS_USE_PATH_STYLE_ENDPOINT` for the provider. For Backblaze B2, follow the [B2 staging setup](backblaze-b2-setup.md): use the bucket S3 endpoint, its region, and a bucket-scoped key with Read and Write access. The Composer lock includes Laravel's required S3 adapter. [Laravel filesystem configuration](https://laravel.com/docs/13.x/filesystem#s3-driver-configuration).
 - Verify private storage with `php artisan storage:preflight --probe`. It checks configuration, private upload, data integrity, anonymous denial and deletion. Use `php artisan storage:preflight` for a read-only configuration check.
-- Use separate runtime and provisioning database roles. Configure the client template and provisioning connections as described in [client database operations](client-databases.md).
+- Use separate database roles for platform runtime, tenant runtime and tenant provisioning. For PostgreSQL on the same server, set `TENANT_TEMPLATE_CONNECTION=pgsql_tenant` with `TENANT_DB_USERNAME` and `TENANT_DB_PASSWORD`. Set `TENANT_PROVISIONING_CONNECTION=pgsql_provisioner` with `TENANT_PROVISIONER_DB_USERNAME` and `TENANT_PROVISIONER_DB_PASSWORD`. The provisioning connection opens the `postgres` maintenance database by default. Follow the privilege requirements in [client database operations](client-databases.md).
 
 ### Trusted Proxies (`TRUSTED_PROXIES`)
 

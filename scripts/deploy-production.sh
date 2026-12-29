@@ -70,6 +70,9 @@ chmod -R g+rX,o-rwx vendor
 php artisan config:deployment-preflight --expected-environment="$target"
 php artisan cache:preflight
 php artisan schema:preflight
+if [[ $target == production ]]; then
+  php artisan storage:preflight
+fi
 [[ ! -f storage/framework/down ]] || refuse 'Application is already in maintenance. Resolve the active incident before deploying.'
 
 log 'Enter shared maintenance and migrate the central and client schemas'

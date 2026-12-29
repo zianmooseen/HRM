@@ -3,6 +3,21 @@
 use Illuminate\Support\Str;
 use Pdo\Mysql;
 
+$postgres = [
+    'driver' => 'pgsql',
+    'url' => env('DATABASE_URL'),
+    'host' => env('DB_HOST', '127.0.0.1'),
+    'port' => env('DB_PORT', '5432'),
+    'database' => env('DB_DATABASE', 'forge'),
+    'username' => env('DB_USERNAME', 'forge'),
+    'password' => env('DB_PASSWORD', ''),
+    'charset' => 'utf8',
+    'prefix' => '',
+    'prefix_indexes' => true,
+    'search_path' => 'public',
+    'sslmode' => 'prefer',
+];
+
 return [
 
     /*
@@ -64,19 +79,22 @@ return [
             ]) : [],
         ],
 
-        'pgsql' => [
-            'driver' => 'pgsql',
-            'url' => env('DATABASE_URL'),
-            'host' => env('DB_HOST', '127.0.0.1'),
-            'port' => env('DB_PORT', '5432'),
-            'database' => env('DB_DATABASE', 'forge'),
-            'username' => env('DB_USERNAME', 'forge'),
-            'password' => env('DB_PASSWORD', ''),
-            'charset' => 'utf8',
-            'prefix' => '',
-            'prefix_indexes' => true,
-            'search_path' => 'public',
-            'sslmode' => 'prefer',
+        'pgsql' => $postgres,
+
+        'pgsql_tenant' => [
+            ...$postgres,
+            'url' => null,
+            'database' => 'postgres',
+            'username' => env('TENANT_DB_USERNAME'),
+            'password' => env('TENANT_DB_PASSWORD'),
+        ],
+
+        'pgsql_provisioner' => [
+            ...$postgres,
+            'url' => null,
+            'database' => env('TENANT_PROVISIONER_DB_DATABASE', 'postgres'),
+            'username' => env('TENANT_PROVISIONER_DB_USERNAME'),
+            'password' => env('TENANT_PROVISIONER_DB_PASSWORD'),
         ],
 
         'sqlsrv' => [
